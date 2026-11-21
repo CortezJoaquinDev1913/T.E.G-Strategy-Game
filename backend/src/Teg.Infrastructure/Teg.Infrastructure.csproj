@@ -5,7 +5,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <!-- Design-time only (dotnet ef migrations): it must not flow to the projects that reference Infrastructure. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Teg.Application\Teg.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The mapper and the event serializer are internal: the persistence tests reach them without a public API for a test. -->
+    <InternalsVisibleTo Include="Teg.Api.IntegrationTests" />
   </ItemGroup>
 
 </Project>

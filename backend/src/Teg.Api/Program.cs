@@ -1,4 +1,10 @@
+using Teg.Api;
+using Teg.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddTegInfrastructure(builder.Configuration);
+builder.Services.AddHostedService<DevelopmentDatabaseMigrator>();
 
 var app = builder.Build();
 

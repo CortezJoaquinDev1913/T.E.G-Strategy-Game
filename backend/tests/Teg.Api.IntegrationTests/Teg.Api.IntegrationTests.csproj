@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Teg.Api\Teg.Api.csproj" />
+    <ProjectReference Include="..\..\src\Teg.Infrastructure\Teg.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

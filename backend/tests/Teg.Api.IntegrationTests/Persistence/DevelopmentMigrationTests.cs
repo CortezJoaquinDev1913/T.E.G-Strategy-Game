@@ -118,11 +118,11 @@ public class DevelopmentMigrationTests(PostgresFixture postgres)
         var connection = new NpgsqlConnectionStringBuilder(development.GetConnectionString("Teg"));
         var compose = File.ReadAllText(Path.Combine(root, "docker-compose.yml"));
 
-        Assert.Equal(("localhost", 5432, "teg", "teg", "teg"), (connection.Host, connection.Port, connection.Database, connection.Username, connection.Password));
+        Assert.Equal(("localhost", 5433, "teg", "teg", "teg"), (connection.Host, connection.Port, connection.Database, connection.Username, connection.Password));
         Assert.Contains("POSTGRES_USER: teg", compose);
         Assert.Contains("POSTGRES_PASSWORD: teg", compose);
         Assert.Contains("POSTGRES_DB: teg", compose);
-        Assert.Contains("\"5432:5432\"", compose);
+        Assert.Contains("\"5433:5432\"", compose);
     }
 
     [Fact]

@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GameStore } from '../../core/state/game.store';
 
-/** Placeholder home: title and menu stub. The real menu (new game / resume) arrives in phase 14. */
+/** Home: new game, resume the saved game (only when there is one to resume), styleguide. */
 @Component({
   selector: 'app-home-page',
   imports: [RouterLink],
@@ -13,11 +14,19 @@ import { RouterLink } from '@angular/router';
         inspirado en un clásico juego de mesa.
       </p>
       <nav aria-label="Menú principal" class="menu">
-        <button type="button" class="btn btn-primary" disabled>Nueva partida</button>
-        <button type="button" class="btn" disabled>Continuar</button>
+        <a class="btn btn-primary" routerLink="/new">Nueva partida</a>
+        @if (store.resumableId(); as id) {
+          <a class="btn" [routerLink]="['/games', id]">Continuar</a>
+        } @else {
+          <button type="button" class="btn" disabled aria-describedby="resume-hint">Continuar</button>
+        }
         <a class="btn btn-secondary" routerLink="/styleguide">Estilos</a>
       </nav>
-      <p class="muted">Próximamente: las partidas se podrán jugar desde aquí.</p>
+      @if (store.resuming()) {
+        <p class="muted" id="resume-hint" role="status">Buscando partida guardada...</p>
+      } @else if (!store.resumableId()) {
+        <p class="muted" id="resume-hint">No hay partida guardada.</p>
+      }
     </section>
   `,
   styles: `
@@ -31,9 +40,19 @@ import { RouterLink } from '@angular/router';
       gap: var(--space-4);
       margin: var(--space-5) 0;
     }
+    .menu .btn {
+      min-height: 2.75rem;
+    }
     .muted {
       color: var(--color-muted);
     }
   `,
 })
-export class HomePage {}
+export class HomePage {
+  protected readonly store = inject(GameStore);
+
+  constructor() {
+    // Is there a saved game to offer? (loads it; forgets it when it is gone or finished)
+    void this.store.resume();
+  }
+}

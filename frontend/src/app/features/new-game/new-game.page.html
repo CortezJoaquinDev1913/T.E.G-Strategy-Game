@@ -1,0 +1,123 @@
+<section class="page">
+  <h1>Nueva partida</h1>
+  <p class="lead">Armá la mesa: de 2 a 4 jugadores, con al menos un jugador humano.</p>
+
+  <form [formGroup]="model.form" (ngSubmit)="submit()" class="form">
+    <fieldset class="table" [disabled]="creating()">
+      <legend class="section-title">Jugadores</legend>
+      <p class="hint">El orden de la mesa es el orden de esta lista. Los nombres tienen que ser distintos.</p>
+
+      @for (row of model.rows.controls; track row; let i = $index) {
+        @let id = 'row-' + model.rowId(row);
+        <fieldset class="row panel" data-row [formGroup]="row" [class.is-invalid]="nameInvalid(i)">
+          <legend class="row-title">Jugador {{ i + 1 }}</legend>
+
+          <app-player-badge class="preview" [color]="row.controls.color.value" [name]="previewName(row)" />
+
+          <div class="fields">
+            <div class="field">
+              <label class="field-label" [for]="id + '-name'">Nombre</label>
+              <input
+                type="text"
+                [id]="id + '-name'"
+                formControlName="name"
+                autocomplete="off"
+                [attr.aria-invalid]="nameInvalid(i) ? 'true' : null"
+                [attr.aria-describedby]="describedBy(i, id)"
+              />
+              <p class="field-hint" [id]="id + '-name-hint'">De 1 a 20 caracteres.</p>
+              @if (nameError(i); as message) {
+                <p class="field-error" role="alert" [id]="id + '-name-error'">{{ message }}</p>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field-label" [for]="id + '-kind'">Tipo</label>
+              <select [id]="id + '-kind'" formControlName="kind" data-field="kind">
+                <option value="Human">Humano</option>
+                <option value="Bot">Bot</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" [for]="id + '-color'">Color</label>
+              <select [id]="id + '-color'" formControlName="color" data-field="color">
+                @for (color of colors; track color) {
+                  <!-- [selected] too: options made by @for come after the control's value was written, and the first one wins otherwise -->
+                  <option
+                    [value]="color"
+                    [selected]="color === row.controls.color.value"
+                    [disabled]="model.isColorTaken(i, color)"
+                  >
+                    {{ color }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="row-actions">
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-action="up"
+              [disabled]="!model.canMoveUp(i)"
+              [attr.aria-label]="'Subir a ' + rowLabel(row, i)"
+              (click)="model.moveUp(i)"
+            >
+              Subir
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-action="down"
+              [disabled]="!model.canMoveDown(i)"
+              [attr.aria-label]="'Bajar a ' + rowLabel(row, i)"
+              (click)="model.moveDown(i)"
+            >
+              Bajar
+            </button>
+            @if (model.canRemove(i)) {
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                data-action="remove"
+                [attr.aria-label]="'Quitar a ' + rowLabel(row, i)"
+                (click)="model.removeRow(i)"
+              >
+                Quitar
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+
+      <button type="button" class="btn" data-action="add" [disabled]="!model.canAdd()" (click)="model.addRow()">
+        Agregar jugador
+      </button>
+    </fieldset>
+
+    @if (tableMessages().length > 0) {
+      <div id="table-errors" class="table-errors" role="alert">
+        @for (message of tableMessages(); track message) {
+          <p>{{ message }}</p>
+        }
+      </div>
+    }
+    @if (apiMessage(); as message) {
+      <p class="table-errors" role="alert" id="api-error">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="model.form.invalid || creating()"
+        [attr.aria-describedby]="tableMessages().length > 0 ? 'table-errors' : null"
+      >
+        {{ creating() ? 'Creando...' : 'Empezar partida' }}
+      </button>
+      <a class="btn btn-secondary" routerLink="/">Volver al menu</a>
+    </div>
+  </form>
+</section>

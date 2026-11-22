@@ -1,0 +1,66 @@
+@let current = game();
+@if (current) {
+  <div class="content" data-testid="game-content" [attr.inert]="needsHandoff() ? '' : null">
+    <header class="panel game-header" data-testid="game-header">
+      <dl class="facts">
+        <div class="fact">
+          <dt>Ronda</dt>
+          <dd>{{ current.round }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Fase</dt>
+          <dd>{{ phase() }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Turno</dt>
+          <dd>
+            @if (store.activeParticipant(); as active) {
+              <app-player-badge [color]="active.color" [name]="active.name" [state]="store.isFinished() ? 'normal' : 'active'" />
+            }
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    @if (errorMessage(); as message) {
+      <p class="banner banner-error" role="alert">{{ message }}</p>
+    }
+    @if (store.notice(); as notice) {
+      <p class="banner" role="status">{{ notice }}</p>
+    }
+
+    @if (store.isBotTurn() && store.activeParticipant(); as bot) {
+      <p class="banner" role="status" data-testid="bot-banner">Turno de {{ bot.name }} (bot)</p>
+    }
+
+    @if (store.isFinished()) {
+      <section class="panel" data-testid="finished" aria-labelledby="finished-title">
+        <h2 id="finished-title">Partida terminada</h2>
+        @if (winner(); as won) {
+          <p>Ganó {{ won.name }} {{ won.reason }}.</p>
+        }
+      </section>
+    }
+
+    <app-players-panel [game]="current" />
+
+    @if (showPrivate() && current.activePrivate; as secret) {
+      <app-private-panel [data]="secret" [map]="store.map()" />
+    }
+
+    <section class="panel board" aria-label="Tablero">
+      <p>Tablero: próximamente</p>
+    </section>
+  </div>
+
+  @if (needsHandoff() && store.activeParticipant(); as active) {
+    <app-handoff-overlay [name]="active.name" [color]="active.color" (started)="startTurn()" />
+  }
+} @else if (store.status() === 'error') {
+  <section class="panel notfound">
+    <p class="banner banner-error" role="alert">{{ errorMessage() }}</p>
+    <a class="btn btn-secondary" routerLink="/">Volver al menu</a>
+  </section>
+} @else {
+  <p class="loading" role="status">Cargando partida...</p>
+}

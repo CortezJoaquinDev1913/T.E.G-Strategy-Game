@@ -1,0 +1,260 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { ApiError, apiErrorMessage, toApiError } from '../api/api-error';
+import type { ApiCommand, CreateGameRequest, GameView, MapView } from '../api/api-types';
+import { GamesApiService } from '../api/games-api.service';
+import { COMMAND_ID_FACTORY, CURRENT_GAME_KEY, GAME_SESSION_STORAGE } from './game-session';
+
+export type StoreStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+/** An action whose outcome is unknown (the answer never arrived): repeating it must reuse its commandId. */
+interface Unconfirmed {
+  readonly key: string;
+  readonly commandId: string;
+  readonly command: ApiCommand;
+}
+
+/**
+ * The state of the ONE game this browser is playing, in Signals. Rules:
+ *  - `status` is 'error' only when there is NO game to show (a failed load/create); a failure while a game is on screen
+ *    (422, network...) keeps that game and is exposed in `error` (a banner), `status` stays 'ready'.
+ *  - 409 VERSION_CONFLICT refetches and sets a non-blocking `notice` (no `error`).
+ *  - The id of the current game (and nothing else) is kept in localStorage; storage may be unavailable: every access is guarded.
+ */
+@Injectable({ providedIn: 'root' })
+export class GameStore {
+  private readonly api = inject(GamesApiService);
+  private readonly storage = inject(GAME_SESSION_STORAGE);
+  private readonly newCommandId = inject(COMMAND_ID_FACTORY);
+
+  private readonly gameSignal = signal<GameView | null>(null);
+  private readonly statusSignal = signal<StoreStatus>('idle');
+  private readonly errorSignal = signal<ApiError | null>(null);
+  private readonly noticeSignal = signal<string | null>(null);
+  private readonly mapSignal = signal<MapView | null>(null);
+  private readonly submittingSignal = signal(false);
+  private readonly resumableSignal = signal<string | null>(null);
+  private readonly resumingSignal = signal(false);
+
+  private loadToken = 0;
+  private unconfirmed: Unconfirmed | null = null;
+
+  readonly game = this.gameSignal.asReadonly();
+  readonly status = this.statusSignal.asReadonly();
+  /** A banner: the last failure. Never hides the last good game. */
+  readonly error = this.errorSignal.asReadonly();
+  /** A non-blocking message (e.g. the game had moved on and was refreshed). */
+  readonly notice = this.noticeSignal.asReadonly();
+  readonly map = this.mapSignal.asReadonly();
+  readonly submitting = this.submittingSignal.asReadonly();
+  /** The id "Continuar" may offer: saved, existing and not finished. */
+  readonly resumableId = this.resumableSignal.asReadonly();
+  readonly resuming = this.resumingSignal.asReadonly();
+
+  readonly activeParticipant = computed(() => {
+    const game = this.gameSignal();
+    return game?.participants.find((p) => p.seat === game.activeSeat) ?? null;
+  });
+  readonly isFinished = computed(() => {
+    const game = this.gameSignal();
+    return game !== null && (game.status === 'Finished' || game.phase === 'Finished');
+  });
+  readonly isHumanTurn = computed(() => !this.isFinished() && this.activeParticipant()?.kind === 'Human');
+  readonly isBotTurn = computed(() => !this.isFinished() && this.activeParticipant()?.kind === 'Bot');
+
+  // ---- actions ------------------------------------------------------------------------------------------------------------------
+
+  /** Creates a game. Resolves with the view, or null (see `error`). */
+  async create(request: CreateGameRequest): Promise<GameView | null> {
+    this.errorSignal.set(null);
+    this.noticeSignal.set(null);
+    this.statusSignal.set('loading');
+    try {
+      const game = await firstValueFrom(this.api.createGame(request));
+      this.unconfirmed = null;
+      this.accept(game);
+      void this.loadMap();
+      return game;
+    } catch (e) {
+      this.errorSignal.set(toApiError(e));
+      this.statusSignal.set(this.gameSignal() ? 'ready' : 'error');
+      return null;
+    }
+  }
+
+  /** Loads a game by id. Another game's data is dropped at once; the SAME game stays on screen while it refreshes. */
+  async load(id: string): Promise<boolean> {
+    const token = ++this.loadToken;
+    if (this.gameSignal()?.id !== id) {
+      this.gameSignal.set(null);
+      this.unconfirmed = null;
+    }
+    this.errorSignal.set(null);
+    this.noticeSignal.set(null);
+    if (!this.gameSignal()) this.statusSignal.set('loading');
+    try {
+      const game = await firstValueFrom(this.api.getGame(id));
+      if (token !== this.loadToken) return false;
+      this.accept(game);
+      void this.loadMap();
+      return true;
+    } catch (e) {
+      if (token !== this.loadToken) return false;
+      const error = toApiError(e);
+      if (error.status === 404) this.forget(id);
+      this.errorSignal.set(error);
+      this.statusSignal.set(this.gameSignal() ? 'ready' : 'error');
+      return false;
+    }
+  }
+
+  /** On startup: loads the saved game. Resolves with the id to offer, or null (nothing saved, gone, or finished). */
+  async resume(): Promise<string | null> {
+    const id = this.readSaved();
+    if (!id) {
+      this.resumableSignal.set(null);
+      return null;
+    }
+    this.resumingSignal.set(true);
+    try {
+      const loaded = await this.load(id);
+      if (loaded) return this.resumableSignal();
+      // A failed load: the game is gone (404, already forgotten) or we just could not reach the server (keep offering it).
+      if (this.errorSignal()?.status === 404) {
+        this.resumableSignal.set(null);
+        return null;
+      }
+      this.resumableSignal.set(id);
+      return id;
+    } finally {
+      this.resumingSignal.set(false);
+    }
+  }
+
+  /** Makes one action on the current game. Resolves true when the action is part of the game (200 or already applied). */
+  async submit(command: ApiCommand): Promise<boolean> {
+    const game = this.gameSignal();
+    if (!game || this.submittingSignal()) return false;
+
+    const expectedVersion = game.version;
+    const key = JSON.stringify([game.id, expectedVersion, command]);
+    const commandId = this.unconfirmed?.key === key ? this.unconfirmed.commandId : this.newCommandId();
+
+    this.submittingSignal.set(true);
+    this.errorSignal.set(null);
+    this.noticeSignal.set(null);
+    try {
+      const response = await firstValueFrom(this.api.submitAction(game.id, { expectedVersion, commandId, command }));
+      this.unconfirmed = null;
+      this.accept(response.game);
+      return true;
+    } catch (e) {
+      return await this.failed(toApiError(e), game.id, { key, commandId, command });
+    } finally {
+      this.submittingSignal.set(false);
+    }
+  }
+
+  /** Repeats the action whose outcome is unknown (same commandId: if it had been applied, the server says so). */
+  async retry(): Promise<boolean> {
+    return this.unconfirmed ? this.submit(this.unconfirmed.command) : false;
+  }
+
+  dismissError(): void {
+    this.errorSignal.set(null);
+  }
+
+  /** Forgets the game in memory (the saved id stays: it is how "Continuar" finds it). */
+  reset(): void {
+    this.loadToken++;
+    this.gameSignal.set(null);
+    this.statusSignal.set('idle');
+    this.errorSignal.set(null);
+    this.noticeSignal.set(null);
+    this.unconfirmed = null;
+  }
+
+  /** The board never changes: loaded once, a failure is not fatal (cards then show the country id). */
+  async loadMap(): Promise<void> {
+    if (this.mapSignal()) return;
+    try {
+      this.mapSignal.set(await firstValueFrom(this.api.getMap()));
+    } catch {
+      /* the next load tries again */
+    }
+  }
+
+  // ---- internals ----------------------------------------------------------------------------------------------------------------
+
+  private async failed(error: ApiError, id: string, attempt: Unconfirmed): Promise<boolean> {
+    if (error.status === 0 || error.status >= 500) {
+      this.unconfirmed = attempt; // outcome unknown: a retry reuses the commandId
+      this.errorSignal.set(error);
+      return false;
+    }
+    this.unconfirmed = null;
+
+    if (error.code === 'ALREADY_APPLIED') {
+      if (error.game) {
+        this.accept(error.game);
+        return true;
+      }
+      return await this.refetch(id);
+    }
+    if (error.code === 'VERSION_CONFLICT') {
+      await this.refetch(id);
+      if (!this.errorSignal()) this.noticeSignal.set(apiErrorMessage(error));
+      return false;
+    }
+    this.errorSignal.set(error);
+    return false;
+  }
+
+  private async refetch(id: string): Promise<boolean> {
+    try {
+      this.accept(await firstValueFrom(this.api.getGame(id)));
+      return true;
+    } catch (e) {
+      this.errorSignal.set(toApiError(e));
+      return false;
+    }
+  }
+
+  private accept(game: GameView): void {
+    this.gameSignal.set(game);
+    this.statusSignal.set('ready');
+    if (game.status === 'Finished' || game.phase === 'Finished') {
+      this.forget(game.id);
+    } else {
+      this.remember(game.id);
+    }
+  }
+
+  private remember(id: string): void {
+    try {
+      this.storage?.setItem(CURRENT_GAME_KEY, id);
+    } catch {
+      /* storage unavailable: the game works for this session, it just cannot be resumed */
+    }
+    this.resumableSignal.set(id);
+  }
+
+  /** Clears the saved id when it is this game's (a different saved game is not ours to touch). */
+  private forget(id: string): void {
+    try {
+      if (this.storage?.getItem(CURRENT_GAME_KEY) === id) this.storage.removeItem(CURRENT_GAME_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    if (this.resumableSignal() === id) this.resumableSignal.set(null);
+  }
+
+  private readSaved(): string | null {
+    try {
+      const id = this.storage?.getItem(CURRENT_GAME_KEY);
+      return id ? id : null;
+    } catch {
+      return null;
+    }
+  }
+}

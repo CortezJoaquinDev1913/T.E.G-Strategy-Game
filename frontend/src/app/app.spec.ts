@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -9,7 +11,8 @@ describe('App shell and routes', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      // HomePage reads the saved game through the store, which needs the HTTP client (no request is made without a saved id).
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
@@ -21,9 +24,11 @@ describe('App shell and routes', () => {
     expect(el.querySelector('input[type="checkbox"]')).toBeTruthy();
   });
 
-  it('declares exactly "" (home) and "styleguide" routes', () => {
+  it('declares the home, new game, game and styleguide routes', () => {
     const paths = routes.map((r) => r.path);
     expect(paths).toContain('');
+    expect(paths).toContain('new');
+    expect(paths).toContain('games/:id');
     expect(paths).toContain('styleguide');
   });
 

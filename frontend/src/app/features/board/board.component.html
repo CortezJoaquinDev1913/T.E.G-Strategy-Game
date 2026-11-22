@@ -1,0 +1,206 @@
+<div
+  #layer
+  class="board"
+  [class.is-fullscreen]="fullscreen()"
+  [style.--board-aspect]="aspect"
+  [attr.role]="fullscreen() ? 'dialog' : null"
+  [attr.aria-modal]="fullscreen() ? 'true' : null"
+  [attr.aria-label]="fullscreen() ? 'Tablero a pantalla completa' : null"
+  (keydown)="onKeydown($event)"
+>
+  <div class="toolbar" role="toolbar" aria-label="Controles del tablero">
+    <button type="button" class="btn" data-action="zoom-in" aria-label="Acercar el tablero" [attr.aria-disabled]="atMax() ? 'true' : null" (click)="zoomIn()">+</button>
+    <button type="button" class="btn" data-action="zoom-out" aria-label="Alejar el tablero" [attr.aria-disabled]="atMin() ? 'true' : null" (click)="zoomOut()">-</button>
+    <button type="button" class="btn" data-action="fit" aria-label="Centrar el tablero" [attr.aria-disabled]="atMin() ? 'true' : null" (click)="fit()">Centrar</button>
+    <button
+      #opener
+      type="button"
+      class="btn"
+      data-action="fullscreen"
+      [attr.aria-label]="fullscreen() ? 'Cerrar pantalla completa' : 'Ampliar el tablero a pantalla completa'"
+      (click)="toggleFullscreen()"
+    >{{ fullscreen() ? 'Cerrar' : 'Ampliar' }}</button>
+  </div>
+  @if (fullscreen()) {
+    <p class="hint">Girá el teléfono para ver más mapa.</p>
+  }
+  <p class="sr-only" [attr.id]="helpId">
+    Con el foco en el tablero: más y menos acercan o alejan, cero lo centra y las flechas mueven el mapa. Enter o espacio eligen un territorio.
+  </p>
+
+  <div
+    #viewport
+    class="viewport"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel($event)"
+    (wheel)="onWheel($event)"
+    (dblclick)="onDoubleClick($event)"
+  >
+    <svg
+      role="group"
+      aria-label="Tablero del mundo: 50 territorios"
+      [attr.aria-describedby]="helpId"
+      [attr.viewBox]="viewBox()"
+      preserveAspectRatio="xMinYMin meet"
+      focusable="false"
+    >
+      <defs>
+        @for (m of patterns; track m.color) {
+          <pattern
+            [attr.id]="m.id"
+            [class]="'c-' + m.token"
+            [attr.data-color]="m.color"
+            [attr.data-motif]="m.motif"
+            patternUnits="userSpaceOnUse"
+            width="8"
+            height="8"
+            [attr.patternTransform]="patternTransform()"
+          >
+            <rect class="pat-base" width="8" height="8" />
+            @switch (m.motif) {
+              @case ('dots') {
+                <rect class="pat-ink" x="3" y="3" width="2" height="2" />
+              }
+              @case ('diagonal') {
+                <path class="pat-line" d="M0 8L8 0" />
+              }
+              @case ('crosshatch') {
+                <path class="pat-line" d="M0 8L8 0M0 0L8 8" />
+              }
+              @case ('horizontal') {
+                <rect class="pat-ink" x="0" y="3" width="8" height="2" />
+              }
+              @case ('vertical') {
+                <rect class="pat-ink" x="3" y="0" width="2" height="8" />
+              }
+              @case ('grid') {
+                <path class="pat-line" d="M4 0V8M0 4H8" />
+              }
+            }
+          </pattern>
+        }
+      </defs>
+
+      <g class="world" [attr.transform]="transform()">
+        <g id="sea" aria-hidden="true">
+          <rect class="sea" [attr.width]="world.width" [attr.height]="world.height" />
+          @for (y of bands; track y) {
+            <rect class="sea-band" x="0" [attr.y]="y" [attr.width]="world.width" [attr.height]="bandHeight" />
+          }
+          @for (wave of waves; track $index) {
+            <path class="wave" [attr.d]="wave.d" />
+          }
+        </g>
+
+        <g id="coast" aria-hidden="true">
+          @for (t of coast; track t.id) {
+            <path class="coast" [attr.d]="t.d" />
+          }
+        </g>
+
+        <g id="hit" aria-hidden="true">
+          @for (hit of hits(); track hit.id) {
+            <circle
+              class="hit"
+              aria-hidden="true"
+              [attr.data-hit-for]="hit.id"
+              [attr.cx]="hit.x"
+              [attr.cy]="hit.y"
+              [attr.r]="hit.r"
+              (click)="onTerritoryClick(hit.id)"
+              (pointerenter)="onHover(hit.id)"
+              (pointerleave)="onHover(null)"
+            />
+          }
+        </g>
+
+        <g id="territories">
+          @for (item of items(); track item.id) {
+            <path
+              class="territory"
+              role="button"
+              [attr.id]="item.id"
+              [attr.data-id]="item.id"
+              [attr.data-continent]="item.continent"
+              [attr.data-owner]="item.ownerToken"
+              [attr.data-highlighted]="item.highlighted ? 'true' : null"
+              [attr.fill]="item.fill"
+              [attr.d]="item.d"
+              [attr.tabindex]="disabled() ? -1 : 0"
+              [attr.aria-label]="item.ariaLabel"
+              [attr.aria-pressed]="item.selected"
+              [attr.aria-disabled]="disabled() ? 'true' : null"
+              (click)="onTerritoryClick(item.id)"
+              (keydown.enter)="onActivateKey($event, item.id)"
+              (keydown.space)="onActivateKey($event, item.id)"
+              (pointerenter)="onHover(item.id)"
+              (pointerleave)="onHover(null)"
+              (focus)="onFocus(item.id)"
+              (blur)="onBlur()"
+            />
+          }
+        </g>
+
+        <g id="rings" aria-hidden="true">
+          @for (ring of rings(); track ring.key) {
+            <g class="ring" [attr.data-ring]="ring.kind" [attr.data-for]="ring.id">
+              <path class="ring-under" [attr.d]="ring.d" />
+              <path class="ring-line" [attr.d]="ring.d" />
+            </g>
+          }
+        </g>
+
+        <g id="routes" aria-hidden="true">
+          @for (route of routes; track route.id) {
+            <g [attr.id]="route.id" [attr.data-a]="route.a" [attr.data-b]="route.b" [attr.data-status]="route.status" [attr.data-wrap]="route.wrap ? 'true' : null">
+              @for (d of route.paths; track $index) {
+                <path class="route" [attr.d]="d" />
+              }
+              @for (d of route.marks; track $index) {
+                <path class="wrap-mark" [attr.d]="d" />
+              }
+              @for (port of route.ports; track $index) {
+                <circle class="port" [attr.cx]="port.x" [attr.cy]="port.y" r="7" />
+                <circle class="port-dot" [attr.cx]="port.x" [attr.cy]="port.y" r="2.5" />
+              }
+              @if (routeLabelsShown()) {
+                @for (label of route.labels; track $index) {
+                  <text class="route-label" [attr.x]="label.x" [attr.y]="label.y" [attr.text-anchor]="label.anchor">{{ label.text }}</text>
+                }
+              }
+            </g>
+          }
+        </g>
+
+        <g id="labels" aria-hidden="true">
+          @for (item of items(); track item.id) {
+            @if (shownLabels().has(item.id)) {
+              <text
+                class="label"
+                [attr.data-for]="item.id"
+                [attr.data-tone]="item.tone"
+                [attr.x]="item.label.x"
+                [attr.y]="item.label.y"
+                [attr.text-anchor]="item.label.anchor"
+                [style.font-size.px]="item.labelSize"
+                >{{ item.labelText }}</text>
+            }
+          }
+        </g>
+
+        <g id="counters" aria-hidden="true">
+          @for (item of items(); track item.id) {
+            @if (item.armies !== undefined) {
+              <g class="counter" [attr.data-counter-for]="item.id" [attr.transform]="item.counterTransform">
+                <circle class="counter-chip" r="13" />
+                <text class="count" text-anchor="middle" y="6">{{ item.armies }}</text>
+              </g>
+            }
+          }
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>

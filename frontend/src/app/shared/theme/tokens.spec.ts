@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { labelTone } from '../../features/board/board-state';
+import { PLAYER_COLORS } from '../ui/player-shapes';
 import { contrastRatio } from './contrast';
 
 const tokensCss = readFileSync(join(process.cwd(), 'src', 'styles', 'tokens.css'), 'utf8');
@@ -150,5 +152,82 @@ describe('tokens.css (spec T2): WCAG AA contrast', () => {
         UI_AA,
       );
     }
+  });
+});
+
+describe('board tokens (task 15.1): the SVG board colours live in tokens.css', () => {
+  const TEXT_AA = 4.5;
+  const UI_AA = 3;
+  const CONTINENTS = ['america-del-norte', 'america-del-sur', 'europa', 'africa', 'asia', 'oceania'];
+  const BOARD_TOKENS = [
+    '--board-sea', '--board-sea-band', '--board-wave', '--board-coast', '--board-border',
+    '--board-route', '--board-port', '--board-port-dot',
+    '--board-label-ink', '--board-label-halo', '--board-label-ink-inverse', '--board-label-halo-inverse',
+    '--board-counter-bg', '--board-counter-ink', '--board-counter-border',
+    '--board-neutral-fill', '--board-selection', '--board-highlight', '--board-ring-outline',
+    ...CONTINENTS.map((c) => `--board-continent-${c}`),
+  ];
+
+  it('defines every board token', () => {
+    for (const name of BOARD_TOKENS) expect(tokens.has(name), name).toBe(true);
+  });
+
+  it('label ink (dark) on every colour a label can sit on, EXCEPT inside a negro territory: >= 4.5', () => {
+    for (const color of PLAYER_COLORS.filter((c) => c !== 'Negro')) expect(labelTone(color, false), color).toBe('dark');
+    expect(labelTone('Negro', true), 'a negro name written in the sea').toBe('dark');
+    expect(labelTone(null, false), 'no owner').toBe('dark');
+    const fills = [
+      ...PLAYERS.filter((p) => p !== 'negro').map((p) => `--player-${p}-fill`),
+      '--board-neutral-fill',
+      '--board-sea',
+      ...CONTINENTS.map((c) => `--board-continent-${c}`),
+    ];
+    for (const fill of fills) expect(contrastRatio(t('--board-label-ink'), t(fill)), `label ink on ${fill}`).toBeGreaterThanOrEqual(TEXT_AA);
+  });
+
+  it('a label INSIDE a negro territory switches to the inverse ink, which reads on the negro fill: >= 4.5', () => {
+    expect(labelTone('Negro', false)).toBe('light');
+    expect(contrastRatio(t('--board-label-ink-inverse'), t('--player-negro-fill'))).toBeGreaterThanOrEqual(TEXT_AA);
+    // and the dark ink would NOT: that is why the switch exists
+    expect(contrastRatio(t('--board-label-ink'), t('--player-negro-fill'))).toBeLessThan(TEXT_AA);
+  });
+
+  it('each ink reads on its own halo (the halo is what touches the glyphs): >= 4.5', () => {
+    expect(contrastRatio(t('--board-label-ink'), t('--board-label-halo'))).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t('--board-label-ink-inverse'), t('--board-label-halo-inverse'))).toBeGreaterThanOrEqual(TEXT_AA);
+  });
+
+  it('route names (wrap routes) read on their halo: >= 4.5', () => {
+    expect(contrastRatio(t('--board-label-ink'), t('--board-route'))).toBeGreaterThanOrEqual(TEXT_AA);
+  });
+
+  it('army counter: ink on its chip >= 4.5, chip outline against the chip >= 3', () => {
+    expect(contrastRatio(t('--board-counter-ink'), t('--board-counter-bg'))).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t('--board-counter-border'), t('--board-counter-bg'))).toBeGreaterThanOrEqual(UI_AA);
+  });
+
+  it('the territory border stands out from the sea and from every coloured fill >= 3', () => {
+    expect(contrastRatio(t('--board-border'), t('--board-sea'))).toBeGreaterThanOrEqual(UI_AA);
+    for (const p of PLAYERS.filter((x) => x !== 'negro')) {
+      expect(contrastRatio(t('--board-border'), t(`--player-${p}-fill`)), `border on ${p}`).toBeGreaterThanOrEqual(UI_AA);
+    }
+    expect(contrastRatio(t('--board-border'), t('--board-neutral-fill'))).toBeGreaterThanOrEqual(UI_AA);
+  });
+
+  it('a negro territory is outlined with its LIGHT stroke (the dark border would vanish) and the coast halo stands out from it', () => {
+    expect(contrastRatio(t('--player-negro-stroke'), t('--player-negro-fill'))).toBeGreaterThanOrEqual(UI_AA);
+    expect(contrastRatio(t('--board-coast'), t('--player-negro-fill'))).toBeGreaterThanOrEqual(UI_AA);
+    expect(contrastRatio(t('--board-border'), t('--player-negro-fill'))).toBeLessThan(UI_AA);
+  });
+
+  it('ports: the dot stands out from the port disc >= 3', () => {
+    expect(contrastRatio(t('--board-port-dot'), t('--board-port'))).toBeGreaterThanOrEqual(UI_AA);
+  });
+
+  it('selection, highlight and focus rings all stand out from the dark ring underlay >= 3, and differ from each other', () => {
+    for (const ring of ['--board-selection', '--board-highlight', '--color-focus']) {
+      expect(contrastRatio(t(ring), t('--board-ring-outline')), ring).toBeGreaterThanOrEqual(UI_AA);
+    }
+    expect(new Set([t('--board-selection'), t('--board-highlight'), t('--color-focus')]).size).toBe(3);
   });
 });

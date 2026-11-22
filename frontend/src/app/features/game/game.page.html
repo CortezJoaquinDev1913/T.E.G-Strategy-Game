@@ -49,7 +49,7 @@
     }
 
     <section class="panel board" aria-label="Tablero">
-      <p>Tablero: próximamente</p>
+      <app-board [territories]="boardState()" [selectedId]="selectedId()" [(fullscreen)]="boardFullscreen" (territoryClick)="toggleSelection($event)" />
     </section>
   </div>
 

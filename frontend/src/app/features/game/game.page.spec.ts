@@ -88,10 +88,20 @@ async function setup(options: Options = {}) {
     await settle();
   };
   const alerts = () => [...el.querySelectorAll('[role="alert"]')].map((a) => a.textContent ?? '');
-  const hasText = (text: string) => (el.textContent ?? '').includes(text);
-  const hasMarkup = (text: string) => el.innerHTML.includes(text);
+  // The board draws ALL 50 country names (public data), so the secrecy checks look at the page WITHOUT the board;
+  // the board's own contents are checked in 'the board on the game screen'.
+  const withoutBoard = () => {
+    const clone = el.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('app-board').forEach((board) => board.remove());
+    return clone;
+  };
+  const hasText = (text: string) => (withoutBoard().textContent ?? '').includes(text);
+  const hasMarkup = (text: string) => withoutBoard().innerHTML.includes(text);
+  const board = () => el.querySelector('app-board');
+  const territory = (id: string) => el.querySelector<SVGPathElement>(`app-board #territories path[data-id="${id}"]`);
+  const counter = (id: string) => el.querySelector(`app-board #counters [data-counter-for="${id}"]`)?.textContent?.trim();
   await settle();
-  return { api, store, fixture, el, settle, dialog, startButton, start, receive, act, alerts, hasText, hasMarkup, storage };
+  return { api, store, fixture, el, settle, dialog, startButton, start, receive, act, alerts, hasText, hasMarkup, storage, board, territory, counter };
 }
 
 const apiError = (status: number, code: string): ApiError => ({ status, code, kind: 'K', message: 'English detail' });
@@ -359,16 +369,12 @@ describe('GamePage', () => {
       expect(rows[1].textContent).toContain('ELIMINADO');
     });
 
-    it('a placeholder says the board is coming', async () => {
+    it('adds no game actions yet: the only buttons are the controls of the board (zoom, center, fullscreen)', async () => {
       const t = await setup();
       await t.start();
-      expect(t.hasText('Tablero: próximamente')).toBe(true);
-    });
-
-    it('adds no game actions yet (no buttons at all)', async () => {
-      const t = await setup();
-      await t.start();
-      expect(t.el.querySelectorAll('button').length).toBe(0);
+      const outside = [...t.el.querySelectorAll('button')].filter((b) => !b.closest('app-board'));
+      expect(outside.length).toBe(0);
+      expect(t.el.querySelectorAll('app-board button').length).toBe(4);
     });
 
     it('a rule error keeps the game on screen and shows a Spanish banner', async () => {
@@ -392,6 +398,257 @@ describe('GamePage', () => {
       expect(t.el.querySelector('[role="status"]')!.textContent).toContain('cambió');
       expect(t.alerts()).toEqual([]);
       expect(t.dialog()).toBeNull();
+    });
+  });
+
+  describe('the board on the game screen', () => {
+    it('replaces the placeholder: the SVG board with its 50 territories is on the page', async () => {
+      const t = await setup();
+      await t.start();
+      expect(t.hasText('próximamente')).toBe(false);
+      expect(t.board()).toBeTruthy();
+      expect(t.el.querySelectorAll('app-board #territories path[data-id]').length).toBe(50);
+      expect(t.el.querySelector('section[aria-label="Tablero"] app-board')).toBeTruthy();
+    });
+
+    it('shows the owners and army counts of the game in the store', async () => {
+      const t = await setup();
+      await t.start();
+      expect(t.territory('argentina')!.getAttribute('aria-label')).toBe('Argentina, dueño Ana (azul), 4 ejércitos');
+      expect(t.territory('alaska')!.getAttribute('aria-label')).toBe('Alaska, dueño Bruno (rojo), 5 ejércitos');
+      expect(t.territory('egipto')!.getAttribute('aria-label')).toBe('Egipto, dueño Cora (verde), 6 ejércitos');
+      expect(t.territory('argentina')!.dataset['owner']).toBe('azul');
+      expect(t.territory('alaska')!.dataset['owner']).toBe('rojo');
+      expect(t.territory('egipto')!.dataset['owner']).toBe('verde');
+      expect(t.territory('peru')!.getAttribute('aria-label')).toBe('Perú, sin dueño'); // not in the fixture's 5 territories
+      expect(t.counter('argentina')).toBe('4');
+      expect(t.counter('japon')).toBe('2');
+      expect(t.counter('peru')).toBeUndefined();
+    });
+
+    it('follows the game: a conquest changes the owner and the armies on the board', async () => {
+      const t = await setup();
+      await t.start();
+      await t.act(makeGame({ version: 8, territories: [{ id: 'brasil', owner: 2, armies: 9 }] }));
+      expect(t.territory('brasil')!.getAttribute('aria-label')).toBe('Brasil, dueño Cora (verde), 9 ejércitos');
+      expect(t.counter('brasil')).toBe('9');
+      expect(t.territory('argentina')!.getAttribute('aria-label')).toBe('Argentina, sin dueño');
+    });
+
+    it('a click selects a territory, another click on it clears it, and a click on another moves the selection', async () => {
+      const t = await setup();
+      await t.start();
+      const click = async (id: string) => {
+        t.territory(id)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await t.settle();
+      };
+      const pressed = () => [...t.el.querySelectorAll('app-board path[aria-pressed="true"]')].map((p) => p.id);
+      expect(pressed()).toEqual([]);
+      await click('brasil');
+      expect(pressed()).toEqual(['brasil']);
+      await click('brasil');
+      expect(pressed()).toEqual([]);
+      await click('brasil');
+      await click('japon');
+      expect(pressed()).toEqual(['japon']);
+      expect(t.el.querySelectorAll('app-board [data-ring="selected"]').length).toBe(1);
+    });
+
+    it('selecting does not send anything to the server (attacks and placements are phase 16)', async () => {
+      const t = await setup();
+      await t.start();
+      t.territory('brasil')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await t.settle();
+      expect(t.api.submitAction).not.toHaveBeenCalled();
+    });
+
+    it('is inside the inert content while the handoff overlay is up (nobody can use it), and live after "Empezar turno"', async () => {
+      const t = await setup();
+      const content = t.el.querySelector('[data-testid="game-content"]')!;
+      expect(content.hasAttribute('inert')).toBe(true);
+      expect(content.contains(t.board())).toBe(true);
+      expect(t.el.querySelector('[role="dialog"]')!.contains(t.board())).toBe(false);
+      await t.start();
+      expect(content.hasAttribute('inert')).toBe(false);
+    });
+
+    it('carries no private data: same markup with or without the active participant\'s secrets, and before/after the handoff', async () => {
+      // (the pattern and help ids carry a per-board counter: "board-0-pat-azul" and "board-1-pat-azul" are the same drawing)
+      const html = (t: { board: () => Element | null }) => t.board()!.innerHTML.replace(/board-(?:help-)?\d+/g, 'board-N');
+      const withSecrets = await setup();
+      const before = html(withSecrets);
+      await withSecrets.start();
+      expect(html(withSecrets)).toBe(before);
+      expect(before).not.toContain(ANA_OBJECTIVE);
+
+      TestBed.resetTestingModule();
+      const withoutSecrets = await setup({ getGame: () => of(makeGame({ activePrivate: null })) });
+      expect(html(withoutSecrets)).toBe(before);
+    });
+
+    it('is also on screen while a bot plays, and when the game is finished', async () => {
+      const bot = await setup({ getGame: () => of(makeGame({ activeSeat: 2, activePrivate: null })) });
+      expect(bot.dialog()).toBeNull();
+      expect(bot.board()).toBeTruthy();
+      TestBed.resetTestingModule();
+      const done = await setup({
+        getGame: () => of(makeGame({ status: 'Finished', phase: 'Finished', winner: 1, winReason: 'CommonObjective', activePrivate: null })),
+      });
+      expect(done.board()).toBeTruthy();
+    });
+
+    it('is not drawn while the game is loading, nor when it could not be loaded', async () => {
+      const pending = new Subject<GameView>();
+      const loading = await setup({ getGame: () => pending });
+      expect(loading.board()).toBeNull();
+      TestBed.resetTestingModule();
+      const failed = await setup({ getGame: () => throwError(() => apiError(404, 'NOT_FOUND')) });
+      expect(failed.board()).toBeNull();
+    });
+  });
+
+  describe('the board in fullscreen and the turn handoff', () => {
+    const overlay = (t: { el: HTMLElement }) => t.el.querySelector('app-handoff-overlay');
+    const layer = (t: { el: HTMLElement }) => t.el.querySelector<HTMLElement>('app-board .board');
+    const isOpen = (t: { el: HTMLElement }) => layer(t)?.classList.contains('is-fullscreen') ?? false;
+    const opener = (t: { el: HTMLElement }) => t.el.querySelector<HTMLButtonElement>('app-board button[data-action="fullscreen"]')!;
+    const open = async (t: { el: HTMLElement; settle: () => Promise<void> }) => {
+      opener(t).click();
+      await t.settle();
+    };
+    afterEach(() => {
+      document.documentElement.removeAttribute('style');
+      document.body.removeAttribute('style');
+    });
+
+    it('the page can open it: the layer is the board container, inside the content, and the rest of the page is inert but not the layer', async () => {
+      const t = await setup();
+      await t.start();
+      expect(isOpen(t)).toBe(false);
+      await open(t);
+      expect(isOpen(t)).toBe(true);
+      const content = t.el.querySelector('[data-testid="game-content"]')!;
+      expect(content.contains(layer(t))).toBe(true);
+      expect(content.hasAttribute('inert')).toBe(false);
+      expect(t.el.querySelector('app-players-panel')!.hasAttribute('inert')).toBe(true);
+      expect(t.el.querySelector('[data-testid="game-header"]')!.hasAttribute('inert')).toBe(true);
+      expect(layer(t)!.hasAttribute('inert')).toBe(false);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+    });
+
+    it('closing it releases the page (scroll and inert) and leaves the page state closed, so it can be opened again', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      await open(t); // the same button: "Cerrar"
+      expect(isOpen(t)).toBe(false);
+      expect(document.documentElement.style.overflow).toBe('');
+      expect(t.el.querySelector('app-players-panel')!.hasAttribute('inert')).toBe(false);
+      await open(t);
+      expect(isOpen(t)).toBe(true);
+    });
+
+    it('Escape closes it and the page state follows (two-way): the next click opens again', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await t.settle();
+      expect(isOpen(t)).toBe(false);
+      await open(t);
+      expect(isOpen(t)).toBe(true);
+    });
+
+    it('when the turn passes to ANOTHER human the layer closes by itself: the handoff overlay is on screen with the focus, and the board is not above it', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      expect(isOpen(t)).toBe(true);
+      await t.act(bruno({ version: 9 }));
+      expect(isOpen(t)).toBe(false);
+      expect(overlay(t)).toBeTruthy();
+      expect(document.activeElement).toBe(t.startButton());
+      expect(document.documentElement.style.overflow).toBe('');
+      expect(document.body.style.overflow).toBe('');
+      // the only inert thing left is the content, by the handoff (nothing the layer added)
+      expect(t.el.querySelector('[data-testid="game-content"]')!.hasAttribute('inert')).toBe(true);
+      expect(t.el.querySelector('app-players-panel')!.hasAttribute('inert')).toBe(false);
+    });
+
+    it('after that handoff the board stays closed (it does not reopen by itself) and can be opened again', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      await t.act(bruno({ version: 9 }));
+      await t.start();
+      expect(overlay(t)).toBeNull();
+      expect(isOpen(t)).toBe(false);
+      await open(t);
+      expect(isOpen(t)).toBe(true);
+    });
+
+    it('the same human acting again in the same turn does not close it', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      await t.act(makeGame({ version: 8, phase: 'Attack' }));
+      expect(isOpen(t)).toBe(true);
+      expect(overlay(t)).toBeNull();
+    });
+
+    it('a bot turn needs no handoff: the layer stays open', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      await t.act(makeGame({ version: 8, activeSeat: 2, activePrivate: null }));
+      expect(overlay(t)).toBeNull();
+      expect(isOpen(t)).toBe(true);
+    });
+
+    it('a new round for the same human (after a bot) asks the handoff again and closes it', async () => {
+      const t = await setup();
+      await t.start();
+      await t.act(makeGame({ version: 8, activeSeat: 2, activePrivate: null }));
+      await open(t);
+      await t.act(makeGame({ version: 9, activeSeat: 0, round: 4 }));
+      expect(isOpen(t)).toBe(false);
+      expect(overlay(t)).toBeTruthy();
+    });
+
+    it('leaving the game (another route id) closes it and releases the page; a different game does not come back open', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      const pending = new Subject<GameView>();
+      t.api.getGame.mockReturnValue(pending);
+      t.fixture.componentRef.setInput('id', 'game-b');
+      await t.settle();
+      expect(t.board()).toBeNull();
+      expect(document.documentElement.style.overflow).toBe('');
+      pending.next(makeGame({ id: 'game-b', activeSeat: 2, activePrivate: null }));
+      pending.complete();
+      await t.settle();
+      expect(t.board()).toBeTruthy();
+      expect(isOpen(t)).toBe(false);
+    });
+
+    it('the page is destroyed while the layer is open: the scroll lock and the inert page are released', async () => {
+      const t = await setup();
+      await t.start();
+      await open(t);
+      t.fixture.destroy();
+      expect(document.documentElement.style.overflow).toBe('');
+      expect(document.querySelectorAll('[inert]').length).toBe(0);
+    });
+
+    it('the fullscreen layer carries no private data (objective and cards are not in the board)', async () => {
+      const t = await setup();
+      await t.start();
+      expect(t.board()!.innerHTML).not.toContain(ANA_OBJECTIVE);
+      await open(t);
+      expect(t.board()!.innerHTML).not.toContain(ANA_OBJECTIVE);
+      expect(t.board()!.textContent).not.toContain('objetivo');
     });
   });
 

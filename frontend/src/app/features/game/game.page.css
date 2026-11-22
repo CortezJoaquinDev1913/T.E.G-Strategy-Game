@@ -5,7 +5,7 @@
 .content {
   display: grid;
   gap: var(--space-4);
-  max-width: 56rem;
+  max-width: 72rem;
   min-width: 0;
   margin: 0 auto;
 }
@@ -63,12 +63,16 @@
   min-height: 2.75rem;
 }
 
+/* The board is the widest thing on the page; the panels around it keep a readable width. */
+.content > :not(.board) {
+  width: 100%;
+  max-width: 56rem;
+  justify-self: center;
+}
+
 .board {
-  display: grid;
-  min-height: 12rem;
-  place-items: center;
-  border-style: dashed;
-  color: var(--color-muted);
+  padding: var(--space-2);
+  min-width: 0;
 }
 
 .loading {

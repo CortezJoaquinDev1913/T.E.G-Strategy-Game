@@ -55,6 +55,36 @@
   --player-magenta-stroke: #ffc2fa;
   --player-magenta-pattern: #0b0d1a;
 
+  /* SVG board (colours of the approved docs/tablero reference). AA pairs are enforced in tokens.spec.ts. */
+  --board-sea: #19c6ec;
+  --board-sea-band: #2fd3f3;
+  --board-wave: #ffffff;
+  --board-coast: #e9fdff;
+  --board-border: #1b2a52;
+  --board-route: #fff6c0;
+  --board-port: var(--board-route);
+  --board-port-dot: var(--board-border);
+  /* Territory names: dark ink + light halo; INSIDE a negro territory the inverse pair */
+  --board-label-ink: #0b1030;
+  --board-label-halo: #f5f7ff;
+  --board-label-ink-inverse: #f5f7ff;
+  --board-label-halo-inverse: #0b1030;
+  --board-counter-bg: var(--color-chip-bg);
+  --board-counter-ink: var(--color-chip-text);
+  --board-counter-border: var(--board-border);
+  /* Unowned territories (no game yet): continent tint, neutral as the fallback */
+  --board-neutral-fill: #dfe3f5;
+  --board-continent-america-del-norte: #f5a03a;
+  --board-continent-america-del-sur: #74e04c;
+  --board-continent-europa: #c9a0f2;
+  --board-continent-africa: #f6c945;
+  --board-continent-asia: #7fe6b0;
+  --board-continent-oceania: #ff8fb0;
+  /* Rings: selection (solid), highlight (dashed) and focus (--color-focus) over a dark underlay */
+  --board-selection: #ffffff;
+  --board-highlight: #ffe14a;
+  --board-ring-outline: #0b0d1a;
+
   /* Spacing (4px grid) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;

@@ -1,0 +1,292 @@
+/* The SVG board. Colours: tokens only (tokens.css --board-* and --player-*). No transitions or animations: the view changes instantly. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.board {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  font-family: var(--font-body);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.toolbar .btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  color: var(--color-muted);
+}
+
+@media (orientation: landscape) {
+  .hint {
+    display: none;
+  }
+}
+
+/* Fullscreen: the container becomes a fixed layer over the page (and under the handoff overlay, --z-modal). */
+.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  padding: max(var(--space-2), env(safe-area-inset-top)) max(var(--space-2), env(safe-area-inset-right)) max(var(--space-2), env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
+  background: var(--color-bg);
+}
+
+/* The box has the proportions of the map (--board-aspect comes from the geometry viewBox): no dead sea. Never taller than the screen. */
+.viewport {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: var(--board-aspect, 2 / 1);
+  max-height: 75vh;
+  max-height: 75dvh;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--board-sea);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.is-fullscreen .viewport {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+#sea,
+#coast,
+#routes,
+#rings,
+#labels,
+#counters {
+  pointer-events: none;
+}
+
+.sea {
+  fill: var(--board-sea);
+}
+
+.sea-band {
+  fill: var(--board-sea-band);
+  opacity: 0.55;
+}
+
+.wave {
+  fill: none;
+  stroke: var(--board-wave);
+  stroke-width: 2;
+  opacity: 0.75;
+}
+
+.coast {
+  fill: none;
+  stroke: var(--board-coast);
+  stroke-width: 7;
+  stroke-linejoin: miter;
+  fill-rule: evenodd;
+  opacity: 0.95;
+}
+
+.hit {
+  fill: none;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* Territories: owned ones are filled by the pattern of their owner (fill attribute); unowned ones by their continent tint. */
+.territory {
+  stroke: var(--board-border);
+  stroke-width: 2.5;
+  stroke-linejoin: miter;
+  fill-rule: evenodd;
+  cursor: pointer;
+}
+
+.territory:not([data-owner]) {
+  fill: var(--board-neutral-fill);
+}
+
+.territory:not([data-owner])[data-continent="america-del-norte"] {
+  fill: var(--board-continent-america-del-norte);
+}
+
+.territory:not([data-owner])[data-continent="america-del-sur"] {
+  fill: var(--board-continent-america-del-sur);
+}
+
+.territory:not([data-owner])[data-continent="europa"] {
+  fill: var(--board-continent-europa);
+}
+
+.territory:not([data-owner])[data-continent="africa"] {
+  fill: var(--board-continent-africa);
+}
+
+.territory:not([data-owner])[data-continent="asia"] {
+  fill: var(--board-continent-asia);
+}
+
+.territory:not([data-owner])[data-continent="oceania"] {
+  fill: var(--board-continent-oceania);
+}
+
+/* A dark border would vanish on a negro territory: it is outlined with its light stroke. */
+.territory[data-owner="negro"] {
+  stroke: var(--player-negro-stroke);
+}
+
+.territory[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* The ring layer draws the visible focus; the stroke is a fallback if the layer is covered. */
+.territory:focus-visible {
+  outline: none;
+  stroke: var(--color-focus);
+  stroke-width: 5;
+}
+
+/* Patterns of the six players: base fill and motif ink from the player tokens. */
+.c-azul { --fill: var(--player-azul-fill); --ink: var(--player-azul-pattern); }
+.c-rojo { --fill: var(--player-rojo-fill); --ink: var(--player-rojo-pattern); }
+.c-negro { --fill: var(--player-negro-fill); --ink: var(--player-negro-pattern); }
+.c-amarillo { --fill: var(--player-amarillo-fill); --ink: var(--player-amarillo-pattern); }
+.c-verde { --fill: var(--player-verde-fill); --ink: var(--player-verde-pattern); }
+.c-magenta { --fill: var(--player-magenta-fill); --ink: var(--player-magenta-pattern); }
+
+.pat-base {
+  fill: var(--fill);
+}
+
+.pat-ink {
+  fill: var(--ink);
+  opacity: 0.55;
+}
+
+.pat-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 0.5;
+}
+
+/* Rings are sized in screen px (non-scaling) so they stay visible when zoomed out. */
+.ring path {
+  fill: none;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+}
+
+.ring-under {
+  stroke: var(--board-ring-outline);
+  stroke-width: 9px;
+}
+
+[data-ring="selected"] .ring-line {
+  stroke: var(--board-selection);
+  stroke-width: 5px;
+}
+
+[data-ring="highlight"] .ring-line {
+  stroke: var(--board-highlight);
+  stroke-width: 4px;
+  stroke-dasharray: 10 6;
+}
+
+[data-ring="focus"] .ring-under {
+  stroke-width: 11px;
+}
+
+[data-ring="focus"] .ring-line {
+  stroke: var(--color-focus);
+  stroke-width: 5px;
+}
+
+.route {
+  fill: none;
+  stroke: var(--board-route);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 10;
+}
+
+.wrap-mark {
+  fill: none;
+  stroke: var(--board-route);
+  stroke-width: 4;
+  stroke-linecap: square;
+}
+
+.port {
+  fill: var(--board-port);
+  stroke: var(--board-border);
+  stroke-width: 2.5;
+}
+
+.port-dot {
+  fill: var(--board-port-dot);
+}
+
+.route-label {
+  font-family: var(--font-body);
+  font-size: 20px;
+  fill: var(--board-label-ink);
+  paint-order: stroke;
+  stroke: var(--board-route);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: 19px;
+  fill: var(--board-label-ink);
+  paint-order: stroke;
+  stroke: var(--board-label-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.label[data-tone="light"] {
+  fill: var(--board-label-ink-inverse);
+  stroke: var(--board-label-halo-inverse);
+}
+
+.counter-chip {
+  fill: var(--board-counter-bg);
+  stroke: var(--board-counter-border);
+  stroke-width: 2.5;
+}
+
+.count {
+  font-family: var(--font-body);
+  font-size: 20px;
+  fill: var(--board-counter-ink);
+}

@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
-    "gen:api": "openapi-typescript http://localhost:5080/openapi/v1.json -o src/app/core/api/schema.d.ts"
+    "sync:board": "node scripts/sync-board.mjs",
+    "gen:api":"openapi-typescript http://localhost:5080/openapi/v1.json -o src/app/core/api/schema.d.ts"
   },
   "private": true,
   "packageManager": "npm@10.9.8",

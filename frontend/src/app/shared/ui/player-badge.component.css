@@ -1,0 +1,92 @@
+:host {
+  display: inline-block;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  color: var(--color-text);
+}
+
+.c-azul { --fill: var(--player-azul-fill); --stroke: var(--player-azul-stroke); --pattern: var(--player-azul-pattern); }
+.c-rojo { --fill: var(--player-rojo-fill); --stroke: var(--player-rojo-stroke); --pattern: var(--player-rojo-pattern); }
+.c-negro { --fill: var(--player-negro-fill); --stroke: var(--player-negro-stroke); --pattern: var(--player-negro-pattern); }
+.c-amarillo { --fill: var(--player-amarillo-fill); --stroke: var(--player-amarillo-stroke); --pattern: var(--player-amarillo-pattern); }
+.c-verde { --fill: var(--player-verde-fill); --stroke: var(--player-verde-stroke); --pattern: var(--player-verde-pattern); }
+.c-magenta { --fill: var(--player-magenta-fill); --stroke: var(--player-magenta-stroke); --pattern: var(--player-magenta-pattern); }
+
+.badge-shape {
+  flex: none;
+}
+
+.shape-base {
+  fill: var(--fill);
+  stroke: var(--stroke);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.shape-pattern {
+  stroke: none;
+}
+
+.pat-line {
+  stroke: var(--pattern);
+  stroke-width: 1;
+  fill: none;
+}
+
+.pat-solid {
+  fill: var(--pattern);
+  stroke: none;
+}
+
+.shape-strike {
+  stroke: var(--color-danger);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+}
+
+.badge-name {
+  font-size: var(--text-body-lg);
+  line-height: 1;
+}
+
+.badge-tag {
+  font-family: var(--font-heading);
+  font-size: var(--text-tag);
+  line-height: 1;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid currentColor;
+  text-transform: uppercase;
+}
+
+/* Active: marked by an outline AND a "TURNO" text tag, never by colour only. */
+.is-active {
+  border-color: var(--color-primary);
+  box-shadow: var(--glow-primary);
+}
+
+.is-active .badge-tag {
+  color: var(--color-primary);
+}
+
+/* Eliminated: struck-through name, dashed outline, strike across the shape AND an "ELIMINADO" tag. */
+.is-eliminated {
+  border: 2px dashed var(--color-muted);
+  color: var(--color-muted);
+}
+
+.is-eliminated .badge-name {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.is-eliminated .badge-tag {
+  color: var(--color-danger);
+}

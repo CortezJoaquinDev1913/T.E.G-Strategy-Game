@@ -1,0 +1,52 @@
+.block {
+  margin-bottom: var(--space-5);
+}
+
+.lead,
+.muted {
+  color: var(--color-muted);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.chipcolor {
+  display: block;
+  height: 3rem;
+  border: var(--border-thin) solid var(--color-text);
+}
+
+.swatch-label {
+  font-size: var(--text-body-lg);
+}
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.sample {
+  margin-bottom: var(--space-3);
+}

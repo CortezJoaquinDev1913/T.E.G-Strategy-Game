@@ -1,0 +1,50 @@
+/*
+ * Optional CRT effect: scanlines + vignette + a very subtle flicker.
+ * Enabled by ThemeService adding the `crt-on` class on <html>; never while the user prefers reduced motion.
+ */
+html.crt-on::before,
+html.crt-on::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-crt);
+}
+
+/* Scanlines */
+html.crt-on::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    var(--crt-line) 3px,
+    transparent 4px
+  );
+}
+
+/* Vignette + flicker */
+html.crt-on::after {
+  background: radial-gradient(ellipse at center, transparent 60%, var(--crt-vignette) 100%);
+  animation: crt-flicker 4s steps(1, end) infinite;
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.92;
+  }
+  52% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.crt-on::before,
+  html.crt-on::after {
+    display: none;
+    animation: none;
+  }
+}

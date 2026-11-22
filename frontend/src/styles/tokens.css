@@ -1,0 +1,109 @@
+/*
+ * ARCADE design tokens (spec T1). The ONLY file allowed to contain raw colour literals:
+ * components use var(--token) (enforced by src/app/no-raw-colors.spec.ts).
+ * Contrast of the pairs below is enforced by src/app/shared/theme/tokens.spec.ts (WCAG AA).
+ */
+:root {
+  /* Layers: dark background + panels */
+  --color-bg: #0b0d1a;
+  --color-surface: #151935;
+  --color-surface-raised: #1e2347;
+  --color-shadow: #000000;
+
+  /* CRT overlay inks (semi-transparent, purely decorative) */
+  --crt-line: #00000040;
+  --crt-vignette: #000000b3;
+
+  /* Text */
+  --color-text: #e8ecff;
+  --color-muted: #a3abd6;
+  --color-on-accent: #0b0d1a;
+
+  /* Neon accents */
+  --color-primary: #00f0ff;
+  --color-secondary: #ff3df2;
+  --color-danger: #ff4d5e;
+  --color-success: #2ee86b;
+
+  /* Lines and glow */
+  --color-border: #6a75c4;
+  --color-focus: #00f0ff;
+  --color-primary-glow: #00f0ff66;
+  --color-secondary-glow: #ff3df266;
+
+  /* Army-count chip: dark text on a light chip */
+  --color-chip-bg: #f5f7ff;
+  --color-chip-text: #0b0d1a;
+
+  /* Players: fill, light outline, and a pattern ink readable over the fill */
+  --player-azul-fill: #3d8bff;
+  --player-azul-stroke: #cfe2ff;
+  --player-azul-pattern: #0b0d1a;
+  --player-rojo-fill: #ff4d5e;
+  --player-rojo-stroke: #ffd0d4;
+  --player-rojo-pattern: #0b0d1a;
+  --player-negro-fill: #1f2230;
+  --player-negro-stroke: #f5f7ff;
+  --player-negro-pattern: #f5f7ff;
+  --player-amarillo-fill: #ffd23f;
+  --player-amarillo-stroke: #fff3c2;
+  --player-amarillo-pattern: #0b0d1a;
+  --player-verde-fill: #2ee86b;
+  --player-verde-stroke: #c8f9d8;
+  --player-verde-pattern: #0b0d1a;
+  --player-magenta-fill: #ff3df2;
+  --player-magenta-stroke: #ffc2fa;
+  --player-magenta-pattern: #0b0d1a;
+
+  /* Spacing (4px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Radii: arcade = square corners, a hint of rounding for panels */
+  --radius-sm: 0;
+  --radius-md: 4px;
+
+  /* Borders */
+  --border-chunky: 4px;
+  --border-thin: 2px;
+
+  /* Fonts: bundled woff2 with a monospace fallback */
+  --font-heading: "Press Start 2P", ui-monospace, "Courier New", monospace;
+  --font-body: "VT323", ui-monospace, "Courier New", monospace;
+
+  /* Type scale. Press Start 2P is only for headings, buttons, tags and scores: never below 12px. */
+  --text-tag: 0.75rem; /* 12px, Press Start 2P, uppercase short labels */
+  --text-button: 0.75rem; /* 12px, Press Start 2P, uppercase */
+  --text-h3: 0.875rem; /* 14px */
+  --text-h2: 1rem; /* 16px */
+  --text-h1: 1.5rem; /* 24px */
+  --text-body: 1.25rem; /* 20px VT323 (looks small: it is a tall narrow face) */
+  --text-body-lg: 1.5rem; /* 24px */
+
+  /* Shadows and glow */
+  --shadow-pixel: 4px 4px 0 0 var(--color-border);
+  --shadow-pixel-pressed: 1px 1px 0 0 var(--color-border);
+  --glow-primary: 0 0 0 2px var(--color-primary), 0 0 14px 2px var(--color-primary-glow);
+  --glow-secondary: 0 0 0 2px var(--color-secondary), 0 0 14px 2px var(--color-secondary-glow);
+
+  /* Focus ring */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Motion */
+  --dice-ms: 600ms;
+
+  /* z-index scale */
+  --z-base: 0;
+  --z-board: 10;
+  --z-panel: 20;
+  --z-overlay: 100;
+  --z-modal: 200;
+  --z-toast: 300;
+  --z-crt: 1000;
+}

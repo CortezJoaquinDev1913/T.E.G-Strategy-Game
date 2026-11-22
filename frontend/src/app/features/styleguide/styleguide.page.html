@@ -1,0 +1,83 @@
+<h1>Estilos</h1>
+<p class="lead">Tokens, tipografía y componentes del tema ARCADE.</p>
+
+<section class="panel block" aria-labelledby="sg-palette">
+  <h2 id="sg-palette">Paleta</h2>
+  <ul class="swatches">
+    @for (s of swatches; track s.token) {
+      <li class="swatch" data-sg="swatch">
+        <span class="chipcolor" [style.background-color]="'var(' + s.token + ')'"></span>
+        <span class="swatch-label">{{ s.label }}</span>
+        <code>{{ s.token }}</code>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="panel block" aria-labelledby="sg-players">
+  <h2 id="sg-players">Jugadores</h2>
+  <p>Cada jugador se distingue por forma, trama y nombre; el color es solo un refuerzo.</p>
+  <ul class="players">
+    @for (c of colors; track c) {
+      <li><app-player-badge [color]="c" [name]="c" /></li>
+    }
+  </ul>
+  <h3>Estados</h3>
+  <ul class="players">
+    <li><app-player-badge color="Verde" name="Eva" state="active" /></li>
+    <li><app-player-badge color="Magenta" name="Fer" state="eliminated" /></li>
+  </ul>
+</section>
+
+<section class="panel block" aria-labelledby="sg-type" data-sg="typography">
+  <h2 id="sg-type">Tipografía</h2>
+  <h1 class="sample">Título H1</h1>
+  <h2 class="sample">Título H2</h2>
+  <h3>Título H3</h3>
+  <p>Texto de cuerpo en VT323: la rápida zorra marrón salta sobre el perro perezoso. ¿Ñandú? ¡Sí!</p>
+  <p class="muted">Texto suave para datos secundarios (contraste AA).</p>
+  <p>
+    Press Start 2P solo se usa en títulos, botones y etiquetas cortas en mayúsculas, nunca por debajo de 12 px.
+  </p>
+</section>
+
+<section class="panel block" aria-labelledby="sg-buttons">
+  <h2 id="sg-buttons">Botones</h2>
+  <div class="row">
+    <button type="button" class="btn" data-sg="button">Neutro</button>
+    <button type="button" class="btn btn-primary" data-sg="button">Primario</button>
+    <button type="button" class="btn btn-secondary" data-sg="button">Secundario</button>
+    <button type="button" class="btn btn-danger" data-sg="button">Peligro</button>
+    <button type="button" class="btn btn-success" data-sg="button">Éxito</button>
+    <button type="button" class="btn btn-primary is-pressed" data-sg="button">Presionado</button>
+    <button type="button" class="btn btn-primary" disabled data-sg="button">Deshabilitado</button>
+  </div>
+  <p class="muted">Pasá el ratón, presioná o navegá con Tab para ver los estados de hover, activo y foco.</p>
+  <app-theme-toggle />
+</section>
+
+<section class="panel block" aria-labelledby="sg-score">
+  <h2 id="sg-score">Marcador</h2>
+  <div class="scoreboard" data-sg="scoreboard">
+    @for (p of players; track p.name) {
+      <div class="scoreboard-row">
+        <app-player-badge [color]="p.color" [name]="p.name" [state]="p.state" />
+        <span class="score">{{ p.score }}</span>
+        <span class="chip" aria-label="Ejércitos">{{ p.score + 3 }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="panel block" aria-labelledby="sg-dice" data-sg="dice">
+  <h2 id="sg-dice">Dados</h2>
+  <div class="row" aria-live="polite">
+    @for (d of dice(); track $index) {
+      <span class="die" [class.is-rolling]="rolling()" [attr.aria-label]="'Dado: ' + d">{{ d }}</span>
+    }
+  </div>
+  <p>
+    <button type="button" class="btn btn-secondary" (click)="roll()" [disabled]="rolling()">Tirar dados</button>
+  </p>
+  <p class="muted">Con movimiento reducido el resultado aparece sin animación.</p>
+</section>

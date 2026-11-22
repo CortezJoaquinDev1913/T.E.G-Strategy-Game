@@ -1,0 +1,66 @@
+<span
+  class="badge"
+  [class]="'badge c-' + visual().token"
+  [class.is-active]="state() === 'active'"
+  [class.is-eliminated]="state() === 'eliminated'"
+  role="img"
+  [attr.aria-label]="ariaLabel()"
+>
+  <svg
+    class="badge-shape"
+    viewBox="0 0 24 24"
+    width="28"
+    height="28"
+    aria-hidden="true"
+    focusable="false"
+    [attr.data-shape]="visual().shape.id"
+    [attr.data-pattern]="visual().pattern.id"
+    [attr.data-state]="state()"
+  >
+    <defs>
+      <pattern [attr.id]="patternRef()" patternUnits="userSpaceOnUse" width="6" height="6">
+        @switch (visual().pattern.id) {
+          @case ('dots') {
+            <circle class="pat-line pat-solid" cx="3" cy="3" r="1.2" />
+          }
+          @case ('diagonal') {
+            <path class="pat-line" d="M-1,7 L7,-1 M-1,1 L1,-1 M5,7 L7,5" />
+          }
+          @case ('crosshatch') {
+            <path class="pat-line" d="M-1,7 L7,-1 M-1,-1 L7,7" />
+          }
+          @case ('horizontal') {
+            <path class="pat-line" d="M0,3 L6,3" />
+          }
+          @case ('vertical') {
+            <path class="pat-line" d="M3,0 L3,6" />
+          }
+          @case ('grid') {
+            <path class="pat-line" d="M3,0 L3,6 M0,3 L6,3" />
+          }
+        }
+      </pattern>
+    </defs>
+
+    @if (circle(); as c) {
+      <circle class="shape-base" cx="12" cy="12" [attr.r]="c.radius" />
+      <circle class="shape-pattern" cx="12" cy="12" [attr.r]="c.radius" [attr.fill]="patternUrl()" />
+    }
+    @if (polygon(); as p) {
+      <polygon class="shape-base" [attr.points]="p.points" />
+      <polygon class="shape-pattern" [attr.points]="p.points" [attr.fill]="patternUrl()" />
+    }
+
+    @if (state() === 'eliminated') {
+      <path class="shape-strike" d="M2,22 L22,2" />
+    }
+  </svg>
+
+  <span class="badge-name">{{ name() }}</span>
+
+  @if (state() === 'active') {
+    <span class="badge-tag">TURNO</span>
+  } @else if (state() === 'eliminated') {
+    <span class="badge-tag">ELIMINADO</span>
+  }
+</span>

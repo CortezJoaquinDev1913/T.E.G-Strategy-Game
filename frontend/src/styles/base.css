@@ -1,0 +1,237 @@
+/* Base reset + ARCADE primitives (buttons, panels, scoreboard, dice). Tokens only: see tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.3;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font-size: var(--text-h1);
+  color: var(--color-primary);
+}
+
+h2 {
+  font-size: var(--text-h2);
+  color: var(--color-secondary);
+}
+
+h3 {
+  font-size: var(--text-h3);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+code {
+  font-family: var(--font-body);
+  color: var(--color-muted);
+}
+
+/* Visible keyboard focus, everywhere. Never removed. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Chunky arcade button: thick border, hard pixel shadow, pressed state */
+.btn {
+  display: inline-block;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-chunky) solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-button);
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-pixel);
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
+}
+
+.btn:hover {
+  box-shadow: var(--shadow-pixel), var(--glow-primary);
+}
+
+.btn:active,
+.btn.is-pressed {
+  transform: translate(3px, 3px);
+  box-shadow: var(--shadow-pixel-pressed);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--color-muted);
+  color: var(--color-muted);
+  background: var(--color-surface);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-on-accent);
+}
+
+.btn-secondary {
+  background: var(--color-secondary);
+  color: var(--color-on-accent);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+}
+
+.btn-success {
+  background: var(--color-success);
+  color: var(--color-on-accent);
+}
+
+/* Panels and scoreboards */
+.panel {
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pixel);
+}
+
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
+.scoreboard {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-chunky) double var(--color-primary);
+  background: var(--color-bg);
+  font-family: var(--font-heading);
+  font-size: var(--text-tag);
+  text-transform: uppercase;
+}
+
+.scoreboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.score {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: var(--text-h2);
+}
+
+/* Army-count chip: dark text on a light chip (AA) */
+.chip {
+  display: inline-block;
+  min-width: 2.5rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-chip-bg);
+  color: var(--color-chip-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-tag);
+  text-align: center;
+}
+
+/* Dice */
+.die {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: var(--border-chunky) solid var(--color-text);
+  background: var(--color-chip-bg);
+  color: var(--color-chip-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-h1);
+  box-shadow: var(--shadow-pixel);
+}
+
+.die.is-rolling {
+  animation: dice-tumble var(--dice-ms) steps(8, end) 1;
+}
+
+@keyframes dice-tumble {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(90deg) translateY(-12px);
+  }
+  50% {
+    transform: rotate(180deg) translateY(0);
+  }
+  75% {
+    transform: rotate(270deg) translateY(-6px);
+  }
+  100% {
+    transform: rotate(360deg) translateY(0);
+  }
+}
+
+/* Reduced motion: no animation, no transition (focus rings are untouched). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -26,3 +26,15 @@ public sealed class PostgresApiConflictsCollection : ICollectionFixture<Postgres
 {
     public const string Name = "postgres-api-conflicts";
 }
+
+[CollectionDefinition(Name)]
+public sealed class PostgresApiResumeCollection : ICollectionFixture<PostgresFixture>
+{
+    public const string Name = "postgres-api-resume";
+}
+
+[CollectionDefinition(Name)]
+public sealed class PostgresApiMatrixCollection : ICollectionFixture<PostgresFixture>
+{
+    public const string Name = "postgres-api-matrix";
+}

@@ -58,6 +58,19 @@ public abstract class ApiTest(PostgresFixture postgres) : DatabaseTest(postgres)
 
     protected HttpClient Client => _client ??= Factory.CreateClient();
 
+    /// <summary>
+    /// A NEW PROCESS over the same database: the running host is disposed (its container, its contexts, its singletons) and the next
+    /// request builds another <see cref="WebApplicationFactory{TEntryPoint}"/> over the same connection string, so nothing but the
+    /// database survives. (The same test process, but nothing the host keeps in memory can carry the game across.)
+    /// </summary>
+    internal void RestartHost()
+    {
+        _client?.Dispose();
+        _client = null;
+        _factory?.Dispose();
+        _factory = null;
+    }
+
     public void Dispose()
     {
         _client?.Dispose();

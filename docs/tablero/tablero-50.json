@@ -1,0 +1,2037 @@
+{
+  "version": 1,
+  "board": "world-50",
+  "territoryCount": 50,
+  "viewBox": {
+    "width": 1872,
+    "height": 864
+  },
+  "grid": {
+    "width": 234,
+    "height": 108,
+    "cell": 8
+  },
+  "note": "Posiciones en unidades del viewBox. Las adyacencias válidas son las de docs/mapa.json; este archivo solo agrega el estado de revisión.",
+  "territories": [
+    {
+      "id": "alaska",
+      "name": "Alaska",
+      "continent": "america-del-norte",
+      "cells": 96,
+      "labelPos": {
+        "x": 172,
+        "y": 113.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 172,
+        "y": 132
+      },
+      "d": "M152 96L224 96L224 176L176 176L176 168L152 168L152 160L144 160L144 152L136 152L136 120L152 120Z"
+    },
+    {
+      "id": "yukon",
+      "name": "Yukon",
+      "continent": "america-del-norte",
+      "cells": 120,
+      "labelPos": {
+        "x": 260,
+        "y": 113.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 260,
+        "y": 132
+      },
+      "d": "M224 96L320 96L320 176L224 176Z"
+    },
+    {
+      "id": "canada",
+      "name": "Canadá",
+      "continent": "america-del-norte",
+      "cells": 260,
+      "labelPos": {
+        "x": 364,
+        "y": 121.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 364,
+        "y": 140
+      },
+      "d": "M320 96L488 96L488 104L520 104L520 112L528 112L528 128L536 128L536 144L464 144L464 192L320 192Z"
+    },
+    {
+      "id": "labrador",
+      "name": "Labrador",
+      "continent": "america-del-norte",
+      "cells": 54,
+      "labelPos": {
+        "x": 540.8,
+        "y": 172,
+        "anchor": "start",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 484,
+        "y": 164
+      },
+      "d": "M464 144L536 144L536 192L464 192Z"
+    },
+    {
+      "id": "oregon",
+      "name": "Oregón",
+      "continent": "america-del-norte",
+      "cells": 148,
+      "labelPos": {
+        "x": 276,
+        "y": 193.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 276,
+        "y": 212
+      },
+      "d": "M240 176L320 176L320 192L368 192L368 256L240 256Z"
+    },
+    {
+      "id": "nueva-york",
+      "name": "Nueva York",
+      "continent": "america-del-norte",
+      "cells": 100,
+      "labelPos": {
+        "x": 408,
+        "y": 220.8,
+        "anchor": "middle",
+        "outside": false,
+        "size": 15
+      },
+      "counterPos": {
+        "x": 408,
+        "y": 243.2
+      },
+      "d": "M368 192L448 192L448 272L368 272Z"
+    },
+    {
+      "id": "terranova",
+      "name": "Terranova",
+      "continent": "america-del-norte",
+      "cells": 96,
+      "labelPos": {
+        "x": 492,
+        "y": 292.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 484,
+        "y": 228
+      },
+      "d": "M448 192L536 192L536 232L528 232L528 248L520 248L520 256L496 256L496 272L448 272Z"
+    },
+    {
+      "id": "california",
+      "name": "California",
+      "continent": "america-del-norte",
+      "cells": 118,
+      "labelPos": {
+        "x": 304,
+        "y": 340.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 268,
+        "y": 284
+      },
+      "d": "M240 256L368 256L368 320L280 320L280 312L264 312L264 304L256 304L256 296L240 296Z"
+    },
+    {
+      "id": "mexico",
+      "name": "México",
+      "continent": "america-del-norte",
+      "cells": 100,
+      "labelPos": {
+        "x": 484.8,
+        "y": 332,
+        "anchor": "start",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 396,
+        "y": 300
+      },
+      "d": "M368 272L432 272L432 336L440 336L440 344L456 344L456 352L472 352L472 360L480 360L480 384L432 384L432 368L416 368L416 360L400 360L400 328L376 328L376 320L368 320Z"
+    },
+    {
+      "id": "groenlandia",
+      "name": "Groenlandia",
+      "continent": "america-del-norte",
+      "cells": 112,
+      "labelPos": {
+        "x": 612,
+        "y": 65.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 612,
+        "y": 84
+      },
+      "d": "M584 48L672 48L672 56L680 56L680 64L688 64L688 88L680 88L680 96L664 96L664 112L656 112L656 120L640 120L640 128L616 128L616 120L592 120L592 112L576 112L576 56L584 56Z"
+    },
+    {
+      "id": "colombia",
+      "name": "Colombia",
+      "continent": "america-del-sur",
+      "cells": 112,
+      "labelPos": {
+        "x": 488,
+        "y": 401.6,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 488,
+        "y": 428.8
+      },
+      "d": "M432 384L544 384L544 448L432 448Z"
+    },
+    {
+      "id": "brasil",
+      "name": "Brasil",
+      "continent": "america-del-sur",
+      "cells": 351,
+      "labelPos": {
+        "x": 604,
+        "y": 433.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 604,
+        "y": 452
+      },
+      "d": "M544 384L648 384L648 400L664 400L664 416L672 416L672 424L680 424L680 440L688 440L688 488L680 488L680 512L656 512L656 520L640 520L640 528L496 528L496 448L544 448Z"
+    },
+    {
+      "id": "peru",
+      "name": "Perú",
+      "continent": "america-del-sur",
+      "cells": 82,
+      "labelPos": {
+        "x": 395.2,
+        "y": 484,
+        "anchor": "end",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 452,
+        "y": 476
+      },
+      "d": "M432 448L496 448L496 512L400 512L400 480L416 480L416 472L432 472Z"
+    },
+    {
+      "id": "chile",
+      "name": "Chile",
+      "continent": "america-del-sur",
+      "cells": 112,
+      "labelPos": {
+        "x": 412,
+        "y": 529.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 412,
+        "y": 548
+      },
+      "d": "M392 512L448 512L448 624L400 624L400 616L392 616L392 584L376 584L376 576L368 576L368 552L376 552L376 544L384 544L384 528L392 528Z"
+    },
+    {
+      "id": "argentina",
+      "name": "Argentina",
+      "continent": "america-del-sur",
+      "cells": 210,
+      "labelPos": {
+        "x": 500,
+        "y": 561.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 500,
+        "y": 580
+      },
+      "d": "M448 528L560 528L560 616L552 616L552 624L544 624L544 640L536 640L536 648L520 648L520 656L512 656L512 664L504 664L504 672L480 672L480 664L472 664L472 640L464 640L464 632L456 632L456 624L448 624Z"
+    },
+    {
+      "id": "uruguay",
+      "name": "Uruguay",
+      "continent": "america-del-sur",
+      "cells": 86,
+      "labelPos": {
+        "x": 596,
+        "y": 545.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 596,
+        "y": 564
+      },
+      "d": "M560 528L640 528L640 584L632 584L632 592L600 592L600 600L576 600L576 608L560 608Z"
+    },
+    {
+      "id": "islandia",
+      "name": "Islandia",
+      "continent": "europa",
+      "cells": 64,
+      "labelPos": {
+        "x": 760,
+        "y": 72.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 756,
+        "y": 108
+      },
+      "d": "M752 80L792 80L792 104L800 104L800 120L792 120L792 136L776 136L776 144L736 144L736 136L728 136L728 128L720 128L720 96L728 96L728 88L752 88Z"
+    },
+    {
+      "id": "gran-bretana",
+      "name": "Gran Bretaña",
+      "continent": "europa",
+      "cells": 103,
+      "labelPos": {
+        "x": 864,
+        "y": 136.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 860,
+        "y": 180
+      },
+      "d": "M880 144L888 144L888 152L896 152L896 256L888 256L888 272L856 272L856 256L848 256L848 224L832 224L832 168L840 168L840 152L880 152Z"
+    },
+    {
+      "id": "francia",
+      "name": "Francia",
+      "continent": "europa",
+      "cells": 154,
+      "labelPos": {
+        "x": 980,
+        "y": 233.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 980,
+        "y": 252
+      },
+      "d": "M976 208L1040 208L1040 304L928 304L928 272L936 272L936 224L944 224L944 216L976 216Z"
+    },
+    {
+      "id": "espana",
+      "name": "España",
+      "continent": "europa",
+      "cells": 128,
+      "labelPos": {
+        "x": 916,
+        "y": 321.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 916,
+        "y": 340
+      },
+      "d": "M904 304L992 304L992 352L984 352L984 360L976 360L976 368L968 368L968 376L928 376L928 384L872 384L872 320L904 320Z"
+    },
+    {
+      "id": "italia",
+      "name": "Italia",
+      "continent": "europa",
+      "cells": 96,
+      "labelPos": {
+        "x": 1076,
+        "y": 289.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1076,
+        "y": 308
+      },
+      "d": "M1040 272L1120 272L1120 344L1104 344L1104 368L1072 368L1072 352L1064 352L1064 336L1056 336L1056 320L1040 320Z"
+    },
+    {
+      "id": "alemania",
+      "name": "Alemania",
+      "continent": "europa",
+      "cells": 106,
+      "labelPos": {
+        "x": 1076,
+        "y": 217.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1076,
+        "y": 236
+      },
+      "d": "M1128 192L1136 192L1136 272L1040 272L1040 208L1064 208L1064 200L1128 200Z"
+    },
+    {
+      "id": "polonia",
+      "name": "Polonia",
+      "continent": "europa",
+      "cells": 100,
+      "labelPos": {
+        "x": 1172,
+        "y": 209.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1172,
+        "y": 228
+      },
+      "d": "M1136 192L1216 192L1216 272L1136 272Z"
+    },
+    {
+      "id": "suecia",
+      "name": "Suecia",
+      "continent": "europa",
+      "cells": 128,
+      "labelPos": {
+        "x": 1140,
+        "y": 97.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1140,
+        "y": 116
+      },
+      "d": "M1136 80L1216 80L1216 160L1136 160L1136 152L1128 152L1128 136L1096 136L1096 112L1088 112L1088 104L1112 104L1112 96L1120 96L1120 88L1136 88Z"
+    },
+    {
+      "id": "rusia",
+      "name": "Rusia",
+      "continent": "europa",
+      "cells": 433,
+      "labelPos": {
+        "x": 1276,
+        "y": 121.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1276,
+        "y": 140
+      },
+      "d": "M1216 80L1288 80L1288 88L1312 88L1312 96L1320 96L1320 104L1336 104L1336 112L1344 112L1344 304L1216 304Z"
+    },
+    {
+      "id": "sahara",
+      "name": "Sahara",
+      "continent": "africa",
+      "cells": 352,
+      "labelPos": {
+        "x": 892,
+        "y": 457.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 892,
+        "y": 476
+      },
+      "d": "M888 416L936 416L936 424L984 424L984 432L1008 432L1008 544L864 544L864 536L856 536L856 528L840 528L840 520L816 520L816 488L808 488L808 480L800 480L800 448L816 448L816 440L832 440L832 432L848 432L848 424L888 424Z"
+    },
+    {
+      "id": "egipto",
+      "name": "Egipto",
+      "continent": "africa",
+      "cells": 140,
+      "labelPos": {
+        "x": 1044,
+        "y": 449.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1044,
+        "y": 468
+      },
+      "d": "M1008 432L1120 432L1120 512L1008 512Z"
+    },
+    {
+      "id": "etiopia",
+      "name": "Etiopía",
+      "continent": "africa",
+      "cells": 156,
+      "labelPos": {
+        "x": 1052,
+        "y": 537.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1052,
+        "y": 556
+      },
+      "d": "M1008 512L1120 512L1120 544L1128 544L1128 568L1120 568L1120 576L1112 576L1112 584L1096 584L1096 592L1088 592L1088 600L1064 600L1064 608L1008 608Z"
+    },
+    {
+      "id": "zaire",
+      "name": "Zaire",
+      "continent": "africa",
+      "cells": 208,
+      "labelPos": {
+        "x": 940,
+        "y": 577.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 940,
+        "y": 596
+      },
+      "d": "M880 544L1008 544L1008 656L896 656L896 608L888 608L888 576L880 576Z"
+    },
+    {
+      "id": "sudafrica",
+      "name": "Sudáfrica",
+      "continent": "africa",
+      "cells": 180,
+      "labelPos": {
+        "x": 948,
+        "y": 689.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 948,
+        "y": 708
+      },
+      "d": "M896 656L1008 656L1008 704L1024 704L1024 720L1016 720L1016 728L1008 728L1008 744L1000 744L1000 760L984 760L984 768L952 768L952 760L928 760L928 752L920 752L920 744L904 744L904 728L896 728Z"
+    },
+    {
+      "id": "madagascar",
+      "name": "Madagascar",
+      "continent": "africa",
+      "cells": 77,
+      "labelPos": {
+        "x": 1104,
+        "y": 632.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 1100,
+        "y": 668
+      },
+      "d": "M1096 640L1112 640L1112 648L1120 648L1120 656L1136 656L1136 712L1128 712L1128 728L1120 728L1120 736L1104 736L1104 728L1088 728L1088 720L1072 720L1072 656L1080 656L1080 648L1096 648Z"
+    },
+    {
+      "id": "turquia",
+      "name": "Turquía",
+      "continent": "asia",
+      "cells": 171,
+      "labelPos": {
+        "x": 1220,
+        "y": 329.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1220,
+        "y": 348
+      },
+      "d": "M1216 304L1280 304L1280 400L1152 400L1152 344L1168 344L1168 328L1176 328L1176 320L1200 320L1200 312L1216 312Z"
+    },
+    {
+      "id": "israel",
+      "name": "Israel",
+      "continent": "asia",
+      "cells": 129,
+      "labelPos": {
+        "x": 1172,
+        "y": 425.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1172,
+        "y": 444
+      },
+      "d": "M1152 400L1216 400L1216 496L1120 496L1120 432L1144 432L1144 424L1152 424Z"
+    },
+    {
+      "id": "arabia",
+      "name": "Arabia",
+      "continent": "asia",
+      "cells": 135,
+      "labelPos": {
+        "x": 1260,
+        "y": 457.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1260,
+        "y": 476
+      },
+      "d": "M1216 432L1328 432L1328 488L1304 488L1304 504L1296 504L1296 520L1288 520L1288 528L1264 528L1264 520L1248 520L1248 512L1232 512L1232 496L1216 496Z"
+    },
+    {
+      "id": "iran",
+      "name": "Irán",
+      "continent": "asia",
+      "cells": 200,
+      "labelPos": {
+        "x": 1332,
+        "y": 337.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1332,
+        "y": 356
+      },
+      "d": "M1280 304L1392 304L1392 400L1360 400L1360 432L1296 432L1296 400L1280 400Z"
+    },
+    {
+      "id": "aral",
+      "name": "Aral",
+      "continent": "asia",
+      "cells": 252,
+      "labelPos": {
+        "x": 1396,
+        "y": 193.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1396,
+        "y": 212
+      },
+      "d": "M1344 160L1456 160L1456 304L1344 304Z"
+    },
+    {
+      "id": "india",
+      "name": "India",
+      "continent": "asia",
+      "cells": 150,
+      "labelPos": {
+        "x": 1404,
+        "y": 425.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1404,
+        "y": 444
+      },
+      "d": "M1360 400L1456 400L1456 512L1432 512L1432 504L1408 504L1408 496L1376 496L1376 488L1368 488L1368 480L1360 480Z"
+    },
+    {
+      "id": "tartaria",
+      "name": "Tartaria",
+      "continent": "asia",
+      "cells": 154,
+      "labelPos": {
+        "x": 1420,
+        "y": 97.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1420,
+        "y": 116
+      },
+      "d": "M1408 80L1504 80L1504 160L1360 160L1360 136L1376 136L1376 128L1384 128L1384 104L1392 104L1392 96L1400 96L1400 88L1408 88Z"
+    },
+    {
+      "id": "taimir",
+      "name": "Taimir",
+      "continent": "asia",
+      "cells": 96,
+      "labelPos": {
+        "x": 1492,
+        "y": 24.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 1452,
+        "y": 52
+      },
+      "d": "M1448 32L1520 32L1520 40L1544 40L1544 48L1552 48L1552 56L1568 56L1568 80L1416 80L1416 64L1424 64L1424 40L1448 40Z"
+    },
+    {
+      "id": "siberia",
+      "name": "Siberia",
+      "continent": "asia",
+      "cells": 140,
+      "labelPos": {
+        "x": 1540,
+        "y": 97.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1540,
+        "y": 116
+      },
+      "d": "M1504 80L1616 80L1616 160L1504 160Z"
+    },
+    {
+      "id": "mongolia",
+      "name": "Mongolia",
+      "continent": "asia",
+      "cells": 200,
+      "labelPos": {
+        "x": 1492,
+        "y": 177.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1492,
+        "y": 196
+      },
+      "d": "M1456 160L1616 160L1616 240L1456 240Z"
+    },
+    {
+      "id": "gobi",
+      "name": "Gobi",
+      "continent": "asia",
+      "cells": 100,
+      "labelPos": {
+        "x": 1492,
+        "y": 257.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1492,
+        "y": 276
+      },
+      "d": "M1456 240L1536 240L1536 320L1456 320Z"
+    },
+    {
+      "id": "china",
+      "name": "China",
+      "continent": "asia",
+      "cells": 350,
+      "labelPos": {
+        "x": 1548,
+        "y": 345.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1548,
+        "y": 364
+      },
+      "d": "M1536 240L1600 240L1600 352L1608 352L1608 368L1624 368L1624 400L1608 400L1608 408L1600 408L1600 416L1592 416L1592 424L1568 424L1568 432L1456 432L1456 328L1440 328L1440 320L1432 320L1432 304L1456 304L1456 320L1536 320Z"
+    },
+    {
+      "id": "kamchatka",
+      "name": "Kamchatka",
+      "continent": "asia",
+      "cells": 192,
+      "labelPos": {
+        "x": 1656,
+        "y": 72.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 1652,
+        "y": 116
+      },
+      "d": "M1616 80L1656 80L1656 88L1664 88L1664 96L1672 96L1672 104L1680 104L1680 112L1688 112L1688 152L1696 152L1696 232L1680 232L1680 256L1632 256L1632 248L1624 248L1624 240L1616 240Z"
+    },
+    {
+      "id": "malasia",
+      "name": "Malasia",
+      "continent": "asia",
+      "cells": 135,
+      "labelPos": {
+        "x": 1500,
+        "y": 457.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1500,
+        "y": 476
+      },
+      "d": "M1456 432L1568 432L1568 488L1552 488L1552 496L1536 496L1536 504L1528 504L1528 520L1480 520L1480 512L1456 512Z"
+    },
+    {
+      "id": "japon",
+      "name": "Japón",
+      "continent": "asia",
+      "cells": 96,
+      "labelPos": {
+        "x": 1700,
+        "y": 321.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1700,
+        "y": 340
+      },
+      "d": "M1696 304L1704 304L1704 312L1728 312L1728 320L1744 320L1744 376L1736 376L1736 384L1720 384L1720 392L1696 392L1696 400L1672 400L1672 376L1664 376L1664 312L1696 312Z"
+    },
+    {
+      "id": "sumatra",
+      "name": "Sumatra",
+      "continent": "oceania",
+      "cells": 77,
+      "labelPos": {
+        "x": 1472,
+        "y": 552.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 1452,
+        "y": 588
+      },
+      "d": "M1448 560L1504 560L1504 568L1512 568L1512 584L1520 584L1520 608L1512 608L1512 616L1504 616L1504 624L1448 624L1448 608L1424 608L1424 584L1432 584L1432 576L1440 576L1440 568L1448 568Z"
+    },
+    {
+      "id": "borneo",
+      "name": "Borneo",
+      "continent": "oceania",
+      "cells": 96,
+      "labelPos": {
+        "x": 1604,
+        "y": 577.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1604,
+        "y": 596
+      },
+      "d": "M1592 560L1648 560L1648 568L1656 568L1656 584L1664 584L1664 616L1656 616L1656 624L1648 624L1648 640L1592 640L1592 632L1584 632L1584 608L1576 608L1576 600L1568 600L1568 584L1576 584L1576 568L1592 568Z"
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "continent": "oceania",
+      "cells": 103,
+      "labelPos": {
+        "x": 1540,
+        "y": 681.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1540,
+        "y": 700
+      },
+      "d": "M1520 672L1608 672L1608 680L1624 680L1624 696L1632 696L1632 712L1624 712L1624 720L1616 720L1616 728L1592 728L1592 736L1528 736L1528 728L1520 728L1520 720L1512 720L1512 680L1520 680Z"
+    },
+    {
+      "id": "australia",
+      "name": "Australia",
+      "continent": "oceania",
+      "cells": 231,
+      "labelPos": {
+        "x": 1732,
+        "y": 713.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 1732,
+        "y": 732
+      },
+      "d": "M1696 672L1776 672L1776 696L1784 696L1784 712L1792 712L1792 744L1784 744L1784 784L1768 784L1768 800L1752 800L1752 816L1688 816L1688 792L1680 792L1680 784L1672 784L1672 768L1664 768L1664 736L1672 736L1672 712L1680 712L1680 680L1696 680Z"
+    }
+  ],
+  "routes": [
+    {
+      "id": "route-alaska-kamchatka",
+      "a": "alaska",
+      "b": "kamchatka",
+      "status": "pendiente",
+      "wrap": true,
+      "paths": [
+        "M140.0 124.0L26 124",
+        "M1846 156L1692.0 156.0"
+      ],
+      "marks": [
+        "M20 115l-9 9l9 9",
+        "M1852 147l9 9l-9 9"
+      ],
+      "ports": [
+        {
+          "x": 140,
+          "y": 124
+        },
+        {
+          "x": 1692,
+          "y": 156
+        }
+      ],
+      "labels": [
+        {
+          "x": 30,
+          "y": 112,
+          "anchor": "start",
+          "text": "KAMCHATKA"
+        },
+        {
+          "x": 1842,
+          "y": 144,
+          "anchor": "end",
+          "text": "ALASKA"
+        }
+      ]
+    },
+    {
+      "id": "route-alemania-suecia",
+      "a": "alemania",
+      "b": "suecia",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1132.0 196.0Q1144.0 177.6 1140.0 156.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1132,
+          "y": 196
+        },
+        {
+          "x": 1140,
+          "y": 156
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-arabia-etiopia",
+      "a": "arabia",
+      "b": "etiopia",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1220.0 492.0Q1172.8 524.8 1116.0 516.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1220,
+          "y": 492
+        },
+        {
+          "x": 1116,
+          "y": 516
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-australia-borneo",
+      "a": "australia",
+      "b": "borneo",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1684.0 684.0Q1673.6 652.0 1644.0 636.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1684,
+          "y": 684
+        },
+        {
+          "x": 1644,
+          "y": 636
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-australia-chile",
+      "a": "australia",
+      "b": "chile",
+      "status": "aprobada",
+      "wrap": true,
+      "paths": [
+        "M372.0 556.0L26 556",
+        "M1846 716L1788.0 716.0"
+      ],
+      "marks": [
+        "M20 547l-9 9l9 9",
+        "M1852 707l9 9l-9 9"
+      ],
+      "ports": [
+        {
+          "x": 372,
+          "y": 556
+        },
+        {
+          "x": 1788,
+          "y": 716
+        }
+      ],
+      "labels": [
+        {
+          "x": 30,
+          "y": 544,
+          "anchor": "start",
+          "text": "AUSTRALIA"
+        },
+        {
+          "x": 1842,
+          "y": 704,
+          "anchor": "end",
+          "text": "CHILE"
+        }
+      ]
+    },
+    {
+      "id": "route-australia-java",
+      "a": "australia",
+      "b": "java",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1676.0 716.0Q1653.6 702.4 1628.0 708.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1676,
+          "y": 716
+        },
+        {
+          "x": 1628,
+          "y": 708
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-borneo-java",
+      "a": "borneo",
+      "b": "java",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1596.0 636.0Q1588.0 656.0 1596.0 676.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1596,
+          "y": 636
+        },
+        {
+          "x": 1596,
+          "y": 676
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-borneo-malasia",
+      "a": "borneo",
+      "b": "malasia",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1580.0 572.0Q1563.2 532.8 1524.0 516.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1580,
+          "y": 572
+        },
+        {
+          "x": 1524,
+          "y": 516
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-borneo-sumatra",
+      "a": "borneo",
+      "b": "sumatra",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1572.0 588.0Q1544.0 576.8 1516.0 588.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1572,
+          "y": 588
+        },
+        {
+          "x": 1516,
+          "y": 588
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-brasil-sahara",
+      "a": "brasil",
+      "b": "sahara",
+      "status": "aprobada",
+      "wrap": false,
+      "paths": [
+        "M684.0 452.0Q744.0 476.0 804.0 452.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 684,
+          "y": 452
+        },
+        {
+          "x": 804,
+          "y": 452
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-china-japon",
+      "a": "china",
+      "b": "japon",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1620.0 372.0Q1644.0 381.6 1668.0 372.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1620,
+          "y": 372
+        },
+        {
+          "x": 1668,
+          "y": 372
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-egipto-turquia",
+      "a": "egipto",
+      "b": "turquia",
+      "status": "aprobada",
+      "wrap": false,
+      "paths": [
+        "M1044.0 436.0Q1112.8 426.4 1156.0 372.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1044,
+          "y": 436
+        },
+        {
+          "x": 1156,
+          "y": 372
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-espana-gran-bretana",
+      "a": "espana",
+      "b": "gran-bretana",
+      "status": "aprobada",
+      "wrap": false,
+      "paths": [
+        "M908.0 308.0Q904.0 283.2 884.0 268.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 908,
+          "y": 308
+        },
+        {
+          "x": 884,
+          "y": 268
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-espana-sahara",
+      "a": "espana",
+      "b": "sahara",
+      "status": "aprobada",
+      "wrap": false,
+      "paths": [
+        "M892.0 380.0Q884.0 400.0 892.0 420.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 892,
+          "y": 380
+        },
+        {
+          "x": 892,
+          "y": 420
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-etiopia-madagascar",
+      "a": "etiopia",
+      "b": "madagascar",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1084.0 596.0Q1082.4 623.2 1100.0 644.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1084,
+          "y": 596
+        },
+        {
+          "x": 1100,
+          "y": 644
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-francia-gran-bretana",
+      "a": "francia",
+      "b": "gran-bretana",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M932.0 276.0Q916.8 256.0 892.0 252.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 932,
+          "y": 276
+        },
+        {
+          "x": 892,
+          "y": 252
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-gran-bretana-islandia",
+      "a": "gran-bretana",
+      "b": "islandia",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M844.0 156.0Q820.8 132.8 788.0 132.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 844,
+          "y": 156
+        },
+        {
+          "x": 788,
+          "y": 132
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-groenlandia-islandia",
+      "a": "groenlandia",
+      "b": "islandia",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M684.0 84.0Q700.8 100.0 724.0 100.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 684,
+          "y": 84
+        },
+        {
+          "x": 724,
+          "y": 100
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-groenlandia-labrador",
+      "a": "groenlandia",
+      "b": "labrador",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M580.0 108.0Q564.0 137.6 532.0 148.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 580,
+          "y": 108
+        },
+        {
+          "x": 532,
+          "y": 148
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-japon-kamchatka",
+      "a": "japon",
+      "b": "kamchatka",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1700.0 308.0Q1699.2 275.2 1676.0 252.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1700,
+          "y": 308
+        },
+        {
+          "x": 1676,
+          "y": 252
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-java-sumatra",
+      "a": "java",
+      "b": "sumatra",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1524.0 676.0Q1523.2 643.2 1500.0 620.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1524,
+          "y": 676
+        },
+        {
+          "x": 1500,
+          "y": 620
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-madagascar-sudafrica",
+      "a": "madagascar",
+      "b": "sudafrica",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1076.0 708.0Q1048.0 696.8 1020.0 708.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1076,
+          "y": 708
+        },
+        {
+          "x": 1020,
+          "y": 708
+        }
+      ],
+      "labels": []
+    },
+    {
+      "id": "route-malasia-sumatra",
+      "a": "malasia",
+      "b": "sumatra",
+      "status": "pendiente",
+      "wrap": false,
+      "paths": [
+        "M1484.0 516.0Q1474.4 540.0 1484.0 564.0"
+      ],
+      "marks": [],
+      "ports": [
+        {
+          "x": 1484,
+          "y": 516
+        },
+        {
+          "x": 1484,
+          "y": 564
+        }
+      ],
+      "labels": []
+    }
+  ],
+  "connections": [
+    {
+      "a": "alaska",
+      "b": "yukon",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "alemania",
+      "b": "francia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "alemania",
+      "b": "italia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "alemania",
+      "b": "polonia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "arabia",
+      "b": "iran",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "arabia",
+      "b": "israel",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "aral",
+      "b": "china",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "aral",
+      "b": "gobi",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "aral",
+      "b": "iran",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "aral",
+      "b": "mongolia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "aral",
+      "b": "rusia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "aral",
+      "b": "tartaria",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "argentina",
+      "b": "brasil",
+      "type": "land",
+      "status": "aprobada",
+      "source": "reglamento"
+    },
+    {
+      "a": "argentina",
+      "b": "chile",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "argentina",
+      "b": "uruguay",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "brasil",
+      "b": "colombia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "brasil",
+      "b": "peru",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "brasil",
+      "b": "uruguay",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "california",
+      "b": "mexico",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "california",
+      "b": "nueva-york",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "california",
+      "b": "oregon",
+      "type": "land",
+      "status": "aprobada",
+      "source": "reglamento"
+    },
+    {
+      "a": "canada",
+      "b": "labrador",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "canada",
+      "b": "nueva-york",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "canada",
+      "b": "oregon",
+      "type": "land",
+      "status": "aprobada",
+      "source": "reglamento"
+    },
+    {
+      "a": "canada",
+      "b": "terranova",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "canada",
+      "b": "yukon",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "chile",
+      "b": "peru",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "china",
+      "b": "gobi",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "china",
+      "b": "india",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "china",
+      "b": "malasia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "china",
+      "b": "mongolia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "colombia",
+      "b": "mexico",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "colombia",
+      "b": "peru",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "egipto",
+      "b": "etiopia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "egipto",
+      "b": "israel",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "egipto",
+      "b": "sahara",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "espana",
+      "b": "francia",
+      "type": "land",
+      "status": "aprobada",
+      "source": "reglamento"
+    },
+    {
+      "a": "etiopia",
+      "b": "sahara",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "etiopia",
+      "b": "zaire",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "francia",
+      "b": "italia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "gobi",
+      "b": "mongolia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "india",
+      "b": "iran",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "india",
+      "b": "malasia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "iran",
+      "b": "rusia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "iran",
+      "b": "turquia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "israel",
+      "b": "turquia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "kamchatka",
+      "b": "mongolia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "kamchatka",
+      "b": "siberia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "labrador",
+      "b": "terranova",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "mexico",
+      "b": "nueva-york",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "mongolia",
+      "b": "siberia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "mongolia",
+      "b": "tartaria",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "nueva-york",
+      "b": "oregon",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "nueva-york",
+      "b": "terranova",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "oregon",
+      "b": "yukon",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "polonia",
+      "b": "rusia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "rusia",
+      "b": "suecia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "rusia",
+      "b": "turquia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "sahara",
+      "b": "zaire",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "siberia",
+      "b": "taimir",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "siberia",
+      "b": "tartaria",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "sudafrica",
+      "b": "zaire",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "taimir",
+      "b": "tartaria",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "alaska",
+      "b": "kamchatka",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "wrapsAroundMapEdge": true
+    },
+    {
+      "a": "alemania",
+      "b": "suecia",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 4
+    },
+    {
+      "a": "arabia",
+      "b": "etiopia",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 11
+    },
+    {
+      "a": "australia",
+      "b": "borneo",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 5
+    },
+    {
+      "a": "australia",
+      "b": "chile",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "wrapsAroundMapEdge": true
+    },
+    {
+      "a": "australia",
+      "b": "java",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 4
+    },
+    {
+      "a": "borneo",
+      "b": "java",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 4
+    },
+    {
+      "a": "borneo",
+      "b": "malasia",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 6
+    },
+    {
+      "a": "borneo",
+      "b": "sumatra",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 6
+    },
+    {
+      "a": "brasil",
+      "b": "sahara",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "seaGapCells": 14
+    },
+    {
+      "a": "china",
+      "b": "japon",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 5
+    },
+    {
+      "a": "egipto",
+      "b": "turquia",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "seaGapCells": 4
+    },
+    {
+      "a": "espana",
+      "b": "gran-bretana",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "seaGapCells": 4
+    },
+    {
+      "a": "espana",
+      "b": "sahara",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "seaGapCells": 4
+    },
+    {
+      "a": "etiopia",
+      "b": "madagascar",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 4
+    },
+    {
+      "a": "francia",
+      "b": "gran-bretana",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 4
+    },
+    {
+      "a": "gran-bretana",
+      "b": "islandia",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 5
+    },
+    {
+      "a": "groenlandia",
+      "b": "islandia",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 4
+    },
+    {
+      "a": "groenlandia",
+      "b": "labrador",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 5
+    },
+    {
+      "a": "japon",
+      "b": "kamchatka",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 6
+    },
+    {
+      "a": "java",
+      "b": "sumatra",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 6
+    },
+    {
+      "a": "madagascar",
+      "b": "sudafrica",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 6
+    },
+    {
+      "a": "malasia",
+      "b": "sumatra",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 5
+    }
+  ]
+}

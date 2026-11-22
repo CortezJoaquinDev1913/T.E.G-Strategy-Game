@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tablero: 50 territorios (planisferio del Atlántico). Generado por tools/board/build-board.mjs (world-50). NO editar a mano. Variante: propietarios. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1872 864" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tablero: 50 territorios (planisferio del Atlántico)" shape-rendering="crispEdges">
+  <title>Tablero: 50 territorios (planisferio del Atlántico) (propietarios)</title>
+  <defs>
+    <style>
+      @font-face { font-family: 'VT323'; src: url(data:font/woff2;base64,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) format('woff2'); }
+      .label { font-family: 'VT323', ui-monospace, monospace; font-size: 19px; fill: #0b1030; paint-order: stroke; stroke: #f5f7ff; stroke-width: 3px; stroke-linejoin: round; text-transform: uppercase; }
+      .count { font-family: 'VT323', ui-monospace, monospace; font-size: 20px; fill: #0b0d1a; }
+      .territory { stroke: #1b2a52; stroke-width: 2.5; stroke-linejoin: miter; fill-rule: evenodd; }
+      .coast { fill: none; stroke: #e9fdff; stroke-width: 7; stroke-linejoin: miter; fill-rule: evenodd; opacity: .95; }
+      .route { fill: none; stroke: #fff6c0; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 10; }
+      .wrapmark { fill: none; stroke: #fff6c0; stroke-width: 4; stroke-linecap: square; }
+      .wraplabel { font-family: 'VT323', ui-monospace, monospace; font-size: 20px; fill: #0b1030; paint-order: stroke; stroke: #fff6c0; stroke-width: 4px; stroke-linejoin: round; }
+      .port { fill: #fff6c0; stroke: #1b2a52; stroke-width: 2.5; }
+      .portdot { fill: #1b2a52; }
+      .counter-chip { fill: #f5f7ff; stroke: #1b2a52; stroke-width: 2.5; }
+    </style>
+    <pattern id="p-azul" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#3d8bff"/><rect x="3" y="3" width="2" height="2" fill="#0b0d1a" opacity=".55"/></pattern>
+    <pattern id="p-rojo" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ff4d5e"/><path d="M0 8L8 0" stroke="#0b0d1a" stroke-width="2" opacity=".5"/></pattern>
+    <pattern id="p-verde" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#2ee86b"/><rect x="3" width="2" height="8" fill="#0b0d1a" opacity=".45"/></pattern>
+    <pattern id="p-amarillo" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ffd23f"/><rect y="3" width="8" height="2" fill="#0b0d1a" opacity=".45"/></pattern>
+  </defs>
+
+  <g id="sea">
+    <rect width="1872" height="864" fill="#19c6ec"/>
+    <rect y="32" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="104" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="176" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="248" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="320" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="392" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="464" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="536" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="608" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="680" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="752" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <rect y="824" width="1872" height="24" fill="#2fd3f3" opacity=".55"/>
+    <path d="M1000 832q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1608 776q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M144 840q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1832 56q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M712 32q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M136 568q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1368 56q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M376 752q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M128 680q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M272 24q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1320 624q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1544 624q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M72 288q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M280 560q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M712 256q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1616 472q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M376 392q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M552 712q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M736 488q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M832 72q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M224 720q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1720 216q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1168 576q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1136 8q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1416 368q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1096 56q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M8 360q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M200 840q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1096 760q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1328 824q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M720 496q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M624 632q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M256 560q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M344 512q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1184 776q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M208 712q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M656 232q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1024 784q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M832 832q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M144 496q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1080 48q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M800 696q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1656 280q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M120 648q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M24 344q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M296 504q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1824 120q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1256 32q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M120 8q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M224 416q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M120 832q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1808 600q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M168 616q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1376 56q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M248 544q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1432 832q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1144 584q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1624 280q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1688 424q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1616 808q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1016 32q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1120 32q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1760 16q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M88 376q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M200 440q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M96 288q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1448 656q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M944 112q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M176 232q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M24 144q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M584 264q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M984 832q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1720 472q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M280 400q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1720 552q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M40 168q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1384 664q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1336 672q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M760 40q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M544 16q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1616 792q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M184 336q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M616 648q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M944 832q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1816 816q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1200 576q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M200 240q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1840 728q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1840 552q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M280 560q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M504 840q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1752 440q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M328 640q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M80 40q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M664 584q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1016 136q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M288 560q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M200 712q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1616 800q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M360 808q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M360 392q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1760 560q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1256 56q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1112 392q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1184 56q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M8 32q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1048 96q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M840 32q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1840 640q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M24 376q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M368 784q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1784 408q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M680 832q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1720 248q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M712 568q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1648 512q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M872 120q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1664 504q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1192 664q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M488 744q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1016 352q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M8 208q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M1248 800q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M560 24q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M728 16q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+    <path d="M536 56q3 -3 6 0q3 3 6 0q3 -3 6 0" fill="none" stroke="#ffffff" stroke-width="2" opacity=".75"/>
+  </g>
+
+  <g id="coast" aria-hidden="true">
+    <path class="coast" d="M152 96L224 96L224 176L176 176L176 168L152 168L152 160L144 160L144 152L136 152L136 120L152 120Z"/>
+    <path class="coast" d="M224 96L320 96L320 176L224 176Z"/>
+    <path class="coast" d="M320 96L488 96L488 104L520 104L520 112L528 112L528 128L536 128L536 144L464 144L464 192L320 192Z"/>
+    <path class="coast" d="M464 144L536 144L536 192L464 192Z"/>
+    <path class="coast" d="M240 176L320 176L320 192L368 192L368 256L240 256Z"/>
+    <path class="coast" d="M368 192L448 192L448 272L368 272Z"/>
+    <path class="coast" d="M448 192L536 192L536 232L528 232L528 248L520 248L520 256L496 256L496 272L448 272Z"/>
+    <path class="coast" d="M240 256L368 256L368 320L280 320L280 312L264 312L264 304L256 304L256 296L240 296Z"/>
+    <path class="coast" d="M368 272L432 272L432 336L440 336L440 344L456 344L456 352L472 352L472 360L480 360L480 384L432 384L432 368L416 368L416 360L400 360L400 328L376 328L376 320L368 320Z"/>
+    <path class="coast" d="M584 48L672 48L672 56L680 56L680 64L688 64L688 88L680 88L680 96L664 96L664 112L656 112L656 120L640 120L640 128L616 128L616 120L592 120L592 112L576 112L576 56L584 56Z"/>
+    <path class="coast" d="M432 384L544 384L544 448L432 448Z"/>
+    <path class="coast" d="M544 384L648 384L648 400L664 400L664 416L672 416L672 424L680 424L680 440L688 440L688 488L680 488L680 512L656 512L656 520L640 520L640 528L496 528L496 448L544 448Z"/>
+    <path class="coast" d="M432 448L496 448L496 512L400 512L400 480L416 480L416 472L432 472Z"/>
+    <path class="coast" d="M392 512L448 512L448 624L400 624L400 616L392 616L392 584L376 584L376 576L368 576L368 552L376 552L376 544L384 544L384 528L392 528Z"/>
+    <path class="coast" d="M448 528L560 528L560 616L552 616L552 624L544 624L544 640L536 640L536 648L520 648L520 656L512 656L512 664L504 664L504 672L480 672L480 664L472 664L472 640L464 640L464 632L456 632L456 624L448 624Z"/>
+    <path class="coast" d="M560 528L640 528L640 584L632 584L632 592L600 592L600 600L576 600L576 608L560 608Z"/>
+    <path class="coast" d="M752 80L792 80L792 104L800 104L800 120L792 120L792 136L776 136L776 144L736 144L736 136L728 136L728 128L720 128L720 96L728 96L728 88L752 88Z"/>
+    <path class="coast" d="M880 144L888 144L888 152L896 152L896 256L888 256L888 272L856 272L856 256L848 256L848 224L832 224L832 168L840 168L840 152L880 152Z"/>
+    <path class="coast" d="M976 208L1040 208L1040 304L928 304L928 272L936 272L936 224L944 224L944 216L976 216Z"/>
+    <path class="coast" d="M904 304L992 304L992 352L984 352L984 360L976 360L976 368L968 368L968 376L928 376L928 384L872 384L872 320L904 320Z"/>
+    <path class="coast" d="M1040 272L1120 272L1120 344L1104 344L1104 368L1072 368L1072 352L1064 352L1064 336L1056 336L1056 320L1040 320Z"/>
+    <path class="coast" d="M1128 192L1136 192L1136 272L1040 272L1040 208L1064 208L1064 200L1128 200Z"/>
+    <path class="coast" d="M1136 192L1216 192L1216 272L1136 272Z"/>
+    <path class="coast" d="M1136 80L1216 80L1216 160L1136 160L1136 152L1128 152L1128 136L1096 136L1096 112L1088 112L1088 104L1112 104L1112 96L1120 96L1120 88L1136 88Z"/>
+    <path class="coast" d="M1216 80L1288 80L1288 88L1312 88L1312 96L1320 96L1320 104L1336 104L1336 112L1344 112L1344 304L1216 304Z"/>
+    <path class="coast" d="M888 416L936 416L936 424L984 424L984 432L1008 432L1008 544L864 544L864 536L856 536L856 528L840 528L840 520L816 520L816 488L808 488L808 480L800 480L800 448L816 448L816 440L832 440L832 432L848 432L848 424L888 424Z"/>
+    <path class="coast" d="M1008 432L1120 432L1120 512L1008 512Z"/>
+    <path class="coast" d="M1008 512L1120 512L1120 544L1128 544L1128 568L1120 568L1120 576L1112 576L1112 584L1096 584L1096 592L1088 592L1088 600L1064 600L1064 608L1008 608Z"/>
+    <path class="coast" d="M880 544L1008 544L1008 656L896 656L896 608L888 608L888 576L880 576Z"/>
+    <path class="coast" d="M896 656L1008 656L1008 704L1024 704L1024 720L1016 720L1016 728L1008 728L1008 744L1000 744L1000 760L984 760L984 768L952 768L952 760L928 760L928 752L920 752L920 744L904 744L904 728L896 728Z"/>
+    <path class="coast" d="M1096 640L1112 640L1112 648L1120 648L1120 656L1136 656L1136 712L1128 712L1128 728L1120 728L1120 736L1104 736L1104 728L1088 728L1088 720L1072 720L1072 656L1080 656L1080 648L1096 648Z"/>
+    <path class="coast" d="M1216 304L1280 304L1280 400L1152 400L1152 344L1168 344L1168 328L1176 328L1176 320L1200 320L1200 312L1216 312Z"/>
+    <path class="coast" d="M1152 400L1216 400L1216 496L1120 496L1120 432L1144 432L1144 424L1152 424Z"/>
+    <path class="coast" d="M1216 432L1328 432L1328 488L1304 488L1304 504L1296 504L1296 520L1288 520L1288 528L1264 528L1264 520L1248 520L1248 512L1232 512L1232 496L1216 496Z"/>
+    <path class="coast" d="M1280 304L1392 304L1392 400L1360 400L1360 432L1296 432L1296 400L1280 400Z"/>
+    <path class="coast" d="M1344 160L1456 160L1456 304L1344 304Z"/>
+    <path class="coast" d="M1360 400L1456 400L1456 512L1432 512L1432 504L1408 504L1408 496L1376 496L1376 488L1368 488L1368 480L1360 480Z"/>
+    <path class="coast" d="M1408 80L1504 80L1504 160L1360 160L1360 136L1376 136L1376 128L1384 128L1384 104L1392 104L1392 96L1400 96L1400 88L1408 88Z"/>
+    <path class="coast" d="M1448 32L1520 32L1520 40L1544 40L1544 48L1552 48L1552 56L1568 56L1568 80L1416 80L1416 64L1424 64L1424 40L1448 40Z"/>
+    <path class="coast" d="M1504 80L1616 80L1616 160L1504 160Z"/>
+    <path class="coast" d="M1456 160L1616 160L1616 240L1456 240Z"/>
+    <path class="coast" d="M1456 240L1536 240L1536 320L1456 320Z"/>
+    <path class="coast" d="M1536 240L1600 240L1600 352L1608 352L1608 368L1624 368L1624 400L1608 400L1608 408L1600 408L1600 416L1592 416L1592 424L1568 424L1568 432L1456 432L1456 328L1440 328L1440 320L1432 320L1432 304L1456 304L1456 320L1536 320Z"/>
+    <path class="coast" d="M1616 80L1656 80L1656 88L1664 88L1664 96L1672 96L1672 104L1680 104L1680 112L1688 112L1688 152L1696 152L1696 232L1680 232L1680 256L1632 256L1632 248L1624 248L1624 240L1616 240Z"/>
+    <path class="coast" d="M1456 432L1568 432L1568 488L1552 488L1552 496L1536 496L1536 504L1528 504L1528 520L1480 520L1480 512L1456 512Z"/>
+    <path class="coast" d="M1696 304L1704 304L1704 312L1728 312L1728 320L1744 320L1744 376L1736 376L1736 384L1720 384L1720 392L1696 392L1696 400L1672 400L1672 376L1664 376L1664 312L1696 312Z"/>
+    <path class="coast" d="M1448 560L1504 560L1504 568L1512 568L1512 584L1520 584L1520 608L1512 608L1512 616L1504 616L1504 624L1448 624L1448 608L1424 608L1424 584L1432 584L1432 576L1440 576L1440 568L1448 568Z"/>
+    <path class="coast" d="M1592 560L1648 560L1648 568L1656 568L1656 584L1664 584L1664 616L1656 616L1656 624L1648 624L1648 640L1592 640L1592 632L1584 632L1584 608L1576 608L1576 600L1568 600L1568 584L1576 584L1576 568L1592 568Z"/>
+    <path class="coast" d="M1520 672L1608 672L1608 680L1624 680L1624 696L1632 696L1632 712L1624 712L1624 720L1616 720L1616 728L1592 728L1592 736L1528 736L1528 728L1520 728L1520 720L1512 720L1512 680L1520 680Z"/>
+    <path class="coast" d="M1696 672L1776 672L1776 696L1784 696L1784 712L1792 712L1792 744L1784 744L1784 784L1768 784L1768 800L1752 800L1752 816L1688 816L1688 792L1680 792L1680 784L1672 784L1672 768L1664 768L1664 736L1672 736L1672 712L1680 712L1680 680L1696 680Z"/>
+  </g>
+
+  <g id="territories">
+    <path id="alaska" class="territory" data-id="alaska" data-continent="america-del-norte" data-owner="azul" fill="url(#p-azul)" d="M152 96L224 96L224 176L176 176L176 168L152 168L152 160L144 160L144 152L136 152L136 120L152 120Z"><title>Alaska</title></path>
+    <path id="yukon" class="territory" data-id="yukon" data-continent="america-del-norte" data-owner="azul" fill="url(#p-azul)" d="M224 96L320 96L320 176L224 176Z"><title>Yukon</title></path>
+    <path id="canada" class="territory" data-id="canada" data-continent="america-del-norte" data-owner="azul" fill="url(#p-azul)" d="M320 96L488 96L488 104L520 104L520 112L528 112L528 128L536 128L536 144L464 144L464 192L320 192Z"><title>Canadá</title></path>
+    <path id="labrador" class="territory" data-id="labrador" data-continent="america-del-norte" data-owner="rojo" fill="url(#p-rojo)" d="M464 144L536 144L536 192L464 192Z"><title>Labrador</title></path>
+    <path id="oregon" class="territory" data-id="oregon" data-continent="america-del-norte" data-owner="azul" fill="url(#p-azul)" d="M240 176L320 176L320 192L368 192L368 256L240 256Z"><title>Oregón</title></path>
+    <path id="nueva-york" class="territory" data-id="nueva-york" data-continent="america-del-norte" data-owner="rojo" fill="url(#p-rojo)" d="M368 192L448 192L448 272L368 272Z"><title>Nueva York</title></path>
+    <path id="terranova" class="territory" data-id="terranova" data-continent="america-del-norte" data-owner="rojo" fill="url(#p-rojo)" d="M448 192L536 192L536 232L528 232L528 248L520 248L520 256L496 256L496 272L448 272Z"><title>Terranova</title></path>
+    <path id="california" class="territory" data-id="california" data-continent="america-del-norte" data-owner="azul" fill="url(#p-azul)" d="M240 256L368 256L368 320L280 320L280 312L264 312L264 304L256 304L256 296L240 296Z"><title>California</title></path>
+    <path id="mexico" class="territory" data-id="mexico" data-continent="america-del-norte" data-owner="azul" fill="url(#p-azul)" d="M368 272L432 272L432 336L440 336L440 344L456 344L456 352L472 352L472 360L480 360L480 384L432 384L432 368L416 368L416 360L400 360L400 328L376 328L376 320L368 320Z"><title>México</title></path>
+    <path id="groenlandia" class="territory" data-id="groenlandia" data-continent="america-del-norte" data-owner="rojo" fill="url(#p-rojo)" d="M584 48L672 48L672 56L680 56L680 64L688 64L688 88L680 88L680 96L664 96L664 112L656 112L656 120L640 120L640 128L616 128L616 120L592 120L592 112L576 112L576 56L584 56Z"><title>Groenlandia</title></path>
+    <path id="colombia" class="territory" data-id="colombia" data-continent="america-del-sur" data-owner="azul" fill="url(#p-azul)" d="M432 384L544 384L544 448L432 448Z"><title>Colombia</title></path>
+    <path id="brasil" class="territory" data-id="brasil" data-continent="america-del-sur" data-owner="amarillo" fill="url(#p-amarillo)" d="M544 384L648 384L648 400L664 400L664 416L672 416L672 424L680 424L680 440L688 440L688 488L680 488L680 512L656 512L656 520L640 520L640 528L496 528L496 448L544 448Z"><title>Brasil</title></path>
+    <path id="peru" class="territory" data-id="peru" data-continent="america-del-sur" data-owner="azul" fill="url(#p-azul)" d="M432 448L496 448L496 512L400 512L400 480L416 480L416 472L432 472Z"><title>Perú</title></path>
+    <path id="chile" class="territory" data-id="chile" data-continent="america-del-sur" data-owner="azul" fill="url(#p-azul)" d="M392 512L448 512L448 624L400 624L400 616L392 616L392 584L376 584L376 576L368 576L368 552L376 552L376 544L384 544L384 528L392 528Z"><title>Chile</title></path>
+    <path id="argentina" class="territory" data-id="argentina" data-continent="america-del-sur" data-owner="amarillo" fill="url(#p-amarillo)" d="M448 528L560 528L560 616L552 616L552 624L544 624L544 640L536 640L536 648L520 648L520 656L512 656L512 664L504 664L504 672L480 672L480 664L472 664L472 640L464 640L464 632L456 632L456 624L448 624Z"><title>Argentina</title></path>
+    <path id="uruguay" class="territory" data-id="uruguay" data-continent="america-del-sur" data-owner="amarillo" fill="url(#p-amarillo)" d="M560 528L640 528L640 584L632 584L632 592L600 592L600 600L576 600L576 608L560 608Z"><title>Uruguay</title></path>
+    <path id="islandia" class="territory" data-id="islandia" data-continent="europa" data-owner="rojo" fill="url(#p-rojo)" d="M752 80L792 80L792 104L800 104L800 120L792 120L792 136L776 136L776 144L736 144L736 136L728 136L728 128L720 128L720 96L728 96L728 88L752 88Z"><title>Islandia</title></path>
+    <path id="gran-bretana" class="territory" data-id="gran-bretana" data-continent="europa" data-owner="rojo" fill="url(#p-rojo)" d="M880 144L888 144L888 152L896 152L896 256L888 256L888 272L856 272L856 256L848 256L848 224L832 224L832 168L840 168L840 152L880 152Z"><title>Gran Bretaña</title></path>
+    <path id="francia" class="territory" data-id="francia" data-continent="europa" data-owner="rojo" fill="url(#p-rojo)" d="M976 208L1040 208L1040 304L928 304L928 272L936 272L936 224L944 224L944 216L976 216Z"><title>Francia</title></path>
+    <path id="espana" class="territory" data-id="espana" data-continent="europa" data-owner="rojo" fill="url(#p-rojo)" d="M904 304L992 304L992 352L984 352L984 360L976 360L976 368L968 368L968 376L928 376L928 384L872 384L872 320L904 320Z"><title>España</title></path>
+    <path id="italia" class="territory" data-id="italia" data-continent="europa" data-owner="rojo" fill="url(#p-rojo)" d="M1040 272L1120 272L1120 344L1104 344L1104 368L1072 368L1072 352L1064 352L1064 336L1056 336L1056 320L1040 320Z"><title>Italia</title></path>
+    <path id="alemania" class="territory" data-id="alemania" data-continent="europa" data-owner="rojo" fill="url(#p-rojo)" d="M1128 192L1136 192L1136 272L1040 272L1040 208L1064 208L1064 200L1128 200Z"><title>Alemania</title></path>
+    <path id="polonia" class="territory" data-id="polonia" data-continent="europa" data-owner="verde" fill="url(#p-verde)" d="M1136 192L1216 192L1216 272L1136 272Z"><title>Polonia</title></path>
+    <path id="suecia" class="territory" data-id="suecia" data-continent="europa" data-owner="verde" fill="url(#p-verde)" d="M1136 80L1216 80L1216 160L1136 160L1136 152L1128 152L1128 136L1096 136L1096 112L1088 112L1088 104L1112 104L1112 96L1120 96L1120 88L1136 88Z"><title>Suecia</title></path>
+    <path id="rusia" class="territory" data-id="rusia" data-continent="europa" data-owner="verde" fill="url(#p-verde)" d="M1216 80L1288 80L1288 88L1312 88L1312 96L1320 96L1320 104L1336 104L1336 112L1344 112L1344 304L1216 304Z"><title>Rusia</title></path>
+    <path id="sahara" class="territory" data-id="sahara" data-continent="africa" data-owner="verde" fill="url(#p-verde)" d="M888 416L936 416L936 424L984 424L984 432L1008 432L1008 544L864 544L864 536L856 536L856 528L840 528L840 520L816 520L816 488L808 488L808 480L800 480L800 448L816 448L816 440L832 440L832 432L848 432L848 424L888 424Z"><title>Sahara</title></path>
+    <path id="egipto" class="territory" data-id="egipto" data-continent="africa" data-owner="verde" fill="url(#p-verde)" d="M1008 432L1120 432L1120 512L1008 512Z"><title>Egipto</title></path>
+    <path id="etiopia" class="territory" data-id="etiopia" data-continent="africa" data-owner="verde" fill="url(#p-verde)" d="M1008 512L1120 512L1120 544L1128 544L1128 568L1120 568L1120 576L1112 576L1112 584L1096 584L1096 592L1088 592L1088 600L1064 600L1064 608L1008 608Z"><title>Etiopía</title></path>
+    <path id="zaire" class="territory" data-id="zaire" data-continent="africa" data-owner="verde" fill="url(#p-verde)" d="M880 544L1008 544L1008 656L896 656L896 608L888 608L888 576L880 576Z"><title>Zaire</title></path>
+    <path id="sudafrica" class="territory" data-id="sudafrica" data-continent="africa" data-owner="verde" fill="url(#p-verde)" d="M896 656L1008 656L1008 704L1024 704L1024 720L1016 720L1016 728L1008 728L1008 744L1000 744L1000 760L984 760L984 768L952 768L952 760L928 760L928 752L920 752L920 744L904 744L904 728L896 728Z"><title>Sudáfrica</title></path>
+    <path id="madagascar" class="territory" data-id="madagascar" data-continent="africa" data-owner="verde" fill="url(#p-verde)" d="M1096 640L1112 640L1112 648L1120 648L1120 656L1136 656L1136 712L1128 712L1128 728L1120 728L1120 736L1104 736L1104 728L1088 728L1088 720L1072 720L1072 656L1080 656L1080 648L1096 648Z"><title>Madagascar</title></path>
+    <path id="turquia" class="territory" data-id="turquia" data-continent="asia" data-owner="verde" fill="url(#p-verde)" d="M1216 304L1280 304L1280 400L1152 400L1152 344L1168 344L1168 328L1176 328L1176 320L1200 320L1200 312L1216 312Z"><title>Turquía</title></path>
+    <path id="israel" class="territory" data-id="israel" data-continent="asia" data-owner="verde" fill="url(#p-verde)" d="M1152 400L1216 400L1216 496L1120 496L1120 432L1144 432L1144 424L1152 424Z"><title>Israel</title></path>
+    <path id="arabia" class="territory" data-id="arabia" data-continent="asia" data-owner="verde" fill="url(#p-verde)" d="M1216 432L1328 432L1328 488L1304 488L1304 504L1296 504L1296 520L1288 520L1288 528L1264 528L1264 520L1248 520L1248 512L1232 512L1232 496L1216 496Z"><title>Arabia</title></path>
+    <path id="iran" class="territory" data-id="iran" data-continent="asia" data-owner="verde" fill="url(#p-verde)" d="M1280 304L1392 304L1392 400L1360 400L1360 432L1296 432L1296 400L1280 400Z"><title>Irán</title></path>
+    <path id="aral" class="territory" data-id="aral" data-continent="asia" data-owner="verde" fill="url(#p-verde)" d="M1344 160L1456 160L1456 304L1344 304Z"><title>Aral</title></path>
+    <path id="india" class="territory" data-id="india" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1360 400L1456 400L1456 512L1432 512L1432 504L1408 504L1408 496L1376 496L1376 488L1368 488L1368 480L1360 480Z"><title>India</title></path>
+    <path id="tartaria" class="territory" data-id="tartaria" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1408 80L1504 80L1504 160L1360 160L1360 136L1376 136L1376 128L1384 128L1384 104L1392 104L1392 96L1400 96L1400 88L1408 88Z"><title>Tartaria</title></path>
+    <path id="taimir" class="territory" data-id="taimir" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1448 32L1520 32L1520 40L1544 40L1544 48L1552 48L1552 56L1568 56L1568 80L1416 80L1416 64L1424 64L1424 40L1448 40Z"><title>Taimir</title></path>
+    <path id="siberia" class="territory" data-id="siberia" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1504 80L1616 80L1616 160L1504 160Z"><title>Siberia</title></path>
+    <path id="mongolia" class="territory" data-id="mongolia" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1456 160L1616 160L1616 240L1456 240Z"><title>Mongolia</title></path>
+    <path id="gobi" class="territory" data-id="gobi" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1456 240L1536 240L1536 320L1456 320Z"><title>Gobi</title></path>
+    <path id="china" class="territory" data-id="china" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1536 240L1600 240L1600 352L1608 352L1608 368L1624 368L1624 400L1608 400L1608 408L1600 408L1600 416L1592 416L1592 424L1568 424L1568 432L1456 432L1456 328L1440 328L1440 320L1432 320L1432 304L1456 304L1456 320L1536 320Z"><title>China</title></path>
+    <path id="kamchatka" class="territory" data-id="kamchatka" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1616 80L1656 80L1656 88L1664 88L1664 96L1672 96L1672 104L1680 104L1680 112L1688 112L1688 152L1696 152L1696 232L1680 232L1680 256L1632 256L1632 248L1624 248L1624 240L1616 240Z"><title>Kamchatka</title></path>
+    <path id="malasia" class="territory" data-id="malasia" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1456 432L1568 432L1568 488L1552 488L1552 496L1536 496L1536 504L1528 504L1528 520L1480 520L1480 512L1456 512Z"><title>Malasia</title></path>
+    <path id="japon" class="territory" data-id="japon" data-continent="asia" data-owner="amarillo" fill="url(#p-amarillo)" d="M1696 304L1704 304L1704 312L1728 312L1728 320L1744 320L1744 376L1736 376L1736 384L1720 384L1720 392L1696 392L1696 400L1672 400L1672 376L1664 376L1664 312L1696 312Z"><title>Japón</title></path>
+    <path id="sumatra" class="territory" data-id="sumatra" data-continent="oceania" data-owner="amarillo" fill="url(#p-amarillo)" d="M1448 560L1504 560L1504 568L1512 568L1512 584L1520 584L1520 608L1512 608L1512 616L1504 616L1504 624L1448 624L1448 608L1424 608L1424 584L1432 584L1432 576L1440 576L1440 568L1448 568Z"><title>Sumatra</title></path>
+    <path id="borneo" class="territory" data-id="borneo" data-continent="oceania" data-owner="amarillo" fill="url(#p-amarillo)" d="M1592 560L1648 560L1648 568L1656 568L1656 584L1664 584L1664 616L1656 616L1656 624L1648 624L1648 640L1592 640L1592 632L1584 632L1584 608L1576 608L1576 600L1568 600L1568 584L1576 584L1576 568L1592 568Z"><title>Borneo</title></path>
+    <path id="java" class="territory" data-id="java" data-continent="oceania" data-owner="amarillo" fill="url(#p-amarillo)" d="M1520 672L1608 672L1608 680L1624 680L1624 696L1632 696L1632 712L1624 712L1624 720L1616 720L1616 728L1592 728L1592 736L1528 736L1528 728L1520 728L1520 720L1512 720L1512 680L1520 680Z"><title>Java</title></path>
+    <path id="australia" class="territory" data-id="australia" data-continent="oceania" data-owner="amarillo" fill="url(#p-amarillo)" d="M1696 672L1776 672L1776 696L1784 696L1784 712L1792 712L1792 744L1784 744L1784 784L1768 784L1768 800L1752 800L1752 816L1688 816L1688 792L1680 792L1680 784L1672 784L1672 768L1664 768L1664 736L1672 736L1672 712L1680 712L1680 680L1696 680Z"><title>Australia</title></path>
+  </g>
+
+  <g id="routes">
+    <g id="route-alaska-kamchatka" data-a="alaska" data-b="kamchatka" data-status="pendiente" data-wrap="true">
+      <path class="route" d="M140.0 124.0L26 124"/><path class="route" d="M1846 156L1692.0 156.0"/>
+      <circle class="port" cx="140" cy="124" r="7"/><circle class="portdot" cx="140" cy="124" r="2.5"/><circle class="port" cx="1692" cy="156" r="7"/><circle class="portdot" cx="1692" cy="156" r="2.5"/>
+      <path class="wrapmark" d="M20 115l-9 9l9 9"/><path class="wrapmark" d="M1852 147l9 9l-9 9"/>
+      <text class="wraplabel" x="30" y="112" text-anchor="start">KAMCHATKA</text>
+      <text class="wraplabel" x="1842" y="144" text-anchor="end">ALASKA</text>
+    </g>
+    <g id="route-alemania-suecia" data-a="alemania" data-b="suecia" data-status="pendiente">
+      <path class="route" d="M1132.0 196.0Q1144.0 177.6 1140.0 156.0"/>
+      <circle class="port" cx="1132" cy="196" r="7"/><circle class="portdot" cx="1132" cy="196" r="2.5"/><circle class="port" cx="1140" cy="156" r="7"/><circle class="portdot" cx="1140" cy="156" r="2.5"/>
+    </g>
+    <g id="route-arabia-etiopia" data-a="arabia" data-b="etiopia" data-status="pendiente">
+      <path class="route" d="M1220.0 492.0Q1172.8 524.8 1116.0 516.0"/>
+      <circle class="port" cx="1220" cy="492" r="7"/><circle class="portdot" cx="1220" cy="492" r="2.5"/><circle class="port" cx="1116" cy="516" r="7"/><circle class="portdot" cx="1116" cy="516" r="2.5"/>
+    </g>
+    <g id="route-australia-borneo" data-a="australia" data-b="borneo" data-status="pendiente">
+      <path class="route" d="M1684.0 684.0Q1673.6 652.0 1644.0 636.0"/>
+      <circle class="port" cx="1684" cy="684" r="7"/><circle class="portdot" cx="1684" cy="684" r="2.5"/><circle class="port" cx="1644" cy="636" r="7"/><circle class="portdot" cx="1644" cy="636" r="2.5"/>
+    </g>
+    <g id="route-australia-chile" data-a="australia" data-b="chile" data-status="aprobada" data-wrap="true">
+      <path class="route" d="M372.0 556.0L26 556"/><path class="route" d="M1846 716L1788.0 716.0"/>
+      <circle class="port" cx="372" cy="556" r="7"/><circle class="portdot" cx="372" cy="556" r="2.5"/><circle class="port" cx="1788" cy="716" r="7"/><circle class="portdot" cx="1788" cy="716" r="2.5"/>
+      <path class="wrapmark" d="M20 547l-9 9l9 9"/><path class="wrapmark" d="M1852 707l9 9l-9 9"/>
+      <text class="wraplabel" x="30" y="544" text-anchor="start">AUSTRALIA</text>
+      <text class="wraplabel" x="1842" y="704" text-anchor="end">CHILE</text>
+    </g>
+    <g id="route-australia-java" data-a="australia" data-b="java" data-status="pendiente">
+      <path class="route" d="M1676.0 716.0Q1653.6 702.4 1628.0 708.0"/>
+      <circle class="port" cx="1676" cy="716" r="7"/><circle class="portdot" cx="1676" cy="716" r="2.5"/><circle class="port" cx="1628" cy="708" r="7"/><circle class="portdot" cx="1628" cy="708" r="2.5"/>
+    </g>
+    <g id="route-borneo-java" data-a="borneo" data-b="java" data-status="pendiente">
+      <path class="route" d="M1596.0 636.0Q1588.0 656.0 1596.0 676.0"/>
+      <circle class="port" cx="1596" cy="636" r="7"/><circle class="portdot" cx="1596" cy="636" r="2.5"/><circle class="port" cx="1596" cy="676" r="7"/><circle class="portdot" cx="1596" cy="676" r="2.5"/>
+    </g>
+    <g id="route-borneo-malasia" data-a="borneo" data-b="malasia" data-status="pendiente">
+      <path class="route" d="M1580.0 572.0Q1563.2 532.8 1524.0 516.0"/>
+      <circle class="port" cx="1580" cy="572" r="7"/><circle class="portdot" cx="1580" cy="572" r="2.5"/><circle class="port" cx="1524" cy="516" r="7"/><circle class="portdot" cx="1524" cy="516" r="2.5"/>
+    </g>
+    <g id="route-borneo-sumatra" data-a="borneo" data-b="sumatra" data-status="pendiente">
+      <path class="route" d="M1572.0 588.0Q1544.0 576.8 1516.0 588.0"/>
+      <circle class="port" cx="1572" cy="588" r="7"/><circle class="portdot" cx="1572" cy="588" r="2.5"/><circle class="port" cx="1516" cy="588" r="7"/><circle class="portdot" cx="1516" cy="588" r="2.5"/>
+    </g>
+    <g id="route-brasil-sahara" data-a="brasil" data-b="sahara" data-status="aprobada">
+      <path class="route" d="M684.0 452.0Q744.0 476.0 804.0 452.0"/>
+      <circle class="port" cx="684" cy="452" r="7"/><circle class="portdot" cx="684" cy="452" r="2.5"/><circle class="port" cx="804" cy="452" r="7"/><circle class="portdot" cx="804" cy="452" r="2.5"/>
+    </g>
+    <g id="route-china-japon" data-a="china" data-b="japon" data-status="pendiente">
+      <path class="route" d="M1620.0 372.0Q1644.0 381.6 1668.0 372.0"/>
+      <circle class="port" cx="1620" cy="372" r="7"/><circle class="portdot" cx="1620" cy="372" r="2.5"/><circle class="port" cx="1668" cy="372" r="7"/><circle class="portdot" cx="1668" cy="372" r="2.5"/>
+    </g>
+    <g id="route-egipto-turquia" data-a="egipto" data-b="turquia" data-status="aprobada">
+      <path class="route" d="M1044.0 436.0Q1112.8 426.4 1156.0 372.0"/>
+      <circle class="port" cx="1044" cy="436" r="7"/><circle class="portdot" cx="1044" cy="436" r="2.5"/><circle class="port" cx="1156" cy="372" r="7"/><circle class="portdot" cx="1156" cy="372" r="2.5"/>
+    </g>
+    <g id="route-espana-gran-bretana" data-a="espana" data-b="gran-bretana" data-status="aprobada">
+      <path class="route" d="M908.0 308.0Q904.0 283.2 884.0 268.0"/>
+      <circle class="port" cx="908" cy="308" r="7"/><circle class="portdot" cx="908" cy="308" r="2.5"/><circle class="port" cx="884" cy="268" r="7"/><circle class="portdot" cx="884" cy="268" r="2.5"/>
+    </g>
+    <g id="route-espana-sahara" data-a="espana" data-b="sahara" data-status="aprobada">
+      <path class="route" d="M892.0 380.0Q884.0 400.0 892.0 420.0"/>
+      <circle class="port" cx="892" cy="380" r="7"/><circle class="portdot" cx="892" cy="380" r="2.5"/><circle class="port" cx="892" cy="420" r="7"/><circle class="portdot" cx="892" cy="420" r="2.5"/>
+    </g>
+    <g id="route-etiopia-madagascar" data-a="etiopia" data-b="madagascar" data-status="pendiente">
+      <path class="route" d="M1084.0 596.0Q1082.4 623.2 1100.0 644.0"/>
+      <circle class="port" cx="1084" cy="596" r="7"/><circle class="portdot" cx="1084" cy="596" r="2.5"/><circle class="port" cx="1100" cy="644" r="7"/><circle class="portdot" cx="1100" cy="644" r="2.5"/>
+    </g>
+    <g id="route-francia-gran-bretana" data-a="francia" data-b="gran-bretana" data-status="pendiente">
+      <path class="route" d="M932.0 276.0Q916.8 256.0 892.0 252.0"/>
+      <circle class="port" cx="932" cy="276" r="7"/><circle class="portdot" cx="932" cy="276" r="2.5"/><circle class="port" cx="892" cy="252" r="7"/><circle class="portdot" cx="892" cy="252" r="2.5"/>
+    </g>
+    <g id="route-gran-bretana-islandia" data-a="gran-bretana" data-b="islandia" data-status="pendiente">
+      <path class="route" d="M844.0 156.0Q820.8 132.8 788.0 132.0"/>
+      <circle class="port" cx="844" cy="156" r="7"/><circle class="portdot" cx="844" cy="156" r="2.5"/><circle class="port" cx="788" cy="132" r="7"/><circle class="portdot" cx="788" cy="132" r="2.5"/>
+    </g>
+    <g id="route-groenlandia-islandia" data-a="groenlandia" data-b="islandia" data-status="pendiente">
+      <path class="route" d="M684.0 84.0Q700.8 100.0 724.0 100.0"/>
+      <circle class="port" cx="684" cy="84" r="7"/><circle class="portdot" cx="684" cy="84" r="2.5"/><circle class="port" cx="724" cy="100" r="7"/><circle class="portdot" cx="724" cy="100" r="2.5"/>
+    </g>
+    <g id="route-groenlandia-labrador" data-a="groenlandia" data-b="labrador" data-status="pendiente">
+      <path class="route" d="M580.0 108.0Q564.0 137.6 532.0 148.0"/>
+      <circle class="port" cx="580" cy="108" r="7"/><circle class="portdot" cx="580" cy="108" r="2.5"/><circle class="port" cx="532" cy="148" r="7"/><circle class="portdot" cx="532" cy="148" r="2.5"/>
+    </g>
+    <g id="route-japon-kamchatka" data-a="japon" data-b="kamchatka" data-status="pendiente">
+      <path class="route" d="M1700.0 308.0Q1699.2 275.2 1676.0 252.0"/>
+      <circle class="port" cx="1700" cy="308" r="7"/><circle class="portdot" cx="1700" cy="308" r="2.5"/><circle class="port" cx="1676" cy="252" r="7"/><circle class="portdot" cx="1676" cy="252" r="2.5"/>
+    </g>
+    <g id="route-java-sumatra" data-a="java" data-b="sumatra" data-status="pendiente">
+      <path class="route" d="M1524.0 676.0Q1523.2 643.2 1500.0 620.0"/>
+      <circle class="port" cx="1524" cy="676" r="7"/><circle class="portdot" cx="1524" cy="676" r="2.5"/><circle class="port" cx="1500" cy="620" r="7"/><circle class="portdot" cx="1500" cy="620" r="2.5"/>
+    </g>
+    <g id="route-madagascar-sudafrica" data-a="madagascar" data-b="sudafrica" data-status="pendiente">
+      <path class="route" d="M1076.0 708.0Q1048.0 696.8 1020.0 708.0"/>
+      <circle class="port" cx="1076" cy="708" r="7"/><circle class="portdot" cx="1076" cy="708" r="2.5"/><circle class="port" cx="1020" cy="708" r="7"/><circle class="portdot" cx="1020" cy="708" r="2.5"/>
+    </g>
+    <g id="route-malasia-sumatra" data-a="malasia" data-b="sumatra" data-status="pendiente">
+      <path class="route" d="M1484.0 516.0Q1474.4 540.0 1484.0 564.0"/>
+      <circle class="port" cx="1484" cy="516" r="7"/><circle class="portdot" cx="1484" cy="516" r="2.5"/><circle class="port" cx="1484" cy="564" r="7"/><circle class="portdot" cx="1484" cy="564" r="2.5"/>
+    </g>
+  </g>
+
+  <g id="labels">
+    <text class="label" data-for="alaska" x="172.0" y="113.2" text-anchor="middle">Alaska</text>
+    <text class="label" data-for="yukon" x="260.0" y="113.2" text-anchor="middle">Yukon</text>
+    <text class="label" data-for="canada" x="364.0" y="121.2" text-anchor="middle">Canadá</text>
+    <text class="label" data-for="labrador" x="540.8" y="172.0" text-anchor="start">Labrador</text>
+    <text class="label" data-for="oregon" x="276.0" y="193.2" text-anchor="middle">Oregón</text>
+    <text class="label" data-for="nueva-york" x="408.0" y="220.8" text-anchor="middle" style="font-size:15px">Nueva York</text>
+    <text class="label" data-for="terranova" x="492.0" y="292.8" text-anchor="middle">Terranova</text>
+    <text class="label" data-for="california" x="304.0" y="340.8" text-anchor="middle">California</text>
+    <text class="label" data-for="mexico" x="484.8" y="332.0" text-anchor="start">México</text>
+    <text class="label" data-for="groenlandia" x="612.0" y="65.2" text-anchor="middle">Groenlandia</text>
+    <text class="label" data-for="colombia" x="488.0" y="401.6" text-anchor="middle">Colombia</text>
+    <text class="label" data-for="brasil" x="604.0" y="433.2" text-anchor="middle">Brasil</text>
+    <text class="label" data-for="peru" x="395.2" y="484.0" text-anchor="end">Perú</text>
+    <text class="label" data-for="chile" x="412.0" y="529.2" text-anchor="middle">Chile</text>
+    <text class="label" data-for="argentina" x="500.0" y="561.2" text-anchor="middle">Argentina</text>
+    <text class="label" data-for="uruguay" x="596.0" y="545.2" text-anchor="middle">Uruguay</text>
+    <text class="label" data-for="islandia" x="760.0" y="72.8" text-anchor="middle">Islandia</text>
+    <text class="label" data-for="gran-bretana" x="864.0" y="136.8" text-anchor="middle">Gran Bretaña</text>
+    <text class="label" data-for="francia" x="980.0" y="233.2" text-anchor="middle">Francia</text>
+    <text class="label" data-for="espana" x="916.0" y="321.2" text-anchor="middle">España</text>
+    <text class="label" data-for="italia" x="1076.0" y="289.2" text-anchor="middle">Italia</text>
+    <text class="label" data-for="alemania" x="1076.0" y="217.2" text-anchor="middle">Alemania</text>
+    <text class="label" data-for="polonia" x="1172.0" y="209.2" text-anchor="middle">Polonia</text>
+    <text class="label" data-for="suecia" x="1140.0" y="97.2" text-anchor="middle">Suecia</text>
+    <text class="label" data-for="rusia" x="1276.0" y="121.2" text-anchor="middle">Rusia</text>
+    <text class="label" data-for="sahara" x="892.0" y="457.2" text-anchor="middle">Sahara</text>
+    <text class="label" data-for="egipto" x="1044.0" y="449.2" text-anchor="middle">Egipto</text>
+    <text class="label" data-for="etiopia" x="1052.0" y="537.2" text-anchor="middle">Etiopía</text>
+    <text class="label" data-for="zaire" x="940.0" y="577.2" text-anchor="middle">Zaire</text>
+    <text class="label" data-for="sudafrica" x="948.0" y="689.2" text-anchor="middle">Sudáfrica</text>
+    <text class="label" data-for="madagascar" x="1104.0" y="632.8" text-anchor="middle">Madagascar</text>
+    <text class="label" data-for="turquia" x="1220.0" y="329.2" text-anchor="middle">Turquía</text>
+    <text class="label" data-for="israel" x="1172.0" y="425.2" text-anchor="middle">Israel</text>
+    <text class="label" data-for="arabia" x="1260.0" y="457.2" text-anchor="middle">Arabia</text>
+    <text class="label" data-for="iran" x="1332.0" y="337.2" text-anchor="middle">Irán</text>
+    <text class="label" data-for="aral" x="1396.0" y="193.2" text-anchor="middle">Aral</text>
+    <text class="label" data-for="india" x="1404.0" y="425.2" text-anchor="middle">India</text>
+    <text class="label" data-for="tartaria" x="1420.0" y="97.2" text-anchor="middle">Tartaria</text>
+    <text class="label" data-for="taimir" x="1492.0" y="24.8" text-anchor="middle">Taimir</text>
+    <text class="label" data-for="siberia" x="1540.0" y="97.2" text-anchor="middle">Siberia</text>
+    <text class="label" data-for="mongolia" x="1492.0" y="177.2" text-anchor="middle">Mongolia</text>
+    <text class="label" data-for="gobi" x="1492.0" y="257.2" text-anchor="middle">Gobi</text>
+    <text class="label" data-for="china" x="1548.0" y="345.2" text-anchor="middle">China</text>
+    <text class="label" data-for="kamchatka" x="1656.0" y="72.8" text-anchor="middle">Kamchatka</text>
+    <text class="label" data-for="malasia" x="1500.0" y="457.2" text-anchor="middle">Malasia</text>
+    <text class="label" data-for="japon" x="1700.0" y="321.2" text-anchor="middle">Japón</text>
+    <text class="label" data-for="sumatra" x="1472.0" y="552.8" text-anchor="middle">Sumatra</text>
+    <text class="label" data-for="borneo" x="1604.0" y="577.2" text-anchor="middle">Borneo</text>
+    <text class="label" data-for="java" x="1540.0" y="681.2" text-anchor="middle">Java</text>
+    <text class="label" data-for="australia" x="1732.0" y="713.2" text-anchor="middle">Australia</text>
+  </g>
+
+  <g id="counters">
+    <g data-for="alaska" transform="translate(172.0 132.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="yukon" transform="translate(260.0 132.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">1</text></g>
+    <g data-for="canada" transform="translate(364.0 140.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="labrador" transform="translate(484.0 164.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">7</text></g>
+    <g data-for="oregon" transform="translate(276.0 212.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">7</text></g>
+    <g data-for="nueva-york" transform="translate(408.0 243.2)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">2</text></g>
+    <g data-for="terranova" transform="translate(484.0 228.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">2</text></g>
+    <g data-for="california" transform="translate(268.0 284.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">6</text></g>
+    <g data-for="mexico" transform="translate(396.0 300.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="groenlandia" transform="translate(612.0 84.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">9</text></g>
+    <g data-for="colombia" transform="translate(488.0 428.8)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">9</text></g>
+    <g data-for="brasil" transform="translate(604.0 452.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">6</text></g>
+    <g data-for="peru" transform="translate(452.0 476.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="chile" transform="translate(412.0 548.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">9</text></g>
+    <g data-for="argentina" transform="translate(500.0 580.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">1</text></g>
+    <g data-for="uruguay" transform="translate(596.0 564.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="islandia" transform="translate(756.0 108.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">5</text></g>
+    <g data-for="gran-bretana" transform="translate(860.0 180.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">1</text></g>
+    <g data-for="francia" transform="translate(980.0 252.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">9</text></g>
+    <g data-for="espana" transform="translate(916.0 340.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">1</text></g>
+    <g data-for="italia" transform="translate(1076.0 308.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">3</text></g>
+    <g data-for="alemania" transform="translate(1076.0 236.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">4</text></g>
+    <g data-for="polonia" transform="translate(1172.0 228.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">3</text></g>
+    <g data-for="suecia" transform="translate(1140.0 116.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">9</text></g>
+    <g data-for="rusia" transform="translate(1276.0 140.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">1</text></g>
+    <g data-for="sahara" transform="translate(892.0 476.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="egipto" transform="translate(1044.0 468.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="etiopia" transform="translate(1052.0 556.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">2</text></g>
+    <g data-for="zaire" transform="translate(940.0 596.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">1</text></g>
+    <g data-for="sudafrica" transform="translate(948.0 708.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">3</text></g>
+    <g data-for="madagascar" transform="translate(1100.0 668.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">7</text></g>
+    <g data-for="turquia" transform="translate(1220.0 348.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">7</text></g>
+    <g data-for="israel" transform="translate(1172.0 444.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">6</text></g>
+    <g data-for="arabia" transform="translate(1260.0 476.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">4</text></g>
+    <g data-for="iran" transform="translate(1332.0 356.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="aral" transform="translate(1396.0 212.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">7</text></g>
+    <g data-for="india" transform="translate(1404.0 444.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">6</text></g>
+    <g data-for="tartaria" transform="translate(1420.0 116.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">9</text></g>
+    <g data-for="taimir" transform="translate(1452.0 52.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">9</text></g>
+    <g data-for="siberia" transform="translate(1540.0 116.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">5</text></g>
+    <g data-for="mongolia" transform="translate(1492.0 196.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">4</text></g>
+    <g data-for="gobi" transform="translate(1492.0 276.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">2</text></g>
+    <g data-for="china" transform="translate(1548.0 364.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">4</text></g>
+    <g data-for="kamchatka" transform="translate(1652.0 116.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="malasia" transform="translate(1500.0 476.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">4</text></g>
+    <g data-for="japon" transform="translate(1700.0 340.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">1</text></g>
+    <g data-for="sumatra" transform="translate(1452.0 588.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="borneo" transform="translate(1604.0 596.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">8</text></g>
+    <g data-for="java" transform="translate(1540.0 700.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">6</text></g>
+    <g data-for="australia" transform="translate(1732.0 732.0)"><circle class="counter-chip" r="13"/><text class="count" text-anchor="middle" y="6">2</text></g>
+  </g>
+</svg>

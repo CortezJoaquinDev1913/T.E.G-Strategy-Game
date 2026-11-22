@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "board": "pilot-12",
+  "territoryCount": 12,
+  "viewBox": {
+    "width": 1040,
+    "height": 576
+  },
+  "grid": {
+    "width": 130,
+    "height": 72,
+    "cell": 8
+  },
+  "note": "Posiciones en unidades del viewBox. Las adyacencias válidas son las de docs/mapa.json; este archivo solo agrega el estado de revisión.",
+  "territories": [
+    {
+      "id": "mexico",
+      "name": "México",
+      "continent": "america-del-norte",
+      "cells": 198,
+      "labelPos": {
+        "x": 156,
+        "y": 161.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 156,
+        "y": 180
+      },
+      "d": "M104 128L144 128L144 136L184 136L184 144L192 144L192 152L208 152L208 160L216 160L216 168L224 168L224 176L232 176L232 200L240 200L240 216L248 216L248 224L232 224L232 232L208 232L208 240L184 240L184 232L168 232L168 224L152 224L152 216L144 216L144 208L136 208L136 200L104 200L104 192L72 192L72 184L64 184L64 176L56 176L56 168L48 168L48 160L56 160L56 152L72 152L72 144L88 144L88 136L104 136Z"
+    },
+    {
+      "id": "groenlandia",
+      "name": "Groenlandia",
+      "continent": "america-del-norte",
+      "cells": 190,
+      "labelPos": {
+        "x": 276,
+        "y": 49.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 276,
+        "y": 68
+      },
+      "d": "M256 16L288 16L288 24L320 24L320 32L336 32L336 40L344 40L344 48L352 48L352 56L360 56L360 64L368 64L368 72L360 72L360 96L352 96L352 112L344 112L344 120L336 120L336 128L328 128L328 136L320 136L320 144L312 144L312 136L296 136L296 128L280 128L280 120L272 120L272 112L264 112L264 104L256 104L256 96L248 96L248 88L240 88L240 80L232 80L232 72L224 72L224 64L216 64L216 40L208 40L208 32L224 32L224 24L256 24Z"
+    },
+    {
+      "id": "colombia",
+      "name": "Colombia",
+      "continent": "america-del-sur",
+      "cells": 154,
+      "labelPos": {
+        "x": 187.2,
+        "y": 276,
+        "anchor": "end",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 244,
+        "y": 268
+      },
+      "d": "M232 224L280 224L280 232L320 232L320 240L328 240L328 256L336 256L336 272L328 272L328 288L320 288L320 296L304 296L304 304L280 304L280 312L256 312L256 320L232 320L232 312L224 312L224 304L216 304L216 296L208 296L208 280L200 280L200 256L192 256L192 240L208 240L208 232L232 232Z"
+    },
+    {
+      "id": "brasil",
+      "name": "Brasil",
+      "continent": "america-del-sur",
+      "cells": 573,
+      "labelPos": {
+        "x": 380,
+        "y": 329.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 380,
+        "y": 348
+      },
+      "d": "M320 232L352 232L352 240L392 240L392 248L408 248L408 256L424 256L424 264L440 264L440 272L448 272L448 280L456 280L456 288L464 288L464 296L472 296L472 304L480 304L480 312L488 312L488 320L496 320L496 344L488 344L488 376L480 376L480 384L472 384L472 400L464 400L464 408L456 408L456 416L448 416L448 424L440 424L440 432L432 432L432 440L424 440L424 448L416 448L416 456L400 456L400 464L384 464L384 472L368 472L368 480L352 480L352 472L328 472L328 464L320 464L320 456L312 456L312 432L304 432L304 416L296 416L296 408L288 408L288 400L280 400L280 392L272 392L272 312L280 312L280 304L304 304L304 296L320 296L320 288L328 288L328 272L336 272L336 256L328 256L328 240L320 240Z"
+    },
+    {
+      "id": "argentina",
+      "name": "Argentina",
+      "continent": "america-del-sur",
+      "cells": 183,
+      "labelPos": {
+        "x": 308,
+        "y": 491.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 308,
+        "y": 516.8
+      },
+      "d": "M264 392L280 392L280 400L288 400L288 408L296 408L296 416L304 416L304 432L312 432L312 456L320 456L320 464L328 464L328 472L352 472L352 480L360 480L360 488L368 488L368 504L376 504L376 520L368 520L368 528L360 528L360 536L352 536L352 544L328 544L328 552L296 552L296 544L288 544L288 536L280 536L280 528L272 528L272 520L264 520L264 496L256 496L256 472L248 472L248 408L256 408L256 400L264 400Z"
+    },
+    {
+      "id": "islandia",
+      "name": "Islandia",
+      "continent": "europa",
+      "cells": 88,
+      "labelPos": {
+        "x": 516,
+        "y": 38.4,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 508,
+        "y": 84
+      },
+      "d": "M496 48L520 48L520 56L544 56L544 64L552 64L552 72L560 72L560 88L568 88L568 96L560 96L560 104L544 104L544 112L536 112L536 120L504 120L504 112L472 112L472 104L464 104L464 96L456 96L456 72L464 72L464 64L472 64L472 56L496 56Z"
+    },
+    {
+      "id": "gran-bretana",
+      "name": "Gran Bretaña",
+      "continent": "europa",
+      "cells": 123,
+      "labelPos": {
+        "x": 688,
+        "y": 72.8,
+        "anchor": "middle",
+        "outside": true
+      },
+      "counterPos": {
+        "x": 692,
+        "y": 140
+      },
+      "d": "M688 80L696 80L696 88L704 88L704 96L712 96L712 104L720 104L720 136L728 136L728 168L720 168L720 184L712 184L712 200L704 200L704 208L680 208L680 216L664 216L664 208L656 208L656 184L648 184L648 152L656 152L656 96L664 96L664 88L688 88Z"
+    },
+    {
+      "id": "francia",
+      "name": "Francia",
+      "continent": "europa",
+      "cells": 165,
+      "labelPos": {
+        "x": 804,
+        "y": 209.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 804,
+        "y": 228
+      },
+      "d": "M800 176L824 176L824 184L832 184L832 192L848 192L848 200L856 200L856 208L864 208L864 256L856 256L856 264L848 264L848 272L832 272L832 280L824 280L824 288L792 288L792 280L752 280L752 264L744 264L744 216L752 216L752 192L768 192L768 184L800 184Z"
+    },
+    {
+      "id": "espana",
+      "name": "España",
+      "continent": "europa",
+      "cells": 122,
+      "labelPos": {
+        "x": 748,
+        "y": 297.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 748,
+        "y": 316
+      },
+      "d": "M744 280L792 280L792 288L816 288L816 296L824 296L824 312L832 312L832 320L824 320L824 328L816 328L816 336L808 336L808 344L800 344L800 352L768 352L768 360L728 360L728 352L712 352L712 344L704 344L704 336L696 336L696 320L704 320L704 304L712 304L712 296L728 296L728 288L744 288Z"
+    },
+    {
+      "id": "sahara",
+      "name": "Sahara",
+      "continent": "africa",
+      "cells": 394,
+      "labelPos": {
+        "x": 756,
+        "y": 417.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 756,
+        "y": 436
+      },
+      "d": "M744 384L800 384L800 392L840 392L840 400L864 400L864 496L784 496L784 488L752 488L752 480L720 480L720 488L688 488L688 496L656 496L656 488L632 488L632 480L616 480L616 472L608 472L608 464L600 464L600 440L592 440L592 416L600 416L600 408L624 408L624 400L672 400L672 392L744 392Z"
+    },
+    {
+      "id": "egipto",
+      "name": "Egipto",
+      "continent": "africa",
+      "cells": 208,
+      "labelPos": {
+        "x": 924,
+        "y": 417.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 924,
+        "y": 436
+      },
+      "d": "M904 376L936 376L936 384L960 384L960 392L968 392L968 400L976 400L976 408L984 408L984 416L992 416L992 424L984 424L984 440L976 440L976 456L984 456L984 472L992 472L992 480L984 480L984 488L968 488L968 496L952 496L952 504L904 504L904 496L864 496L864 400L872 400L872 392L888 392L888 384L904 384Z"
+    },
+    {
+      "id": "zaire",
+      "name": "Zaire",
+      "continent": "africa",
+      "cells": 165,
+      "labelPos": {
+        "x": 724,
+        "y": 505.2,
+        "anchor": "middle",
+        "outside": false
+      },
+      "counterPos": {
+        "x": 724,
+        "y": 524
+      },
+      "d": "M720 480L752 480L752 488L784 488L784 496L800 496L800 504L808 504L808 520L816 520L816 536L808 536L808 544L800 544L800 552L792 552L792 560L784 560L784 568L696 568L696 560L688 560L688 552L672 552L672 544L664 544L664 536L656 536L656 528L664 528L664 504L672 504L672 496L688 496L688 488L720 488Z"
+    }
+  ],
+  "connections": [
+    {
+      "a": "argentina",
+      "b": "brasil",
+      "type": "land",
+      "status": "aprobada",
+      "source": "reglamento"
+    },
+    {
+      "a": "brasil",
+      "b": "colombia",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "colombia",
+      "b": "mexico",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "egipto",
+      "b": "sahara",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "espana",
+      "b": "francia",
+      "type": "land",
+      "status": "aprobada",
+      "source": "reglamento"
+    },
+    {
+      "a": "sahara",
+      "b": "zaire",
+      "type": "land",
+      "status": "pendiente",
+      "source": "criterio propio"
+    },
+    {
+      "a": "brasil",
+      "b": "sahara",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "seaGapCells": 12
+    },
+    {
+      "a": "espana",
+      "b": "gran-bretana",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "seaGapCells": 8
+    },
+    {
+      "a": "espana",
+      "b": "sahara",
+      "type": "bridge",
+      "status": "aprobada",
+      "source": "reglamento",
+      "seaGapCells": 3
+    },
+    {
+      "a": "francia",
+      "b": "gran-bretana",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 3
+    },
+    {
+      "a": "gran-bretana",
+      "b": "islandia",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 10
+    },
+    {
+      "a": "groenlandia",
+      "b": "islandia",
+      "type": "bridge",
+      "status": "pendiente",
+      "source": "criterio propio",
+      "seaGapCells": 11
+    }
+  ]
+}

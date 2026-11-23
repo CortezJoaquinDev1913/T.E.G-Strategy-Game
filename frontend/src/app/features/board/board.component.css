@@ -85,7 +85,8 @@ svg {
 #routes,
 #rings,
 #labels,
-#counters {
+#counters,
+#drafts {
   pointer-events: none;
 }
 
@@ -289,4 +290,17 @@ svg {
   font-family: var(--font-body);
   font-size: 20px;
   fill: var(--board-counter-ink);
+}
+
+/* "+N": armies placed but not confirmed yet. A tag with its own text, not just a colour. */
+.draft-chip {
+  fill: var(--board-draft-bg);
+  stroke: var(--board-draft-border);
+  stroke-width: 2.5;
+}
+
+.draft-text {
+  font-family: var(--font-body);
+  font-size: 20px;
+  fill: var(--board-draft-ink);
 }

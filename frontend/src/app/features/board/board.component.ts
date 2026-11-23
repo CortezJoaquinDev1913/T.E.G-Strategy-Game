@@ -33,6 +33,9 @@ import { waveGlyphPath, BOARD_WAVES } from './board-waves';
 let nextBoardUid = 0;
 
 const NO_IDS: readonly string[] = [];
+const NO_DRAFT: Readonly<Record<string, number>> = {};
+/** The "+N" tag sits this far above the counter of its territory (world units). */
+const DRAFT_TAG_LIFT = 30;
 /** The content of the world group: the viewBox of the geometry file. */
 const CONTENT: Size = BOARD_GEOMETRY.viewBox;
 /** Two taps closer than this in time and space are a double tap. */
@@ -102,6 +105,8 @@ export class BoardComponent {
   readonly selectedId = input<string | null>(null);
   /** Territories to mark with a dashed ring (e.g. valid attack targets). */
   readonly highlightIds = input<ReadonlySet<string> | readonly string[]>(NO_IDS);
+  /** Armies put on a territory and not confirmed yet (territory id -> n): drawn as a "+N" tag next to the counter. */
+  readonly draft = input<Readonly<Record<string, number>>>(NO_DRAFT);
   /** Ignore clicks and keys, and leave the tab order. Pan and zoom keep working. */
   readonly disabled = input(false);
   /** The board fills the viewport (an in-app layer, plus native fullscreen when the browser allows it). Two-way: `[(fullscreen)]`. */
@@ -164,10 +169,15 @@ export class BoardComponent {
     const state = this.territories();
     const selected = this.selectedId();
     const highlighted = this.highlighted();
+    const draft = this.draft();
     return BOARD_GEOMETRY.territories.map((g) => {
       const s = state[g.id];
       const color = s?.ownerColor ?? null;
+      const pending = draft[g.id];
+      const draftArmies = pending !== undefined && Number.isFinite(pending) && pending > 0 ? pending : 0;
       return {
+        draftArmies,
+        draftTransform: `translate(${g.counterPos.x} ${g.counterPos.y - DRAFT_TAG_LIFT})`,
         id: g.id,
         continent: g.continent,
         d: g.d,
@@ -179,7 +189,7 @@ export class BoardComponent {
         armies: s?.armies,
         ownerToken: color ? PLAYER_VISUALS[color].token : null,
         fill: color ? `url(#${patternId(this.uid, color)})` : null,
-        ariaLabel: territoryAriaLabel(g.name, s),
+        ariaLabel: territoryAriaLabel(g.name, s, draftArmies),
         selected: g.id === selected,
         highlighted: highlighted.has(g.id),
       };

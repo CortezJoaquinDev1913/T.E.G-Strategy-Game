@@ -84,6 +84,10 @@
   --board-selection: #ffffff;
   --board-highlight: #ffe14a;
   --board-ring-outline: #0b0d1a;
+  /* "+N" tag of the armies a player has put on a territory but not confirmed yet */
+  --board-draft-bg: var(--board-highlight);
+  --board-draft-ink: var(--board-label-ink);
+  --board-draft-border: var(--board-border);
 
   /* Spacing (4px grid) */
   --space-1: 0.25rem;

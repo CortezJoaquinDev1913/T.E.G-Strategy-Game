@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import type { ApiError } from '../../core/api/api-error';
 import type { GameView, MapView } from '../../core/api/api-types';
-import { GAME_ID, MAP, makeGame } from '../../core/api/game.fixtures';
+import { GAME_ID, MAP, makeGame, makeLegalMoves } from '../../core/api/game.fixtures';
 import { GamesApiService } from '../../core/api/games-api.service';
 import { CURRENT_GAME_KEY, GAME_SESSION_STORAGE, SessionStorageLike } from '../../core/state/game-session';
 import { GameStore } from '../../core/state/game.store';
@@ -53,6 +53,9 @@ async function setup(options: Options = {}) {
     getGame: vi.fn<GamesApiService['getGame']>(options.getGame ?? (() => of(makeGame()))),
     submitAction: vi.fn<GamesApiService['submitAction']>(),
     getMap: vi.fn<GamesApiService['getMap']>(options.getMap ?? (() => of(MAP))),
+    // the turn controls (phase 16): the legal moves of the human who started the turn, and the events of the game
+    getLegalMoves: vi.fn<GamesApiService['getLegalMoves']>(() => of(makeLegalMoves())),
+    getEvents: vi.fn<GamesApiService['getEvents']>(() => of([])),
   };
   TestBed.configureTestingModule({
     imports: [GamePage],
@@ -65,9 +68,13 @@ async function setup(options: Options = {}) {
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
 
+  // Effects fire during change detection and the answers of the fake API arrive a microtask later: settle until both are done.
   const settle = async () => {
-    await fixture.whenStable();
-    fixture.detectChanges();
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      await Promise.resolve();
+      fixture.detectChanges();
+    }
   };
   const dialog = () => el.querySelector('[role="dialog"]');
   const startButton = () => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Empezar turno');
@@ -369,12 +376,14 @@ describe('GamePage', () => {
       expect(rows[1].textContent).toContain('ELIMINADO');
     });
 
-    it('adds no game actions yet: the only buttons are the controls of the board (zoom, center, fullscreen)', async () => {
+    it('before the handoff there are no controls at all outside the board; after it the action panel is the only other thing with buttons', async () => {
       const t = await setup();
+      const outside = () => [...t.el.querySelectorAll('button')].filter((b) => !b.closest('app-board') && !b.closest('app-handoff-overlay'));
+      expect(outside().length).toBe(0);
       await t.start();
-      const outside = [...t.el.querySelectorAll('button')].filter((b) => !b.closest('app-board'));
-      expect(outside.length).toBe(0);
-      expect(t.el.querySelectorAll('app-board button').length).toBe(4);
+      expect(t.el.querySelectorAll('app-board button').length).toBe(4); // zoom, center, fullscreen
+      expect(outside().length).toBeGreaterThan(0);
+      for (const b of outside()) expect(b.closest('app-action-panel, app-feedback-banner'), b.textContent!).toBeTruthy();
     });
 
     it('a rule error keeps the game on screen and shows a Spanish banner', async () => {
@@ -383,7 +392,7 @@ describe('GamePage', () => {
       t.api.submitAction.mockReturnValue(throwError(() => apiError(422, 'WRONG_PHASE')));
       await t.store.submit({ type: 'EndTurn', seat: 0 });
       await t.settle();
-      expect(t.alerts().join(' ')).toContain('La jugada no es válida (WRONG_PHASE).');
+      expect(t.alerts().join(' ')).toContain('Esa jugada no se puede hacer en esta fase.');
       expect(t.hasText(ANA_OBJECTIVE)).toBe(true);
       expect(t.el.querySelectorAll('[data-participant]').length).toBe(3);
     });
@@ -435,8 +444,18 @@ describe('GamePage', () => {
       expect(t.territory('argentina')!.getAttribute('aria-label')).toBe('Argentina, sin dueño');
     });
 
-    it('a click selects a territory, another click on it clears it, and a click on another moves the selection', async () => {
-      const t = await setup();
+    it('a click means something only if the legal moves say so: in the attack phase it selects an origin, and clicking it again clears it', async () => {
+      const attack = makeLegalMoves({
+        phase: 'Attack',
+        canPlace: false,
+        pools: [],
+        attacks: [
+          { from: 'argentina', to: 'alaska' },
+          { from: 'brasil', to: 'egipto' },
+        ],
+      });
+      const t = await setup({ getGame: () => of(makeGame({ phase: 'Attack' })) });
+      t.api.getLegalMoves.mockReturnValue(of(attack));
       await t.start();
       const click = async (id: string) => {
         t.territory(id)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -449,16 +468,22 @@ describe('GamePage', () => {
       await click('brasil');
       expect(pressed()).toEqual([]);
       await click('brasil');
-      await click('japon');
-      expect(pressed()).toEqual(['japon']);
+      await click('argentina');
+      expect(pressed()).toEqual(['argentina']);
       expect(t.el.querySelectorAll('app-board [data-ring="selected"]').length).toBe(1);
+      await click('alaska'); // a target of argentina
+      expect(pressed()).toEqual(['argentina']);
+      await click('japon'); // neither an origin nor a target: clears
+      expect(pressed()).toEqual([]);
     });
 
-    it('selecting does not send anything to the server (attacks and placements are phase 16)', async () => {
+    it('in the reinforcement phase a click puts an army in the draft (it selects nothing) and sends nothing', async () => {
       const t = await setup();
       await t.start();
       t.territory('brasil')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await t.settle();
+      expect(t.el.querySelectorAll('app-board path[aria-pressed="true"]').length).toBe(0);
+      expect(t.el.querySelector('app-board #drafts [data-draft-for="brasil"]')!.textContent!.trim()).toBe('+1');
       expect(t.api.submitAction).not.toHaveBeenCalled();
     });
 
@@ -473,8 +498,14 @@ describe('GamePage', () => {
     });
 
     it('carries no private data: same markup with or without the active participant\'s secrets, and before/after the handoff', async () => {
-      // (the pattern and help ids carry a per-board counter: "board-0-pat-azul" and "board-1-pat-azul" are the same drawing)
-      const html = (t: { board: () => Element | null }) => t.board()!.innerHTML.replace(/board-(?:help-)?\d+/g, 'board-N');
+      // (the pattern and help ids carry a per-board counter: "board-0-pat-azul" and "board-1-pat-azul" are the same drawing;
+      // the board is disabled behind the handoff and live after it: that is the only attribute allowed to differ)
+      const html = (t: { board: () => Element | null }) =>
+        t
+          .board()!
+          .innerHTML.replace(/board-(?:help-)?\d+/g, 'board-N')
+          .replace(/ aria-disabled="true"/g, '')
+          .replace(/tabindex="-1"/g, 'tabindex="0"');
       const withSecrets = await setup();
       const before = html(withSecrets);
       await withSecrets.start();

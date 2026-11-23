@@ -1,5 +1,5 @@
 // Test fixtures only (excluded from the app compilation in tsconfig.app.json). Plain factories: no test-runner globals here.
-import type { GameView, MapView, ParticipantView, TerritoryView } from './api-types';
+import type { GameView, LegalMovesView, MapView, ParticipantView, TerritoryView } from './api-types';
 
 export const GAME_ID = '3f2b8c1e-5d4a-4b6f-9a7e-0c1d2e3f4a5b';
 
@@ -47,6 +47,26 @@ export function makeGame(over: Partial<GameView> = {}): GameView {
         { territoryId: 'japon', bonusClaimed: true },
       ],
     },
+    ...over,
+  };
+}
+
+/** The legal moves of Ana (seat 0) in the Reinforcement fixture: a free pool of 3 over her two countries. */
+export function makeLegalMoves(over: Partial<LegalMovesView> = {}): LegalMovesView {
+  return {
+    seat: 0,
+    phase: 'Reinforcement',
+    canEndTurn: false,
+    canStartRegroup: false,
+    canPlace: true,
+    mustPlaceAll: false,
+    tradeMandatory: false,
+    hasMoves: true,
+    pools: [{ continentId: null, armies: 3, territoryIds: ['argentina', 'brasil'] }],
+    trades: [],
+    attacks: [],
+    occupation: null,
+    regroups: [],
     ...over,
   };
 }

@@ -112,9 +112,9 @@ describe('BoardComponent: structure and layers', () => {
     expect(svg.getAttribute('aria-label')).toMatch(/Tablero.*50 territorios/);
   });
 
-  it('has the layers in order: sea, coast, hit, territories, rings, routes, labels, counters', () => {
+  it('has the layers in order: sea, coast, hit, territories, rings, routes, labels, counters, drafts', () => {
     const t = setup();
-    expect([...t.world().children].map((g) => g.id)).toEqual(['sea', 'coast', 'hit', 'territories', 'rings', 'routes', 'labels', 'counters']);
+    expect([...t.world().children].map((g) => g.id)).toEqual(['sea', 'coast', 'hit', 'territories', 'rings', 'routes', 'labels', 'counters', 'drafts']);
   });
 
   it('draws the 50 territories as paths with data-id and id, in the order of the geometry file', () => {

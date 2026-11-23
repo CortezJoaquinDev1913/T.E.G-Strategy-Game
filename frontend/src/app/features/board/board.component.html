@@ -200,7 +200,21 @@
             }
           }
         </g>
+
+        <g id="drafts" aria-hidden="true">
+          @for (item of items(); track item.id) {
+            @if (item.draftArmies > 0) {
+              <g class="draft" [attr.data-draft-for]="item.id" [attr.transform]="item.draftTransform">
+                <rect class="draft-chip" x="-19" y="-12" width="38" height="24" />
+                <text class="draft-text" text-anchor="middle" y="6">+{{ item.draftArmies }}</text>
+              </g>
+            }
+          }
+        </g>
       </g>
     </svg>
   </div>
+  @if (fullscreen()) {
+    <ng-content select="[boardActions]" />
+  }
 </div>

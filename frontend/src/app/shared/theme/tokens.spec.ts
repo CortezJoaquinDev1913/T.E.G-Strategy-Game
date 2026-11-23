@@ -224,6 +224,13 @@ describe('board tokens (task 15.1): the SVG board colours live in tokens.css', (
     expect(contrastRatio(t('--board-port-dot'), t('--board-port'))).toBeGreaterThanOrEqual(UI_AA);
   });
 
+  it('the "+N" tag of an army draft: ink on its chip >= 4.5, outline against the chip >= 3, and it is not the colour of the army counter', () => {
+    for (const name of ['--board-draft-bg', '--board-draft-ink', '--board-draft-border']) expect(tokens.has(name), name).toBe(true);
+    expect(contrastRatio(t('--board-draft-ink'), t('--board-draft-bg'))).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t('--board-draft-border'), t('--board-draft-bg'))).toBeGreaterThanOrEqual(UI_AA);
+    expect(t('--board-draft-bg')).not.toBe(t('--board-counter-bg'));
+  });
+
   it('selection, highlight and focus rings all stand out from the dark ring underlay >= 3, and differ from each other', () => {
     for (const ring of ['--board-selection', '--board-highlight', '--color-focus']) {
       expect(contrastRatio(t(ring), t('--board-ring-outline')), ring).toBeGreaterThanOrEqual(UI_AA);

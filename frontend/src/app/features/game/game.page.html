@@ -22,12 +22,14 @@
       </dl>
     </header>
 
-    @if (errorMessage(); as message) {
-      <p class="banner banner-error" role="alert">{{ message }}</p>
-    }
-    @if (store.notice(); as notice) {
-      <p class="banner" role="status">{{ notice }}</p>
-    }
+    <app-feedback-banner
+      [error]="store.error()"
+      [notice]="store.notice()"
+      [canRetry]="store.canRetry()"
+      (retry)="store.retry()"
+      (dismissError)="store.dismissError()"
+      (dismissNotice)="store.dismissNotice()"
+    />
 
     @if (store.isBotTurn() && store.activeParticipant(); as bot) {
       <p class="banner" role="status" data-testid="bot-banner">Turno de {{ bot.name }} (bot)</p>
@@ -48,9 +50,31 @@
       <app-private-panel [data]="secret" [map]="store.map()" />
     }
 
+    @if (humanActive()) {
+      <app-action-panel [view]="turn.view()" (action)="onAction($event)" />
+    }
+
     <section class="panel board" aria-label="Tablero">
-      <app-board [territories]="boardState()" [selectedId]="selectedId()" [(fullscreen)]="boardFullscreen" (territoryClick)="toggleSelection($event)" />
+      <app-board
+        [territories]="boardState()"
+        [selectedId]="turn.selectedId()"
+        [highlightIds]="turn.highlightIds()"
+        [draft]="turn.draft()"
+        [disabled]="turn.boardDisabled()"
+        [(fullscreen)]="boardFullscreen"
+        (territoryClick)="turn.clickTerritory($event)"
+      >
+        <div boardActions class="board-actions">
+          @if (humanActive()) {
+            <app-action-panel [compact]="true" [view]="turn.view()" (action)="onAction($event)" />
+          }
+        </div>
+      </app-board>
     </section>
+
+    <app-dice-tray [result]="dice()" />
+
+    <app-history-panel [lines]="historyLines()" />
   </div>
 
   @if (needsHandoff() && store.activeParticipant(); as active) {

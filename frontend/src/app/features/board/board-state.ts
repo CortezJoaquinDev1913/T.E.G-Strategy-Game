@@ -38,10 +38,13 @@ export function labelTone(ownerColor: PlayerColor | null, outside: boolean): 'da
   return ownerColor === 'Negro' && !outside ? 'light' : 'dark';
 }
 
-/** "Brasil, dueño Ana (azul), 5 ejércitos" / "Brasil, sin dueño". */
-export function territoryAriaLabel(name: string, state: BoardTerritoryState | undefined): string {
+/**
+ * "Brasil, dueño Ana (azul), 5 ejércitos" / "Brasil, sin dueño". `draft` = armies the player has put there and not confirmed yet:
+ * "Brasil, dueño Ana (azul), 5 ejércitos, +2 por colocar".
+ */
+export function territoryAriaLabel(name: string, state: BoardTerritoryState | undefined, draft = 0): string {
   if (!state || state.ownerColor === null || state.ownerName === null) return `${name}, sin dueño`;
   const base = `${name}, dueño ${state.ownerName} (${PLAYER_VISUALS[state.ownerColor].label})`;
-  if (state.armies === undefined) return base;
-  return `${base}, ${state.armies} ${state.armies === 1 ? 'ejército' : 'ejércitos'}`;
+  const counted = state.armies === undefined ? base : `${base}, ${state.armies} ${state.armies === 1 ? 'ejército' : 'ejércitos'}`;
+  return draft > 0 ? `${counted}, +${draft} por colocar` : counted;
 }

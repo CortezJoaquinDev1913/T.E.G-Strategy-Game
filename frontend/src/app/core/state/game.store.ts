@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, apiErrorMessage, toApiError } from '../api/api-error';
-import type { ApiCommand, CreateGameRequest, GameView, MapView } from '../api/api-types';
+import type { ApiCommand, ApiEvent, AttackResolvedEvent, CreateGameRequest, GameView, LegalMovesView, MapView } from '../api/api-types';
 import { GamesApiService } from '../api/games-api.service';
 import { COMMAND_ID_FACTORY, CURRENT_GAME_KEY, GAME_SESSION_STORAGE } from './game-session';
 
@@ -13,6 +13,26 @@ interface Unconfirmed {
   readonly commandId: string;
   readonly command: ApiCommand;
 }
+
+/** One line of the history: an event of the game as the whole table may read it (public data only). */
+export interface HistoryItem {
+  readonly id: string;
+  readonly event: ApiEvent;
+}
+
+/** The last dice roll made by anybody, with everything that the same answer said (a conquest, an elimination...). */
+export interface AttackOutcome {
+  readonly gameId: string;
+  readonly seat: number;
+  readonly round: number;
+  readonly event: AttackResolvedEvent;
+  readonly events: readonly ApiEvent[];
+}
+
+/** The history keeps the most recent events only. */
+const HISTORY_LIMIT = 200;
+/** A history fetch that keeps racing with new events is repeated at most this many times. */
+const HISTORY_ATTEMPTS = 3;
 
 /**
  * The state of the ONE game this browser is playing, in Signals. Rules:
@@ -36,7 +56,19 @@ export class GameStore {
   private readonly resumableSignal = signal<string | null>(null);
   private readonly resumingSignal = signal(false);
 
+  private readonly legalSignal = signal<{ readonly id: string; readonly version: number; readonly moves: LegalMovesView } | null>(null);
+  private readonly legalLoadingSignal = signal(false);
+  private readonly historySignal = signal<readonly HistoryItem[]>([]);
+  private readonly attackSignal = signal<AttackOutcome | null>(null);
+  private readonly canRetrySignal = signal(false);
+
   private loadToken = 0;
+  private legalToken = 0;
+  /** The error a failed legal-moves request put on the banner (a later success removes exactly that one). */
+  private legalError: ApiError | null = null;
+  /** Counts every change of the history made by events arriving or by dropping the game: a fetch that raced with one is repeated. */
+  private historyChanges = 0;
+  private localEventSeq = 0;
   private unconfirmed: Unconfirmed | null = null;
 
   readonly game = this.gameSignal.asReadonly();
@@ -50,6 +82,18 @@ export class GameStore {
   /** The id "Continuar" may offer: saved, existing and not finished. */
   readonly resumableId = this.resumableSignal.asReadonly();
   readonly resuming = this.resumingSignal.asReadonly();
+  /** What the active human may do now (see LegalMovesView). Only ever the moves of the version on screen: stale ones read as null. */
+  readonly legalMoves = computed(() => {
+    const legal = this.legalSignal();
+    const game = this.gameSignal();
+    return legal && game && legal.id === game.id && legal.version === game.version ? legal.moves : null;
+  });
+  readonly legalMovesLoading = this.legalLoadingSignal.asReadonly();
+  /** The most recent events of the game, oldest first. */
+  readonly history = this.historySignal.asReadonly();
+  readonly lastAttack = this.attackSignal.asReadonly();
+  /** True while an action whose outcome is unknown can be repeated with `retry()`. */
+  readonly canRetry = this.canRetrySignal.asReadonly();
 
   readonly activeParticipant = computed(() => {
     const game = this.gameSignal();
@@ -71,7 +115,7 @@ export class GameStore {
     this.statusSignal.set('loading');
     try {
       const game = await firstValueFrom(this.api.createGame(request));
-      this.unconfirmed = null;
+      this.dropGameData();
       this.accept(game);
       void this.loadMap();
       return game;
@@ -87,7 +131,7 @@ export class GameStore {
     const token = ++this.loadToken;
     if (this.gameSignal()?.id !== id) {
       this.gameSignal.set(null);
-      this.unconfirmed = null;
+      this.dropGameData();
     }
     this.errorSignal.set(null);
     this.noticeSignal.set(null);
@@ -145,8 +189,9 @@ export class GameStore {
     this.noticeSignal.set(null);
     try {
       const response = await firstValueFrom(this.api.submitAction(game.id, { expectedVersion, commandId, command }));
-      this.unconfirmed = null;
+      this.setUnconfirmed(null);
       this.accept(response.game);
+      this.record(response.game, response.events);
       return true;
     } catch (e) {
       return await this.failed(toApiError(e), game.id, { key, commandId, command });
@@ -164,6 +209,73 @@ export class GameStore {
     this.errorSignal.set(null);
   }
 
+  dismissNotice(): void {
+    this.noticeSignal.set(null);
+  }
+
+  /** Takes a game (and the events that led to it) that did not come from `submit`: e.g. the step of a bot. */
+  applyGame(game: GameView, events: readonly ApiEvent[] = []): void {
+    this.accept(game);
+    this.record(game, events);
+  }
+
+  /**
+   * Asks what the active human may do. Only for a human who is playing (never for a bot or a finished game) and, unless forced,
+   * only once per version of the game. The page calls it after the handoff: these moves list the player's own cards.
+   */
+  async loadLegalMoves(options: { readonly force?: boolean } = {}): Promise<boolean> {
+    const game = this.gameSignal();
+    if (!game || !this.isHumanTurn()) return false;
+    if (!options.force && this.legalMoves() !== null) return true;
+
+    const token = ++this.legalToken;
+    this.legalLoadingSignal.set(true);
+    try {
+      const moves = await firstValueFrom(this.api.getLegalMoves(game.id));
+      if (token !== this.legalToken) return false;
+      this.legalSignal.set({ id: game.id, version: game.version, moves });
+      if (this.legalError !== null && this.errorSignal() === this.legalError) this.errorSignal.set(null);
+      this.legalError = null;
+      return true;
+    } catch (e) {
+      if (token !== this.legalToken) return false;
+      const error = toApiError(e);
+      this.legalError = error;
+      this.errorSignal.set(error);
+      return false;
+    } finally {
+      if (token === this.legalToken) this.legalLoadingSignal.set(false);
+    }
+  }
+
+  /** Forgets the legal moves and ignores any answer still on its way. */
+  clearLegalMoves(): void {
+    this.legalToken++;
+    this.legalSignal.set(null);
+    this.legalLoadingSignal.set(false);
+  }
+
+  /**
+   * Loads the events of the game from the server (after a reload). Not essential: a failure is silent and keeps what is shown.
+   * Events that arrive while it is on its way would be lost, so in that case the list is fetched again.
+   */
+  async loadHistory(): Promise<void> {
+    const game = this.gameSignal();
+    if (!game) return;
+    for (let attempt = 0; attempt < HISTORY_ATTEMPTS; attempt++) {
+      const changes = this.historyChanges;
+      try {
+        const entries = await firstValueFrom(this.api.getEvents(game.id));
+        if (this.gameSignal()?.id !== game.id) return;
+        if (changes !== this.historyChanges) continue;
+        this.historySignal.set(entries.slice(-HISTORY_LIMIT).map((entry) => ({ id: `s${entry.seq}`, event: entry.event })));
+        return;
+      } catch {
+        return;
+      }
+    }
+  }
+
   /** Forgets the game in memory (the saved id stays: it is how "Continuar" finds it). */
   reset(): void {
     this.loadToken++;
@@ -171,7 +283,7 @@ export class GameStore {
     this.statusSignal.set('idle');
     this.errorSignal.set(null);
     this.noticeSignal.set(null);
-    this.unconfirmed = null;
+    this.dropGameData();
   }
 
   /** The board never changes: loaded once, a failure is not fatal (cards then show the country id). */
@@ -188,22 +300,23 @@ export class GameStore {
 
   private async failed(error: ApiError, id: string, attempt: Unconfirmed): Promise<boolean> {
     if (error.status === 0 || error.status >= 500) {
-      this.unconfirmed = attempt; // outcome unknown: a retry reuses the commandId
+      this.setUnconfirmed(attempt); // outcome unknown: a retry reuses the commandId
       this.errorSignal.set(error);
       return false;
     }
-    this.unconfirmed = null;
+    this.setUnconfirmed(null);
 
     if (error.code === 'ALREADY_APPLIED') {
-      if (error.game) {
-        this.accept(error.game);
-        return true;
-      }
-      return await this.refetch(id);
+      let applied = true;
+      if (error.game) this.accept(error.game);
+      else applied = await this.refetch(id);
+      await this.loadHistory(); // the events of that action came with an answer we never saw
+      return applied;
     }
     if (error.code === 'VERSION_CONFLICT') {
       await this.refetch(id);
       if (!this.errorSignal()) this.noticeSignal.set(apiErrorMessage(error));
+      await this.loadHistory();
       return false;
     }
     this.errorSignal.set(error);
@@ -218,6 +331,31 @@ export class GameStore {
       this.errorSignal.set(toApiError(e));
       return false;
     }
+  }
+
+  private setUnconfirmed(attempt: Unconfirmed | null): void {
+    this.unconfirmed = attempt;
+    this.canRetrySignal.set(attempt !== null);
+  }
+
+  /** Everything that belongs to the game on screen and to no other: dropped when the game changes. */
+  private dropGameData(): void {
+    this.setUnconfirmed(null);
+    this.clearLegalMoves();
+    this.legalError = null;
+    this.historyChanges++;
+    this.historySignal.set([]);
+    this.attackSignal.set(null);
+  }
+
+  /** The events of an accepted answer: appended to the history; a dice roll is remembered for the tray. */
+  private record(game: GameView, events: readonly ApiEvent[]): void {
+    if (events.length === 0) return;
+    this.historyChanges++;
+    const items = events.map((event) => ({ id: `l${++this.localEventSeq}`, event }));
+    this.historySignal.update((current) => [...current, ...items].slice(-HISTORY_LIMIT));
+    const attack = events.filter((e): e is AttackResolvedEvent => e.type === 'AttackResolved').at(-1);
+    if (attack) this.attackSignal.set({ gameId: game.id, seat: attack.seat, round: game.round, event: attack, events });
   }
 
   private accept(game: GameView): void {

@@ -185,6 +185,10 @@ export type ApiEvent =
   | { readonly type: 'TurnEnded'; readonly seat: number }
   | { readonly type: 'RoundAdvanced'; readonly round: number };
 
+/** One event type picked out of the union (e.g. `EventOf<'AttackResolved'>`). */
+export type EventOf<T extends ApiEvent['type']> = Extract<ApiEvent, { readonly type: T }>;
+export type AttackResolvedEvent = EventOf<'AttackResolved'>;
+
 export interface ActionResponse {
   readonly game: GameView;
   readonly events: readonly ApiEvent[];

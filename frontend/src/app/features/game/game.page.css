@@ -35,6 +35,15 @@
   font-size: var(--text-body-lg);
 }
 
+/* The action bar projected into the fullscreen board: it stays under the map and never takes more than half the screen. */
+.board-actions {
+  min-width: 0;
+}
+
+.board-actions:empty {
+  display: none;
+}
+
 .banner {
   margin: 0;
   padding: var(--space-3);

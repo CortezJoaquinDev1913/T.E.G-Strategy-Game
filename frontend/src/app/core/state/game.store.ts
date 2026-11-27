@@ -213,6 +213,11 @@ export class GameStore {
     this.noticeSignal.set(null);
   }
 
+  /** Puts a failure of somebody else (the bot runner) on the banner. The game on screen stays. */
+  reportError(error: ApiError): void {
+    this.errorSignal.set(error);
+  }
+
   /** Takes a game (and the events that led to it) that did not come from `submit`: e.g. the step of a bot. */
   applyGame(game: GameView, events: readonly ApiEvent[] = []): void {
     this.accept(game);

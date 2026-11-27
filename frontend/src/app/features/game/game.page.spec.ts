@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Observable, Subject, of, throwError } from 'rxjs';
+import { NEVER, Observable, Subject, of, throwError } from 'rxjs';
 import type { ApiError } from '../../core/api/api-error';
 import type { GameView, MapView } from '../../core/api/api-types';
 import { GAME_ID, MAP, makeGame, makeLegalMoves } from '../../core/api/game.fixtures';
@@ -21,6 +21,9 @@ class MemoryStorage implements SessionStorageLike {
     this.data.delete(key);
   }
 }
+
+// A page that opens a game and fills the DOM is slow when the whole suite runs in parallel.
+vi.setConfig({ testTimeout: 20_000 });
 
 // What Ana (seat 0) and Bruno (seat 1) secretly hold in the fixtures below.
 const ANA_OBJECTIVE = 'Conquistar Asia y 2 países de América del Sur.';
@@ -56,6 +59,8 @@ async function setup(options: Options = {}) {
     // the turn controls (phase 16): the legal moves of the human who started the turn, and the events of the game
     getLegalMoves: vi.fn<GamesApiService['getLegalMoves']>(() => of(makeLegalMoves())),
     getEvents: vi.fn<GamesApiService['getEvents']>(() => of([])),
+    // the bots (phase 16B): a step that never answers, so that a bot turn on screen stays as it is while these tests look at it
+    botTurn: vi.fn<GamesApiService['botTurn']>(() => NEVER),
   };
   TestBed.configureTestingModule({
     imports: [GamePage],
@@ -327,9 +332,11 @@ describe('GamePage', () => {
       expect(t.hasMarkup('egipto')).toBe(false);
     });
 
-    it('does not act for the bot (the bot runner is phase 16)', async () => {
+    it('the bot plays through its own endpoint (one step, the version on screen), never through the human action path', async () => {
       const t = await setup({ getGame: () => of(botGame()) });
       expect(t.api.submitAction).not.toHaveBeenCalled();
+      expect(t.api.botTurn).toHaveBeenCalledTimes(1);
+      expect(t.api.botTurn).toHaveBeenCalledWith(GAME_ID, { expectedVersion: 7 });
     });
 
     it('a human turn shows no bot banner', async () => {
@@ -688,9 +695,9 @@ describe('GamePage', () => {
       const game = makeGame({ status: 'Finished', phase: 'Finished', winner: 1, winReason: 'CommonObjective', activePrivate: null });
       const t = await setup({ getGame: () => of(game) });
       expect(t.dialog()).toBeNull();
-      expect(t.hasText('Partida terminada')).toBe(true);
+      expect(t.hasText('Fin de la partida')).toBe(true);
       expect(t.hasText('Bruno')).toBe(true);
-      expect(t.hasText('común')).toBe(true);
+      expect(t.hasText('objetivo común')).toBe(true);
       expect(t.hasText(ANA_OBJECTIVE)).toBe(false);
     });
   });

@@ -70,3 +70,23 @@ const WIN_REASONS: Readonly<Record<WinReason, string>> = {
 export function winReasonLabel(reason: WinReason): string {
   return WIN_REASONS[reason];
 }
+
+/**
+ * Countries of the common objective: 30 with 4 players, 50 with 2 or 3 (docs/reglas.md section 8). The view only says how many
+ * participants the game has, and that is what decides it.
+ */
+export function commonObjectiveTarget(participantCount: number): number {
+  return participantCount === 4 ? 30 : 50;
+}
+
+/** What the winner did, to follow their name on the finished screen: "<name> eliminó a todos los rivales". */
+export function winnerSentence(reason: WinReason, participantCount: number): string {
+  switch (reason) {
+    case 'Elimination':
+      return 'eliminó a todos los rivales';
+    case 'CommonObjective':
+      return `alcanzó el objetivo común de ${commonObjectiveTarget(participantCount)} países`;
+    case 'SecretObjective':
+      return 'cumplió su objetivo secreto';
+  }
+}

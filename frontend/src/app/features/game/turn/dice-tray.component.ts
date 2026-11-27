@@ -37,7 +37,7 @@ let nextTrayUid = 0;
           }
         </ul>
         <p class="losses" data-testid="losses">{{ r.lossesText }}</p>
-        <p class="headline" data-testid="headline" aria-live="polite">{{ r.headline }}</p>
+        <p class="headline" data-testid="headline" [attr.aria-live]="announce() ? 'polite' : 'off'">{{ r.headline }}</p>
         @for (note of r.notes; track note) {
           <p class="note" data-testid="note">{{ note }}</p>
         }
@@ -115,6 +115,11 @@ let nextTrayUid = 0;
 })
 export class DiceTrayComponent {
   readonly result = input<DiceView | null>(null);
+  /**
+   * Whether a screen reader hears the headline of every new roll. Off while a bot plays: it rolls all the time, and what matters
+   * (a conquest, a win) is announced once by the bot runner.
+   */
+  readonly announce = input(true);
 
   private readonly theme = inject(ThemeService);
   protected readonly headingId = `dice-title-${nextTrayUid++}`;

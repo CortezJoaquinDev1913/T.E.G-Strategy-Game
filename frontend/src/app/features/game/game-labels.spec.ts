@@ -1,5 +1,5 @@
 import type { ObjectiveView } from '../../core/api/api-types';
-import { COLOR_NAMES, objectiveText, phaseLabel, symbolLabel, winReasonLabel } from './game-labels';
+import { COLOR_NAMES, commonObjectiveTarget, objectiveText, phaseLabel, symbolLabel, winnerSentence, winReasonLabel } from './game-labels';
 
 const occupation = (number: number): ObjectiveView => ({ kind: 'Occupation', number, target: null });
 
@@ -70,5 +70,18 @@ describe('labels', () => {
     expect(winReasonLabel('Elimination')).toContain('elimin');
     expect(winReasonLabel('CommonObjective')).toContain('común');
     expect(winReasonLabel('SecretObjective')).toContain('secreto');
+  });
+
+  it('the common objective is 30 countries with 4 players and 50 with 2 or 3 (reglas section 8)', () => {
+    expect(commonObjectiveTarget(4)).toBe(30);
+    expect(commonObjectiveTarget(3)).toBe(50);
+    expect(commonObjectiveTarget(2)).toBe(50);
+  });
+
+  it('what the winner did, as a predicate for the finished screen', () => {
+    expect(winnerSentence('Elimination', 3)).toBe('eliminó a todos los rivales');
+    expect(winnerSentence('CommonObjective', 4)).toBe('alcanzó el objetivo común de 30 países');
+    expect(winnerSentence('CommonObjective', 2)).toBe('alcanzó el objetivo común de 50 países');
+    expect(winnerSentence('SecretObjective', 4)).toBe('cumplió su objetivo secreto');
   });
 });

@@ -1,11 +1,15 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { GameStore } from '../../core/state/game.store';
 import { PlayerBadgeComponent } from '../../shared/ui/player-badge.component';
 import { toBoardState } from '../board/board-state';
 import { BoardComponent } from '../board/board.component';
-import { phaseLabel, winReasonLabel } from './game-labels';
+import { BotBannerComponent } from './bots/bot-banner.component';
+import { BotRunner } from './bots/bot-runner';
+import { FinishedPanelComponent } from './finished/finished-panel.component';
+import { phaseLabel } from './game-labels';
 import { HandoffOverlayComponent } from './handoff-overlay.component';
 import { PlayersPanelComponent } from './players-panel.component';
 import { PrivatePanelComponent } from './private-panel.component';
@@ -25,10 +29,13 @@ import type { PanelAction } from './turn/turn-types';
  * "Started" lives in a signal of this page, keyed by game + seat + round: never in storage, so a reload asks again.
  * The turn itself (what a click on the board or a press on the action panel means) belongs to the TurnController; the legal moves
  * it works from are requested only once the human has started the turn (they list the player's own cards).
+ * The turns of the bots belong to the BotRunner: the page enables it while it is alive and asks it to run whenever the game of
+ * THIS route is in a bot's hands (also right after a load or a reload); a bot needs no handoff.
  */
 @Component({
   selector: 'app-game-page',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     PlayerBadgeComponent,
     HandoffOverlayComponent,
@@ -39,6 +46,8 @@ import type { PanelAction } from './turn/turn-types';
     DiceTrayComponent,
     HistoryPanelComponent,
     FeedbackBannerComponent,
+    BotBannerComponent,
+    FinishedPanelComponent,
   ],
   templateUrl: './game.page.html',
   styleUrl: './game.page.css',
@@ -51,6 +60,7 @@ export class GamePage {
   readonly id = input.required<string>();
 
   protected readonly store = inject(GameStore);
+  protected readonly runner = inject(BotRunner);
 
   /** The game of THIS route: whatever else the store may still hold is never shown. */
   protected readonly game = computed(() => {
@@ -114,16 +124,18 @@ export class GamePage {
     const error = this.store.error();
     return error ? apiErrorMessage(error) : null;
   });
-  protected readonly winner = computed(() => {
-    const game = this.game();
-    if (!game || game.winner === null) return null;
-    const participant = game.participants.find((p) => p.seat === game.winner);
-    return participant ? { name: participant.name, reason: game.winReason ? winReasonLabel(game.winReason) : '' } : null;
-  });
-
   private readonly gameId = computed(() => this.game()?.id ?? null);
 
   constructor() {
+    // The bots may play only while this page is alive; leaving it cancels the timer and the loop.
+    this.runner.enable();
+    inject(DestroyRef).onDestroy(() => this.runner.disable());
+    // The game of this route is in a bot's hands (on load, on reload, after a human ends the turn): run. Otherwise: stop.
+    effect(() => {
+      const game = this.game();
+      const bot = this.store.isBotTurn();
+      untracked(() => (game && bot ? this.runner.start(game.id) : this.runner.stop()));
+    });
     effect(() => {
       const id = this.id();
       untracked(() => void this.store.load(id));

@@ -57,6 +57,15 @@ describe('DiceTrayComponent', () => {
     expect(headline.getAttribute('aria-live')).toBe('polite');
   });
 
+  it('during a bot turn the roll is NOT announced (a bot rolls all the time): the live region is switched off, the text stays', () => {
+    const t = setup(rolled());
+    t.fixture.componentRef.setInput('announce', false);
+    t.fixture.detectChanges();
+    const headline = t.q('[data-testid="headline"]')!;
+    expect(headline.getAttribute('aria-live')).toBe('off');
+    expect(headline.textContent!.trim()).toBe('Brasil resiste');
+  });
+
   it('says who attacked whom from where', () => {
     const t = setup(rolled());
     expect(t.q('[data-testid="who"]')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Ana ataca Brasil desde Argentina');

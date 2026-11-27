@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Observable, Subject, of, throwError } from 'rxjs';
+import { NEVER, Observable, Subject, of, throwError } from 'rxjs';
 import type { ApiError } from '../../core/api/api-error';
 import type { ActionResponse, ApiEvent, GameView, HistoryEntry, LegalMovesView } from '../../core/api/api-types';
 import { GAME_ID, MAP, makeGame, makeLegalMoves } from '../../core/api/game.fixtures';
@@ -11,6 +11,9 @@ import { GamePage } from './game.page';
 
 // The human turn on the game screen, driven end to end against a FAKE GamesApiService (no backend):
 // Ana (seat 0, human) owns argentina (4) and brasil (3); Bruno (seat 1, human) owns alaska and japon; Cora (seat 2, bot) owns egipto.
+
+// A page that opens a game and fills the DOM is slow when the whole suite runs in parallel (the first test of the file went over 5 s).
+vi.setConfig({ testTimeout: 20_000 });
 
 const apiError = (status: number, code: string): ApiError => ({ status, code, kind: 'K', message: 'English detail' });
 const response = (game: GameView, events: ApiEvent[] = []): ActionResponse => ({ game, events });
@@ -47,6 +50,8 @@ async function setup(options: Options = {}) {
     getMap: vi.fn<GamesApiService['getMap']>(() => of(MAP)),
     getLegalMoves: vi.fn<GamesApiService['getLegalMoves']>(() => of(options.legal ?? makeLegalMoves())),
     getEvents: vi.fn<GamesApiService['getEvents']>(() => of(options.events ?? [])),
+    // a bot step that never answers: these tests look at the screen the human sees while a bot is next
+    botTurn: vi.fn<GamesApiService['botTurn']>(() => NEVER),
   };
   TestBed.configureTestingModule({
     imports: [GamePage],

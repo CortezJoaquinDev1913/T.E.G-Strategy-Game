@@ -31,20 +31,31 @@
       (dismissNotice)="store.dismissNotice()"
     />
 
+    <!-- The banner of the bots: on the page, and again inside the fullscreen layer (which covers the page while it is open). -->
+    <ng-template #botBanner let-bot>
+      <app-bot-banner
+        [name]="bot.name"
+        [color]="bot.color"
+        [state]="runner.state()"
+        [stepCount]="runner.stepCount()"
+        [lastActionText]="runner.lastActionText()"
+        [speed]="runner.speed()"
+        (retry)="runner.retry()"
+        (speedChange)="runner.setSpeed($event)"
+      />
+    </ng-template>
     @if (store.isBotTurn() && store.activeParticipant(); as bot) {
-      <p class="banner" role="status" data-testid="bot-banner">Turno de {{ bot.name }} (bot)</p>
+      <ng-container [ngTemplateOutlet]="botBanner" [ngTemplateOutletContext]="{ $implicit: bot }" />
     }
+
+    <!-- The only live region of the bots: it changes when the turn changes seat, a country changes hands or the game ends. -->
+    <div class="sr-only" aria-live="polite" data-testid="bot-live">{{ runner.announcement()?.text }}</div>
 
     @if (store.isFinished()) {
-      <section class="panel" data-testid="finished" aria-labelledby="finished-title">
-        <h2 id="finished-title">Partida terminada</h2>
-        @if (winner(); as won) {
-          <p>Ganó {{ won.name }} {{ won.reason }}.</p>
-        }
-      </section>
+      <app-finished-panel [game]="current" />
+    } @else {
+      <app-players-panel [game]="current" />
     }
-
-    <app-players-panel [game]="current" />
 
     @if (showPrivate() && current.activePrivate; as secret) {
       <app-private-panel [data]="secret" [map]="store.map()" />
@@ -68,11 +79,14 @@
           @if (humanActive()) {
             <app-action-panel [compact]="true" [view]="turn.view()" (action)="onAction($event)" />
           }
+          @if (store.isBotTurn() && store.activeParticipant(); as bot) {
+            <ng-container [ngTemplateOutlet]="botBanner" [ngTemplateOutletContext]="{ $implicit: bot }" />
+          }
         </div>
       </app-board>
     </section>
 
-    <app-dice-tray [result]="dice()" />
+    <app-dice-tray [result]="dice()" [announce]="!store.isBotTurn()" />
 
     <app-history-panel [lines]="historyLines()" />
   </div>

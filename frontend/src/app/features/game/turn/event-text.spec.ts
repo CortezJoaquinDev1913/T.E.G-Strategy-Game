@@ -87,6 +87,10 @@ describe('eventToText: one Spanish sentence per public event', () => {
     expect(text({ type: 'GameWon', seat: 2, reason: 'SecretObjective' })).toBe('Cora ganó la partida con su objetivo secreto.');
   });
 
+  it('GameWon without a reason still reads well (the generated schema allows a null reason; the server never sends one)', () => {
+    expect(text({ type: 'GameWon', seat: 0, reason: null })).toBe('Ana ganó la partida.');
+  });
+
   it('ArmiesMovedAfterConquest: the TOTAL left on the conquered country', () => {
     expect(text({ type: 'ArmiesMovedAfterConquest', seat: 0, from: 'argentina', to: 'brasil', armies: 3 })).toBe('Ana dejó 3 ejércitos en Brasil.');
     expect(text({ type: 'ArmiesMovedAfterConquest', seat: 0, from: 'argentina', to: 'brasil', armies: 1 })).toBe('Ana dejó 1 ejército en Brasil.');

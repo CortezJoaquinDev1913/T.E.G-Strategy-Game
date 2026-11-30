@@ -78,7 +78,8 @@ export function eventToText(event: ApiEvent, ctx: EventContext): string {
       return event.inheritedCards.length > 0 ? `${base} y heredó ${cards(event.inheritedCards.length)}.` : `${base}.`;
     }
     case 'GameWon':
-      return `${who(event.seat)} ganó la partida ${winReasonLabel(event.reason)}.`;
+      // The generated schema types `reason` as nullable (the .NET schema shares one enum with the nullable GameView.winReason).
+      return event.reason ? `${who(event.seat)} ganó la partida ${winReasonLabel(event.reason)}.` : `${who(event.seat)} ganó la partida.`;
     case 'ArmiesMovedAfterConquest':
       return `${who(event.seat)} dejó ${armies(event.armies)} en ${place(event.to)}.`;
     case 'ArmiesRegrouped':

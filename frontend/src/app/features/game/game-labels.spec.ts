@@ -1,5 +1,5 @@
 import type { ObjectiveView } from '../../core/api/api-types';
-import { COLOR_NAMES, commonObjectiveTarget, objectiveText, phaseLabel, symbolLabel, winnerSentence, winReasonLabel } from './game-labels';
+import { closeReasonLabel, COLOR_NAMES, commonObjectiveTarget, formatPoints, objectiveText, phaseLabel, standingStatusLabel, symbolLabel, winReasonLabel } from './game-labels';
 
 const occupation = (number: number): ObjectiveView => ({ kind: 'Occupation', number, target: null });
 
@@ -78,10 +78,27 @@ describe('labels', () => {
     expect(commonObjectiveTarget(2)).toBe(50);
   });
 
-  it('what the winner did, as a predicate for the finished screen', () => {
-    expect(winnerSentence('Elimination', 3)).toBe('eliminó a todos los rivales');
-    expect(winnerSentence('CommonObjective', 4)).toBe('alcanzó el objetivo común de 30 países');
-    expect(winnerSentence('CommonObjective', 2)).toBe('alcanzó el objetivo común de 50 países');
-    expect(winnerSentence('SecretObjective', 4)).toBe('cumplió su objetivo secreto');
+  it('how the game closed, for the announcement and the stats: one phrase per reason, and the score wins over the reason', () => {
+    expect(closeReasonLabel('Elimination', false)).toBe('Último jugador en pie');
+    expect(closeReasonLabel('CommonObjective', false)).toBe('Objetivo común cumplido');
+    expect(closeReasonLabel('SecretObjective', false)).toBe('Misión cumplida');
+    for (const reason of ['Elimination', 'CommonObjective', 'SecretObjective'] as const) {
+      expect(closeReasonLabel(reason, true)).toBe('Mayor puntaje entre los candidatos');
+    }
+    expect(closeReasonLabel(null, false)).toBeNull();
+    expect(closeReasonLabel(null, true)).toBe('Mayor puntaje entre los candidatos');
+  });
+
+  it('the status of a standing, in words', () => {
+    expect(standingStatusLabel('Alive')).toBe('Vivo');
+    expect(standingStatusLabel('Eliminated')).toBe('Eliminado');
+    expect(standingStatusLabel('Winner')).toBe('Ganador');
+  });
+
+  it('points and weights: integers bare, halves with a comma', () => {
+    expect(formatPoints(100)).toBe('100');
+    expect(formatPoints(0)).toBe('0');
+    expect(formatPoints(15.5)).toBe('15,5');
+    expect(formatPoints(0.5)).toBe('0,5');
   });
 });

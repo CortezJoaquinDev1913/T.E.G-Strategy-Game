@@ -20,7 +20,8 @@ internal sealed record TurnDocument(
     int ConquestsThisTurn,
     PendingConquestDocument? PendingConquest,
     List<RegroupQuotaDocument> RegroupQuotas,
-    int BotActions)
+    int BotActions,
+    bool MissionDecisionPending = false)
 {
     public static string Write(TurnContext turn) =>
         JsonSerializer.Serialize(
@@ -30,7 +31,8 @@ internal sealed record TurnDocument(
                 turn.ConquestsThisTurn,
                 turn.PendingConquest is { } pending ? new PendingConquestDocument(pending.From, pending.To) : null,
                 turn.RegroupQuotas.Select(quota => new RegroupQuotaDocument(quota.TerritoryId, quota.Movable)).ToList(),
-                turn.BotActions),
+                turn.BotActions,
+                turn.MissionDecisionPending),
             PersistenceJson.Options);
 
     public static TurnContext Read(string json)
@@ -46,6 +48,7 @@ internal sealed record TurnDocument(
             PendingConquest = document.PendingConquest is { } pending ? new PendingConquest(pending.From, pending.To) : null,
             RegroupQuotas = (document.RegroupQuotas ?? []).Select(quota => new RegroupQuota(quota.TerritoryId, quota.Movable)).ToValueArray(),
             BotActions = document.BotActions,
+            MissionDecisionPending = document.MissionDecisionPending,
         };
     }
 }

@@ -26,11 +26,10 @@ export type GamePhase = Schemas['GamePhase'];
 export type GameStatus = Schemas['GameStatus'];
 export type ObjectiveKind = Schemas['ObjectiveKind'];
 export type PlayerColor = Schemas['PlayerColor'];
-/**
- * The three reasons. The .NET schema also lets `null` into this enum (an artifact of the nullable `GameView.winReason` sharing the
- * schema with the non-null `GameWon.reason`), so the `null` is taken out here; nullability stays where the schema puts it.
- */
-export type WinReason = NonNullable<Schemas['WinReason']>;
+/** How the game CLOSED (not who won): the last survivor, the common objective, or a secret mission. Nullability stays on the property (`GameView.winReason`). */
+export type WinReason = Schemas['WinReason'];
+/** How a participant ended, in the standings of a finished game. */
+export type StandingStatus = Schemas['StandingStatus'];
 /** The `status` query of the game list. */
 export type GameStatusFilter = NonNullable<NonNullable<operations['listGames']['parameters']['query']>['status']>;
 /** Map enums are lowercase on the wire (the strings of docs/mapa.json). */
@@ -47,8 +46,16 @@ export type TurnView = DeepReadonly<Schemas['TurnView']>;
 /** `number` is the objective of reglas.md section 8 (occupation 1-9, destruction 10-15; null for none and common). */
 export type ObjectiveView = DeepReadonly<Schemas['ObjectiveView']>;
 export type CardView = DeepReadonly<Schemas['CardView']>;
-/** What only the ACTIVE participant may see; null once the game is finished. */
+/** What only the ACTIVE participant may see (objective, cards, whether the mission is fulfilled and the answer is due); null once the game is finished. */
 export type ActivePrivateView = DeepReadonly<Schemas['ActivePrivateView']>;
+/** What each thing a participant did is worth in the final score; the screen shows these, it never repeats the numbers. */
+export type ScoreWeightsView = DeepReadonly<Schemas['ScoreWeightsView']>;
+export type ScorePointsView = DeepReadonly<Schemas['ScorePointsView']>;
+export type StatsView = DeepReadonly<Schemas['StatsView']>;
+/** One participant of the final standings, their mission revealed. */
+export type StandingView = DeepReadonly<Schemas['StandingView']>;
+/** The result of a finished game (`GameView.standings`: null until then). Rows go by score; the winner is not always the first. */
+export type FinalStandingsView = DeepReadonly<Schemas['FinalStandingsView']>;
 export type GameView = DeepReadonly<Schemas['GameView']>;
 export type GameSummary = DeepReadonly<Schemas['GameSummary']>;
 
@@ -81,7 +88,7 @@ export type AttackResolvedEvent = EventOf<'AttackResolved'>;
 
 export type ActionResponse = DeepReadonly<Schemas['ActionResponse']>;
 export type BotTurnResponse = DeepReadonly<Schemas['BotTurnResponse']>;
-/** `seq` numbers every event the store has: events that are not shown leave gaps. */
+/** `seq` is the position among the events that are shown (1, 2, 3..., never a hole); `version` is the game's version after the action, minus the earlier actions that showed nothing. */
 export type HistoryEntry = DeepReadonly<Schemas['HistoryEntry']>;
 
 // ---- legal moves -----------------------------------------------------------------------------------------------------------------

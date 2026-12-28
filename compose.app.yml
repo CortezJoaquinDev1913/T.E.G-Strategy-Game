@@ -1,0 +1,80 @@
+# The whole application in containers: PostgreSQL, the migrations, the API and the web.
+#
+#   docker compose -f compose.app.yml up -d --build      build from this checkout and start: http://localhost:8080
+#   docker compose -f compose.app.yml down               stop (the games stay in the volume teg-app-pgdata)
+#
+# This is NOT the development database: that one is docker-compose.yml (port 5433) and is another compose project.
+#
+# Optional variables (environment, or a .env file that is never committed):
+#   TEG_DB_PASSWORD     database password (default "teg-local": local use only; no ';' in it)
+#   TEG_WEB_PORT        host port of the web (default 8080)
+#   TEG_WEB_BIND        host address of the web (default 127.0.0.1, this machine only; 0.0.0.0 opens it to the network,
+#                       and the game has no logins)
+#   TEG_API_IMAGE, TEG_MIGRATOR_IMAGE, TEG_WEB_IMAGE    use other images, e.g. the published ones (see README)
+name: teg-app
+
+x-connection-string: &connection-string Host=db;Port=5432;Database=teg;Username=teg;Password=${TEG_DB_PASSWORD:-teg-local}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: teg
+      POSTGRES_PASSWORD: ${TEG_DB_PASSWORD:-teg-local}
+      POSTGRES_DB: teg
+    volumes:
+      - teg-app-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while it initializes, PostgreSQL only listens on its socket and is not ready yet.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U teg -d teg"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: ${TEG_MIGRATOR_IMAGE:-teg-migrator:local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: migrator
+    environment:
+      ConnectionStrings__Teg: *connection-string
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: ${TEG_API_IMAGE:-teg-api:local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Teg: *connection-string
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    # The healthcheck comes with the image.
+
+  web:
+    image: ${TEG_WEB_IMAGE:-teg-web:local}
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://api:8080
+    ports:
+      - "${TEG_WEB_BIND:-127.0.0.1}:${TEG_WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  teg-app-pgdata:

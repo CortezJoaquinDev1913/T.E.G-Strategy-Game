@@ -19,13 +19,18 @@ namespace Teg.Api.IntegrationTests.Support;
 /// </summary>
 internal sealed class HttpGame
 {
-    /// <summary>One accepted command with the id it travelled under and the (public) events the engine made of it.</summary>
-    internal sealed record Applied(GameCommand Command, Guid CommandId, int VersionBefore, IReadOnlyList<string> EventTypes);
+    /// <summary>
+    /// One accepted command with the id it travelled under and the (public) events the engine made of it, the <c>seq</c> the history gives
+    /// them and the <c>version</c> it gives the command: the version of the game after it, minus the earlier commands that showed nothing.
+    /// </summary>
+    internal sealed record Applied(GameCommand Command, Guid CommandId, int VersionBefore, IReadOnlyList<string> EventTypes, IReadOnlyList<int> Seqs, int PublicVersion);
 
     private static readonly HeuristicBotPolicy BotPolicy = new(Map);
 
     private readonly ApiTest _api;
-    private readonly HashSet<(int Round, GamePhase Phase, bool Pending)> _probed = [];
+    private readonly HashSet<(int Round, GamePhase Phase, bool Pending, bool Deciding)> _probed = [];
+    private int _shown;
+    private int _showedNothing;
 
     private HttpGame(ApiTest api, Guid id, GameState start, JsonNode view)
     {
@@ -116,6 +121,7 @@ internal sealed class HttpGame
                 .ToValueArray(),
             Attacks = json["attacks"]!.AsArray().Select(a => new AttackOption(Text(a!["from"]), Text(a["to"]))).ToValueArray(),
             Occupation = json["occupation"] is JsonObject o ? new OccupationRange(o["min"]!.GetValue<int>(), o["max"]!.GetValue<int>()) : null,
+            MissionDecision = json["missionDecision"]!.GetValue<bool>(),
             Regroups = json["regroups"]!.AsArray()
                 .Select(r => new RegroupOption(Text(r!["from"]), Text(r["to"]), r["maxArmies"]!.GetValue<int>()))
                 .ToValueArray(),
@@ -179,7 +185,7 @@ internal sealed class HttpGame
 
         Local = next;
         View = game;
-        Log.Add(new Applied(command, id, versionBefore, PublicTypes(transition)));
+        Log.Add(Record(command, id, versionBefore, transition));
 
         return reply;
     }
@@ -202,7 +208,7 @@ internal sealed class HttpGame
 
         Local = next;
         View = answer["game"]!;
-        Log.Add(new Applied(expected, BotCommandIds.For(Id, versionBefore), versionBefore, PublicTypes(transition)));
+        Log.Add(Record(expected, BotCommandIds.For(Id, versionBefore), versionBefore, transition));
 
         return answer;
     }
@@ -225,6 +231,22 @@ internal sealed class HttpGame
 
     private static string[] PublicTypes(Transition transition) =>
         PublicEvents.OfAll(transition.Events).Select(e => e.GetType().Name).ToArray();
+
+    /// <summary>
+    /// What the history gives an accepted command: the events that are SHOWN are numbered one after the other (the ones that are not
+    /// shown, a destruction objective that fell back to common, the latch of a mission and the answer to its decision, leave no hole),
+    /// and a command that shows nothing leaves no hole in the versions either.
+    /// </summary>
+    private Applied Record(GameCommand command, Guid commandId, int versionBefore, Transition transition)
+    {
+        var types = PublicTypes(transition);
+        var seqs = Enumerable.Range(_shown + 1, types.Length).ToArray();
+        var publicVersion = versionBefore + 1 - _showedNothing;
+        _shown += types.Length;
+        _showedNothing += types.Length == 0 ? 1 : 0;
+
+        return new Applied(command, commandId, versionBefore, types, seqs, publicVersion);
+    }
 
     // ---- the answer against the engine ---------------------------------------------------------------------------------------------
 
@@ -271,7 +293,7 @@ internal sealed class HttpGame
     /// </summary>
     public async Task<int> ProbeAsync()
     {
-        if (Finished || !_probed.Add((Local.Round, Local.Phase, Local.Turn.PendingConquest is not null)))
+        if (Finished || !_probed.Add((Local.Round, Local.Phase, Local.Turn.PendingConquest is not null, Local.Turn.MissionDecisionPending)))
         {
             return 0;
         }
@@ -351,6 +373,12 @@ internal sealed class HttpGame
                 yield return (new StartRegroup(active), RuleViolations.ConquestPending);
                 break;
 
+            case GamePhase.Attack when Local.Turn.MissionDecisionPending:
+                // The occupation is decided and a fulfilled mission waits for its answer: nothing else is accepted.
+                yield return (new EndTurn(active), RuleViolations.MissionDecisionPending);
+                yield return (new StartRegroup(active), RuleViolations.MissionDecisionPending);
+                break;
+
             case GamePhase.Attack:
                 yield return (new PlaceReinforcements(active, new[] { new ArmyPlacement(own.Id, 1) }.ToValueArray()), RuleViolations.WrongPhase);
                 var origin = Local.Territories.FirstOrDefault(t => t.Owner == active && t.Armies >= 2);
@@ -371,17 +399,18 @@ internal sealed class HttpGame
     // ---- the record ---------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The history and the final state against a REPLAY of the commands that were sent: <c>seq</c> is 1..N with no gap (a gap is only
-    /// possible where a secret event is not shown, which needs a destruction objective: 4 participants), every entry carries the id and
-    /// the seat of its command, versions never go back, the events are the ones the engine makes of those commands, and the final GET
-    /// equals the replay.
+    /// The history and the final state against a REPLAY of the commands that were sent: <c>seq</c> numbers the events that are SHOWN from 1
+    /// WITHOUT gaps (what is not shown, such as a destruction objective that fell back to common, the latch of a mission and the answer
+    /// to its decision, must leave no trace in the numbers); every entry carries the id and the seat of its command, versions never go
+    /// back and have no gaps either (a command that makes nothing to show, such as "Sí, quiero", has no entry and the later versions
+    /// close its hole), the events are the ones the engine makes of those commands, and the final GET equals the replay.
     /// </summary>
-    public async Task VerifyRecordAsync(bool gapsAllowed = false)
+    public async Task VerifyRecordAsync()
     {
         var history = (await _api.GetAsync(Url("/events"))).Json.AsArray();
 
         var expected = Log
-            .SelectMany(a => a.EventTypes.Select(type => (Version: a.VersionBefore + 1, a.CommandId, Actor: a.Command.Seat, Type: type)))
+            .SelectMany(a => a.EventTypes.Select(type => (Version: a.PublicVersion, a.CommandId, Actor: a.Command.Seat, Type: type)))
             .ToArray();
         Assert.Equal(expected.Length, history.Count);
         Assert.Equal(
@@ -391,14 +420,13 @@ internal sealed class HttpGame
         var seqs = history.Select(e => e!["seq"]!.GetValue<int>()).ToArray();
         Assert.Equal(seqs.Order(), seqs); // strictly increasing
         Assert.Equal(seqs.Length, seqs.Distinct().Count());
-        if (!gapsAllowed)
-        {
-            Assert.Equal(Enumerable.Range(1, seqs.Length), seqs);
-        }
+        Assert.Equal(Enumerable.Range(1, seqs.Length), seqs); // no hole, whatever the store hides
+        Assert.Equal(Log.SelectMany(a => a.Seqs), seqs);
 
         var versions = history.Select(e => e!["version"]!.GetValue<int>()).ToArray();
         Assert.Equal(versions.Order(), versions);
-        Assert.Equal(Enumerable.Range(Start.Version + 1, Log.Count), versions.Distinct()); // one version per command, none missing
+        Assert.Equal(Log.Where(a => a.EventTypes.Count > 0).Select(a => a.PublicVersion), versions.Distinct()); // one version per command that shows something
+        Assert.Equal(Enumerable.Range(versions.Length == 0 ? 1 : versions[0], versions.Distinct().Count()), versions.Distinct()); // none missing
 
         var replay = Start;
         foreach (var applied in Log)

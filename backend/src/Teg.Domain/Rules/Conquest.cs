@@ -49,7 +49,7 @@ internal static class Conquest
             .ToValueArray();
         events.Add(new TerritoryConquered(attack.Seat, attack.From, attack.To, previousOwner));
 
-        var conquered = state with
+        var conquered = (state with
         {
             Territories = territories,
             Turn = state.Turn with
@@ -57,7 +57,7 @@ internal static class Conquest
                 ConquestsThisTurn = state.Turn.ConquestsThisTurn + 1,
                 PendingConquest = new PendingConquest(attack.From, attack.To),
             },
-        };
+        }).WithStats(attack.Seat, stats => stats with { CountriesConquered = stats.CountriesConquered + 1 });
 
         var lostTheLastCountry = territories.All(t => t.Owner != previousOwner);
         if (lostTheLastCountry)
@@ -89,7 +89,11 @@ internal static class Conquest
         {
             Participants = state.Participants
                 .Select(p => p.Seat == eliminated ? p with { Eliminated = true, Cards = ValueArray<HeldCard>.Empty }
-                    : p.Seat == by ? p with { Cards = p.Cards.Concat(received).ToValueArray() }
+                    : p.Seat == by ? p with
+                    {
+                        Cards = p.Cards.Concat(received).ToValueArray(),
+                        Stats = p.Stats with { Eliminations = p.Stats.Eliminations + 1 }, // the inherited cards are NOT cards earned
+                    }
                     : p)
                 .ToValueArray(),
         };

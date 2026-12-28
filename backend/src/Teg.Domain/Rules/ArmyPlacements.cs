@@ -38,6 +38,10 @@ internal static class ArmyPlacements
         return null;
     }
 
+    /// <summary>The state with <paramref name="seat"/>'s armies-placed counter raised by what <paramref name="placements"/> put on the board.</summary>
+    internal static GameState CountPlaced(GameState state, int seat, ValueArray<ArmyPlacement> placements) =>
+        state.WithStats(seat, stats => stats with { ArmiesPlaced = stats.ArmiesPlaced + placements.Sum(p => p.Armies) });
+
     /// <summary>The board with the armies added; several entries for one country are summed.</summary>
     internal static ValueArray<TerritoryState> AddTo(
         ValueArray<TerritoryState> territories,

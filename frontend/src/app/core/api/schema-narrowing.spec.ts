@@ -12,9 +12,17 @@ type Event = S['ApiEvent'];
 type Narrow<U extends { type: string }, K extends U['type']> = Extract<U, { type: K }>;
 
 describe('generated commands: a discriminated union on `type`', () => {
-  it('the 8 discriminator values, no more, no less', () => {
+  it('the 9 discriminator values, no more, no less', () => {
     expectTypeOf<Command['type']>().toEqualTypeOf<
-      'PlaceInitialArmies' | 'PlaceReinforcements' | 'TradeCards' | 'StartRegroup' | 'Attack' | 'Regroup' | 'MoveAfterConquest' | 'EndTurn'
+      | 'PlaceInitialArmies'
+      | 'PlaceReinforcements'
+      | 'TradeCards'
+      | 'StartRegroup'
+      | 'Attack'
+      | 'Regroup'
+      | 'MoveAfterConquest'
+      | 'DecideAfterMission'
+      | 'EndTurn'
     >();
   });
 
@@ -37,6 +45,7 @@ describe('generated commands: a discriminated union on `type`', () => {
       Attack: S['AttackCommand'];
       Regroup: S['RegroupCommand'];
       MoveAfterConquest: S['MoveAfterConquestCommand'];
+      DecideAfterMission: S['DecideAfterMissionCommand'];
       EndTurn: S['EndTurnCommand'];
       }
     >();
@@ -74,6 +83,10 @@ describe('generated commands: a discriminated union on `type`', () => {
           expectTypeOf(cmd).toEqualTypeOf<S['MoveAfterConquestCommand']>();
           expectTypeOf(cmd.armies).toBeNumber();
           return ['seat', 'armies'];
+        case 'DecideAfterMission':
+          expectTypeOf(cmd).toEqualTypeOf<S['DecideAfterMissionCommand']>();
+          expectTypeOf(cmd.keepPlaying).toBeBoolean();
+          return ['seat', 'keepPlaying'];
         case 'EndTurn':
           expectTypeOf(cmd).toEqualTypeOf<S['EndTurnCommand']>();
           expectTypeOf<keyof typeof cmd>().toEqualTypeOf<'type' | 'seat'>();
@@ -92,6 +105,7 @@ describe('generated commands: a discriminated union on `type`', () => {
       { type: 'Attack', seat: 0, from: 'a', to: 'b' },
       { type: 'Regroup', seat: 0, from: 'a', to: 'b', armies: 1 },
       { type: 'MoveAfterConquest', seat: 0, armies: 2 },
+      { type: 'DecideAfterMission', seat: 0, keepPlaying: true },
       { type: 'EndTurn', seat: 0 },
     ];
     expect(samples.map((c) => fieldsOf(c).join(','))).toEqual([
@@ -102,6 +116,7 @@ describe('generated commands: a discriminated union on `type`', () => {
       'seat,from,to',
       'seat,from,to,armies',
       'seat,armies',
+      'seat,keepPlaying',
       'seat',
     ]);
   });
@@ -204,6 +219,8 @@ describe('generated events: a discriminated union on `type`', () => {
         case 'GameWon':
           expectTypeOf(event).toEqualTypeOf<S['GameWonEvent']>();
           expectTypeOf(event.reason).toEqualTypeOf<S['WinReason']>();
+          expectTypeOf(event.closedBy).toBeNumber();
+          expectTypeOf(event.byScore).toBeBoolean();
           return 'reason';
         case 'ArmiesMovedAfterConquest':
           expectTypeOf(event).toEqualTypeOf<S['ArmiesMovedAfterConquestEvent']>();
@@ -242,7 +259,7 @@ describe('generated events: a discriminated union on `type`', () => {
       { type: 'AttackResolved', seat: 0, from: 'a', to: 'b', attackerDice: [6], defenderDice: [1], attackerLosses: 0, defenderLosses: 1 },
       { type: 'TerritoryConquered', seat: 0, from: 'a', to: 'b', previousOwner: 1 },
       { type: 'ParticipantEliminated', eliminated: 1, by: 0, inheritedCards: [] },
-      { type: 'GameWon', seat: 0, reason: 'Elimination' },
+      { type: 'GameWon', seat: 0, reason: 'Elimination', closedBy: 0, byScore: false },
       { type: 'ArmiesMovedAfterConquest', seat: 0, from: 'a', to: 'b', armies: 2 },
       { type: 'ArmiesRegrouped', seat: 0, from: 'a', to: 'b', armies: 1 },
       { type: 'PhaseChanged', seat: 0, from: 'Attack', to: 'Regroup' },

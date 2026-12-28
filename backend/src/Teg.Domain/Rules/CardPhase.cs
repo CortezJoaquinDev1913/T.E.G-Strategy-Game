@@ -74,7 +74,8 @@ internal static class CardPhase
         return WithHand(
             withPile with { Deck = withPile.Deck with { Draw = withPile.Deck.Draw.Skip(1).ToValueArray() } },
             seat,
-            hand => hand.Append(new HeldCard(card)));
+            hand => hand.Append(new HeldCard(card)))
+            .WithStats(seat, stats => stats with { CardsEarned = stats.CardsEarned + 1 });
     }
 
     /// <summary>
@@ -126,7 +127,8 @@ internal static class CardPhase
         return WithHand(
             withArmies,
             seat,
-            hand => hand.Select(card => paidIds.Contains(card.TerritoryId) ? card with { BonusClaimed = true } : card));
+            hand => hand.Select(card => paidIds.Contains(card.TerritoryId) ? card with { BonusClaimed = true } : card))
+            .WithStats(seat, stats => stats with { ArmiesPlaced = stats.ArmiesPlaced + paid.Count * PremiumArmies });
     }
 
     /// <summary>The same state with <paramref name="seat"/>'s hand replaced by what <paramref name="change"/> makes of it.</summary>

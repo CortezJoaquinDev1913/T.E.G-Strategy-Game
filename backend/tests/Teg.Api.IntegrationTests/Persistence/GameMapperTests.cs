@@ -58,15 +58,34 @@ public class GameMapperTests
     }
 
     [Fact]
-    public void A5_TwoAndThreeParticipantGames_HaveNoSecretObjective_AndRoundTripWithNone()
+    public void A5_TwoAndThreeParticipantGames_AreDealtASecretMissionEach_AndRoundTripWithIt()
     {
         foreach (var participants in new[] { 2, 3 })
         {
             var state = DealHumans(5, participants);
+            var restored = RoundTrip(state);
 
-            Assert.All(state.Participants, p => Assert.Equal(Objective.None, p.Objective));
-            Assert.All(RoundTrip(state).Participants, p => Assert.Equal(Objective.None, p.Objective));
+            Assert.Equal(participants, state.Participants.Count(p => p.Objective is Objective.Occupation or Objective.Destruction));
+            Assert.Equal(state.Participants.Select(p => p.Objective), restored.Participants.Select(p => p.Objective));
+            Assert.Equal(state, restored);
         }
+    }
+
+    [Fact]
+    public void A5_AGameSavedBeforeTheMissionsExisted_KeepsItsNone_AndItsZeroCounters()
+    {
+        // What the migration leaves of a 2-3 participant game: no mission, no latch, counters at their column default (0).
+        var state = DealHumans(5, 3) with
+        {
+            Participants = DealHumans(5, 3).Participants.Select(p => p with { Objective = Objective.None }).ToValueArray(),
+        };
+
+        var restored = RoundTrip(state);
+
+        Assert.All(restored.Participants, p => Assert.Equal(Objective.None, p.Objective));
+        Assert.All(restored.Participants, p => Assert.Equal(ParticipantStats.Zero, p.Stats));
+        Assert.All(restored.Participants, p => Assert.Null(p.MissionFulfilledRound));
+        Assert.Equal(state, restored);
     }
 
     /// <summary>A state with EVERY field set to something that is not the default, so that a mapper that forgets one cannot pass.</summary>
@@ -107,6 +126,8 @@ public class GameMapperTests
                     TradesDone = p.Seat,
                     Cards = hands[p.Seat].ToValueArray(),
                     Objective = objectives[p.Seat],
+                    Stats = new ParticipantStats(p.Seat + 1, p.Seat * 2, 40 + p.Seat, 3 + p.Seat),
+                    MissionFulfilledRound = p.Seat == 1 ? 7 : null,
                 })
                 .ToValueArray(),
             Territories = dealt.Territories.Select((t, index) => t with { Armies = 1 + (index % 9) }).ToValueArray(),
@@ -114,12 +135,14 @@ public class GameMapperTests
             {
                 ConquestsThisTurn = 2,
                 PendingConquest = new PendingConquest("china", "mongolia"),
+                MissionDecisionPending = true,
                 RegroupQuotas = new[] { new RegroupQuota("china", 3), new RegroupQuota("mongolia", 0) }.ToValueArray(),
                 BotActions = 17,
             },
             Deck = new Deck(Enumerable.Reverse(ids[10..40]).ToValueArray(), ids[6..10].ToValueArray()),
             Winner = 1,
             WinReason = WinReason.SecretObjective,
+            ClosedBy = 2, // the winner is not always who closed the game
         };
     }
 
@@ -184,11 +207,13 @@ public class GameMapperTests
         Assert.Equal(state.FirstSeat, entity.FirstSeat);
         Assert.Null(entity.WinnerSeat);
         Assert.Null(entity.WinReason);
+        Assert.Null(entity.ClosedBy);
         Assert.Equal(Now, entity.CreatedAt);
         Assert.Equal(Now, entity.UpdatedAt);
 
         Assert.Equal(new[] { 0, 1, 2 }, entity.Participants.Select(p => p.Seat).Order());
         Assert.All(entity.Participants, p => Assert.Equal(Id, p.GameId));
+        Assert.All(entity.Participants, p => Assert.Equal((0, 0, 0, 0, (int?)null), (p.CountriesConquered, p.Eliminations, p.ArmiesPlaced, p.CardsEarned, p.MissionFulfilledRound)));
 
         Assert.Equal(50, entity.Territories.Count);
         Assert.Equal(state.Territories.Select(t => t.Id), entity.Territories.OrderBy(t => t.Position).Select(t => t.TerritoryId));
@@ -219,17 +244,109 @@ public class GameMapperTests
         Assert.Equal(0, cards[ids[39]].Position);
     }
 
-    [Fact]
-    public void A3_AFinishedGame_IsStoredAsFinished_WithItsWinnerAndReason()
+    [Theory]
+    [InlineData(1, 1)] // the winner closed the game
+    [InlineData(1, 0)] // somebody else closed it and the winner beat them on score
+    public void A3_AFinishedGame_IsStoredAsFinished_WithItsWinnerItsReasonAndWhoClosedIt(int winner, int closedBy)
     {
-        var state = DealHumans(4, 2) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.CommonObjective };
+        var state = DealHumans(4, 2) with { Phase = GamePhase.Finished, Winner = winner, WinReason = WinReason.CommonObjective, ClosedBy = closedBy };
 
         var entity = Entity(state);
 
         Assert.Equal(GameStatus.Finished, entity.Status);
-        Assert.Equal(1, entity.WinnerSeat);
+        Assert.Equal(winner, entity.WinnerSeat);
         Assert.Equal(WinReason.CommonObjective, entity.WinReason);
+        Assert.Equal(closedBy, entity.ClosedBy);
         Assert.Equal(state, GameMapper.ToState(entity));
+    }
+
+    [Fact]
+    public void PS1_TheCountersTheLatchAndTheCloser_AreStoredInTheirOwnColumns_AndComeBack()
+    {
+        var state = KitchenSink();
+
+        var entity = Entity(state);
+        var rows = entity.Participants.OrderBy(row => row.Seat).ToArray();
+
+        Assert.Equal(new[] { 1, 2, 3, 4 }, rows.Select(row => row.CountriesConquered));
+        Assert.Equal(new[] { 0, 2, 4, 6 }, rows.Select(row => row.Eliminations));
+        Assert.Equal(new[] { 40, 41, 42, 43 }, rows.Select(row => row.ArmiesPlaced));
+        Assert.Equal(new[] { 3, 4, 5, 6 }, rows.Select(row => row.CardsEarned));
+        Assert.Equal(new int?[] { null, 7, null, null }, rows.Select(row => row.MissionFulfilledRound));
+        Assert.Equal(2, entity.ClosedBy);
+        Assert.Equal(state, GameMapper.ToState(entity));
+    }
+
+    [Fact]
+    public void PS1_ApplyingALaterState_OverRowsThatAlreadyExist_UpdatesTheCountersTheLatchAndTheCloser()
+    {
+        var before = DealHumans(6, 2);
+        var entity = Entity(before);
+        var after = before with
+        {
+            Phase = GamePhase.Finished,
+            Winner = 0,
+            WinReason = WinReason.SecretObjective,
+            ClosedBy = 1,
+            Participants = before.Participants
+                .Select(p => p.Seat == 0 ? p with { Stats = new ParticipantStats(5, 1, 33, 2), MissionFulfilledRound = 4 } : p)
+                .ToValueArray(),
+        };
+
+        GameMapper.Apply(entity, after, Now.AddMinutes(1));
+
+        var row = entity.Participants.Single(p => p.Seat == 0);
+        Assert.Equal((5, 1, 33, 2, (int?)4), (row.CountriesConquered, row.Eliminations, row.ArmiesPlaced, row.CardsEarned, row.MissionFulfilledRound));
+        Assert.Equal(1, entity.ClosedBy);
+        Assert.Equal(after, GameMapper.ToState(entity));
+    }
+
+    [Fact]
+    public void PS3_AFulfilledMission_WaitsForItsAnswer_AndTheLatchSurvivesTheSaveAndReload()
+    {
+        var oneShort = Scenarios.MissionOneConquestShort();
+        var hero = oneShort.ActiveSeat;
+        var justFulfilled = Scenarios.JustFulfilled(oneShort);
+        var deciding = Scenarios.Deciding(oneShort);
+        var answered = Advance(deciding, new Teg.Domain.Commands.DecideAfterMission(hero, KeepPlaying: true));
+
+        // The latch is already set when the occupation is pending; the decision is stored with the turn.
+        Assert.NotNull(justFulfilled.Participants[hero].MissionFulfilledRound);
+        Assert.True(justFulfilled.Turn.MissionDecisionPending);
+        Assert.NotNull(justFulfilled.Turn.PendingConquest);
+        Assert.Equal(justFulfilled, RoundTrip(justFulfilled));
+
+        // Occupied: only the decision is pending.
+        var restoredDeciding = RoundTrip(deciding);
+        Assert.True(restoredDeciding.Turn.MissionDecisionPending);
+        Assert.Null(restoredDeciding.Turn.PendingConquest);
+        Assert.Equal(deciding, restoredDeciding);
+
+        // Answered: the decision is gone, the latch stays, and the counters of the conquest are there.
+        var restoredAnswered = RoundTrip(answered);
+        Assert.False(restoredAnswered.Turn.MissionDecisionPending);
+        Assert.Equal(answered.Participants[hero].MissionFulfilledRound, restoredAnswered.Participants[hero].MissionFulfilledRound);
+        Assert.NotNull(restoredAnswered.Participants[hero].MissionFulfilledRound);
+        Assert.True(restoredAnswered.Participants[hero].Stats.CountriesConquered >= 1);
+        Assert.Equal(answered, restoredAnswered);
+    }
+
+    [Fact]
+    public void PS3_ThePendingDecision_IsAFieldOfTheTurnDocument_AndAnOlderDocumentWithoutItReadsAsNotPending()
+    {
+        var pending = new TurnContext(0, ValueArray<ContinentPool>.Empty) { MissionDecisionPending = true, ConquestsThisTurn = 1 };
+
+        using var written = System.Text.Json.JsonDocument.Parse(TurnDocument.Write(pending));
+        Assert.True(written.RootElement.GetProperty("missionDecisionPending").GetBoolean());
+        Assert.True(TurnDocument.Read(TurnDocument.Write(pending)).MissionDecisionPending);
+        Assert.False(TurnDocument.Read(TurnDocument.Write(pending with { MissionDecisionPending = false })).MissionDecisionPending);
+
+        // The document of a game saved before the decision existed has no such property.
+        var older = """{"freeArmies":3,"continentPools":[],"conquestsThisTurn":2,"pendingConquest":null,"regroupQuotas":[],"botActions":5}""";
+        var read = TurnDocument.Read(older);
+
+        Assert.False(read.MissionDecisionPending);
+        Assert.Equal((3, 2, 5), (read.FreeArmies, read.ConquestsThisTurn, read.BotActions));
     }
 
     [Fact]
@@ -281,6 +398,7 @@ public class GameMapperTests
         Assert.Contains("pending", seen);
         Assert.Contains("quotas", seen);
         Assert.Contains("claimed", seen);
+        Assert.Contains("stats", seen); // and the counters of the rules, which rows have to follow too
     }
 
     private static void Observe(GameState state, HashSet<string> seen)
@@ -303,6 +421,11 @@ public class GameMapperTests
         if (state.Participants.Any(p => p.Cards.Any(c => c.BonusClaimed)))
         {
             seen.Add("claimed");
+        }
+
+        if (state.Participants.Any(p => p.Stats.CountriesConquered > 0 && p.Stats.ArmiesPlaced > 0))
+        {
+            seen.Add("stats");
         }
     }
 

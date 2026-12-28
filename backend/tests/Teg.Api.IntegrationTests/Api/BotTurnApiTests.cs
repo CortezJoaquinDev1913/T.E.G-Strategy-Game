@@ -176,7 +176,7 @@ public class BotTurnApiTests(PostgresFixture postgres) : ApiTest(postgres)
     [Fact]
     public async Task B4_ABotTurnOnAFinishedGame_Is422_GameFinished()
     {
-        var finished = Deal(SeedWhereOpens(1), H, B) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination };
+        var finished = Deal(SeedWhereOpens(1), H, B) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination, ClosedBy = 1 };
         var view = await ViewAsync(await SeedAsync(finished));
         var before = await SnapshotAsync(IdOf(view));
 

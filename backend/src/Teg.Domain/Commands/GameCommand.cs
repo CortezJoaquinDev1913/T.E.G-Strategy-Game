@@ -35,6 +35,13 @@ public sealed record Attack(int Seat, string From, string To) : GameCommand(Seat
 /// </summary>
 public sealed record MoveAfterConquest(int Seat, int Armies) : GameCommand(Seat);
 
+/// <summary>
+/// The answer of a participant who just fulfilled their secret objective (R§8): <paramref name="KeepPlaying"/> <c>true</c> goes on
+/// playing for the whole board ("Sí, quiero"), <c>false</c> stays with the mission ("No, paso"). It is the only command accepted
+/// while the decision is pending, and only for a human: a bot never gets to decide.
+/// </summary>
+public sealed record DecideAfterMission(int Seat, bool KeepPlaying) : GameCommand(Seat);
+
 /// <summary>Move <paramref name="Armies"/> from the own country <paramref name="From"/> to the own country <paramref name="To"/> (R§6).</summary>
 public sealed record Regroup(int Seat, string From, string To, int Armies) : GameCommand(Seat);
 

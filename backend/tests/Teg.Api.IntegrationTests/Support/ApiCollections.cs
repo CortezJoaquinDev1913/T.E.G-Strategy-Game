@@ -38,3 +38,9 @@ public sealed class PostgresApiMatrixCollection : ICollectionFixture<PostgresFix
 {
     public const string Name = "postgres-api-matrix";
 }
+
+[CollectionDefinition(Name)]
+public sealed class PostgresApiMissionsCollection : ICollectionFixture<PostgresFixture>
+{
+    public const string Name = "postgres-api-missions";
+}

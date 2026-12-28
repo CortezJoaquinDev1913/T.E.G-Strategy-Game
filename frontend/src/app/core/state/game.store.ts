@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, apiErrorMessage, toApiError } from '../api/api-error';
-import type { ApiCommand, ApiEvent, AttackResolvedEvent, CreateGameRequest, GameView, LegalMovesView, MapView } from '../api/api-types';
+import type { ApiCommand, ApiEvent, AttackResolvedEvent, CreateGameRequest, GameView, LegalMovesView, MapView, ParticipantView } from '../api/api-types';
 import { GamesApiService } from '../api/games-api.service';
 import { COMMAND_ID_FACTORY, CURRENT_GAME_KEY, GAME_SESSION_STORAGE } from './game-session';
 
@@ -27,6 +27,15 @@ export interface AttackOutcome {
   readonly round: number;
   readonly event: AttackResolvedEvent;
   readonly events: readonly ApiEvent[];
+}
+
+/** A human who has just been eliminated, and who did it: what the "has perdido" modal says (public data only). */
+export interface PendingLoss {
+  readonly seat: number;
+  readonly name: string;
+  readonly color: ParticipantView['color'];
+  readonly byName: string;
+  readonly byColor: ParticipantView['color'];
 }
 
 /** The history keeps the most recent events only. */
@@ -61,6 +70,7 @@ export class GameStore {
   private readonly historySignal = signal<readonly HistoryItem[]>([]);
   private readonly attackSignal = signal<AttackOutcome | null>(null);
   private readonly canRetrySignal = signal(false);
+  private readonly lossesSignal = signal<readonly PendingLoss[]>([]);
 
   private loadToken = 0;
   private legalToken = 0;
@@ -94,6 +104,11 @@ export class GameStore {
   readonly lastAttack = this.attackSignal.asReadonly();
   /** True while an action whose outcome is unknown can be repeated with `retry()`. */
   readonly canRetry = this.canRetrySignal.asReadonly();
+  /**
+   * The humans that fell while this game was on screen and have not been told yet ("<Nombre>, has perdido"), oldest first. They
+   * come ONLY from live events (an answer to an action or to a bot step): a load, a reload or the history never fill it.
+   */
+  readonly pendingLosses = this.lossesSignal.asReadonly();
 
   readonly activeParticipant = computed(() => {
     const game = this.gameSignal();
@@ -211,6 +226,11 @@ export class GameStore {
 
   dismissNotice(): void {
     this.noticeSignal.set(null);
+  }
+
+  /** The player read the "has perdido" on screen: the next one (if any) comes up. */
+  acknowledgeLoss(): void {
+    this.lossesSignal.update((losses) => losses.slice(1));
   }
 
   /** Puts a failure of somebody else (the bot runner) on the banner. The game on screen stays. */
@@ -351,16 +371,31 @@ export class GameStore {
     this.historyChanges++;
     this.historySignal.set([]);
     this.attackSignal.set(null);
+    this.lossesSignal.set([]);
   }
 
   /** The events of an accepted answer: appended to the history; a dice roll is remembered for the tray. */
   private record(game: GameView, events: readonly ApiEvent[]): void {
     if (events.length === 0) return;
     this.historyChanges++;
+    this.noteLosses(game, events);
     const items = events.map((event) => ({ id: `l${++this.localEventSeq}`, event }));
     this.historySignal.update((current) => [...current, ...items].slice(-HISTORY_LIMIT));
     const attack = events.filter((e): e is AttackResolvedEvent => e.type === 'AttackResolved').at(-1);
     if (attack) this.attackSignal.set({ gameId: game.id, seat: attack.seat, round: game.round, event: attack, events });
+  }
+
+  /** A human eliminated by a LIVE event is told once; a bot that falls is only a line of the history. */
+  private noteLosses(game: GameView, events: readonly ApiEvent[]): void {
+    const losses: PendingLoss[] = [];
+    for (const event of events) {
+      if (event.type !== 'ParticipantEliminated') continue;
+      const lost = game.participants.find((p) => p.seat === event.eliminated);
+      const by = game.participants.find((p) => p.seat === event.by);
+      if (lost?.kind !== 'Human' || !by) continue;
+      losses.push({ seat: lost.seat, name: lost.name, color: lost.color, byName: by.name, byColor: by.color });
+    }
+    if (losses.length > 0) this.lossesSignal.update((current) => [...current, ...losses]);
   }
 
   private accept(game: GameView): void {

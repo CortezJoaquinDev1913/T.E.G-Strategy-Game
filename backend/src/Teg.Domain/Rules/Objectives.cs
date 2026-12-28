@@ -14,8 +14,21 @@ public static class Objectives
     /// <summary>R§8: objectives 1 to 9 ask for countries to be owned.</summary>
     public const int OccupationCount = 9;
 
-    /// <summary>R§3, R§8: only a game of this many participants has secret objectives (2 and 3 play for the fifty countries).</summary>
-    public const int SecretObjectiveParticipants = 4;
+    /// <summary>The objective that is not dealt with two or three participants (R§8): its countries are spread over the whole board.</summary>
+    private const int SpreadOccupation = 6;
+
+    /// <summary>R§8: a game of this many participants plays the common objective of <see cref="FourParticipantsCommonObjective"/> countries.</summary>
+    private const int FourParticipants = 4;
+
+    /// <summary>R§8: the common objective of a four-participant game. With two or three participants it is every country of the board.</summary>
+    private const int FourParticipantsCommonObjective = 30;
+
+    /// <summary>
+    /// Mixed into the seed of a game of two or three participants to draw their objectives with a generator of their own
+    /// ("OBJECTIV" in ASCII). The generator of the game is left alone, so the dice and the deck of every seed stay what they
+    /// were before these games had objectives. It is never stored: the objectives are data of the state.
+    /// </summary>
+    public const long ObjectiveSalt = 0x4F424A4543544956L;
 
     private const string NorthAmerica = "america-del-norte";
     private const string SouthAmerica = "america-del-sur";
@@ -78,16 +91,40 @@ public static class Objectives
         };
 
     /// <summary>
-    /// The order in which the fifteen objectives are drawn: one Fisher-Yates shuffle of the numbers 1 to 15 with the game's
-    /// generator (14 draws at least), so no objective can come up twice.
+    /// The objectives a game of <paramref name="participants"/> deals from (R§8): the fifteen with four participants, the
+    /// fifteen without #6 with three, and only the occupation ones (1 to 9) without #6 with two. #6 asks for countries spread
+    /// over the whole board, which two players, who split it between them, meet at the deal.
     /// </summary>
-    public static IReadOnlyList<int> DrawSequence(SeededRng rng)
+    /// <exception cref="ArgumentOutOfRangeException">Fewer than two or more than four participants.</exception>
+    public static IReadOnlyList<int> PoolFor(int participants) => participants switch
     {
-        var numbers = Enumerable.Range(1, Catalogue.Count).ToArray();
+        2 => [.. Enumerable.Range(1, OccupationCount).Where(number => number != SpreadOccupation)],
+        3 => [.. Enumerable.Range(1, Catalogue.Count).Where(number => number != SpreadOccupation)],
+        4 => [.. Enumerable.Range(1, Catalogue.Count)],
+        _ => throw new ArgumentOutOfRangeException(
+            nameof(participants),
+            participants,
+            "A game has 2 to 4 participants, and so has its pool of objectives."),
+    };
+
+    /// <summary>
+    /// The order in which the objectives of <paramref name="pool"/> (see <see cref="PoolFor"/>) are drawn: one Fisher-Yates
+    /// shuffle of the pool with <paramref name="rng"/>, so no objective can come up twice. The pool itself is left as it was.
+    /// </summary>
+    public static IReadOnlyList<int> DrawSequence(SeededRng rng, IReadOnlyList<int> pool)
+    {
+        var numbers = pool.ToArray();
         rng.Shuffle(numbers);
 
         return numbers;
     }
+
+    /// <summary>
+    /// R§8: the countries that win a game by themselves, whatever the secret objectives: thirty at a table of four, the whole
+    /// board at a table of two or three. The table decides it (who sat down), not how many participants are still alive.
+    /// </summary>
+    public static int CommonObjectiveCountries(GameState state) =>
+        state.Participants.Count == FourParticipants ? FourParticipantsCommonObjective : state.Territories.Count;
 
     /// <summary>
     /// Deals one objective to each seat, in seat order, taking the next numbers of <paramref name="drawSequence"/>

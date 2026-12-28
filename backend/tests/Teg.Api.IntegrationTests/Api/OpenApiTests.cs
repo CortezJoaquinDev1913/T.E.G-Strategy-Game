@@ -12,7 +12,7 @@ namespace Teg.Api.IntegrationTests.Api;
 public class OpenApiTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     private static readonly string[] CommandTypes =
-        ["PlaceInitialArmies", "PlaceReinforcements", "TradeCards", "StartRegroup", "Attack", "Regroup", "MoveAfterConquest", "EndTurn"];
+        ["PlaceInitialArmies", "PlaceReinforcements", "TradeCards", "StartRegroup", "Attack", "Regroup", "MoveAfterConquest", "DecideAfterMission", "EndTurn"];
 
     private static readonly string[] EventTypes =
     [
@@ -117,7 +117,7 @@ public class OpenApiTests(PostgresFixture postgres) : ApiTest(postgres)
     }
 
     [Fact]
-    public async Task TheCommand_OfAnAction_IsAUnionOfTheEightCommands_DiscriminatedByType()
+    public async Task TheCommand_OfAnAction_IsAUnionOfTheNineCommands_DiscriminatedByType()
     {
         var document = await DocumentAsync();
 
@@ -138,6 +138,8 @@ public class OpenApiTests(PostgresFixture postgres) : ApiTest(postgres)
         AssertDiscriminatedUnion(document, "ApiEvent", EventTypes, "Event");
         // The event that is never shown to the table has no schema at all.
         Assert.Null(document["components"]!["schemas"]!["ObjectiveFellBackToCommonEvent"]);
+        Assert.Null(document["components"]!["schemas"]!["MissionFulfilledEvent"]);
+        Assert.Null(document["components"]!["schemas"]!["MissionDecisionMadeEvent"]);
     }
 
     [Fact]
@@ -180,6 +182,116 @@ public class OpenApiTests(PostgresFixture postgres) : ApiTest(postgres)
         Assert.Contains("version", view["required"]!.AsArray().Select(r => r!.GetValue<string>()));
         Assert.Contains("id", view["required"]!.AsArray().Select(r => r!.GetValue<string>()));
         Assert.Equal("uuid", view["properties"]!["id"]!["format"]!.GetValue<string>());
+    }
+
+    // ---- the missions and the end of the game (PV6, PV-g) ---------------------------------------------------------------------------------
+
+    private static string[] Required(JsonNode schema) => [.. schema["required"]!.AsArray().Select(r => r!.GetValue<string>()).Order(StringComparer.Ordinal)];
+
+    private static string[] PropertyNames(JsonNode schema) => [.. schema["properties"]!.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public async Task PVg_TheCommandOfTheDecision_AndTheEndOfTheGame_AreInTheContract()
+    {
+        var document = await DocumentAsync();
+
+        var command = Schema(document, "DecideAfterMissionCommand");
+        Assert.Equal(["keepPlaying", "seat", "type"], Required(command));
+        Assert.Equal("boolean", command["properties"]!["keepPlaying"]!["type"]!.GetValue<string>());
+
+        var won = Schema(document, "GameWonEvent");
+        Assert.Equal(["byScore", "closedBy", "reason", "seat", "type"], Required(won));
+        Assert.Equal("integer", won["properties"]!["closedBy"]!["type"]!.GetValue<string>());
+        Assert.Equal("boolean", won["properties"]!["byScore"]!["type"]!.GetValue<string>());
+
+        Assert.Equal("boolean", Schema(document, "LegalMovesView")["properties"]!["missionDecision"]!["type"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task PVg_TheActivePrivatePart_SaysWhetherTheMissionIsFulfilledAndTheAnswerIsDue()
+    {
+        var document = await DocumentAsync();
+
+        var priv = Schema(document, "ActivePrivateView");
+
+        Assert.Equal("boolean", priv["properties"]!["missionFulfilled"]!["type"]!.GetValue<string>());
+        Assert.Equal("boolean", priv["properties"]!["missionDecisionPending"]!["type"]!.GetValue<string>());
+        Assert.Contains("missionFulfilled", Required(priv));
+        Assert.Contains("missionDecisionPending", Required(priv));
+        // The public parts of the view say nothing of the sort: only the private part of the active participant and the standings of a finished game do.
+        foreach (var name in new[] { "TurnView", "ParticipantView", "GameSummary", "TerritoryView" })
+        {
+            Assert.DoesNotContain(PropertyNames(Schema(document, name)), p => p.Contains("mission", StringComparison.OrdinalIgnoreCase) || p.Contains("latch", StringComparison.OrdinalIgnoreCase) || p.Contains("decision", StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    [Fact]
+    public async Task PVg_TheGameView_CarriesTheCloserAndTheStandings_WhichAreNullWhileTheGameIsOn()
+    {
+        var document = await DocumentAsync();
+
+        var view = Schema(document, "GameView");
+
+        Assert.Contains("closedBy", PropertyNames(view));
+        Assert.Contains("standings", PropertyNames(view));
+        Assert.Contains("standings", Required(view)); // always present, and null until the game is finished
+        var standings = view["properties"]!["standings"]!.ToJsonString();
+        Assert.Contains("FinalStandingsView", standings);
+        Assert.Contains("null", standings);
+        Assert.Contains("null", view["properties"]!["closedBy"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task PVg_TheStandings_HaveTheirOwnSchemas_WithEveryMissionEveryCounterAndTheWeights()
+    {
+        var document = await DocumentAsync();
+
+        var final = Schema(document, "FinalStandingsView");
+        Assert.Equal(["byScore", "rows", "weights"], Required(final));
+        Assert.Equal("#/components/schemas/ScoreWeightsView", final["properties"]!["weights"]!["$ref"]!.GetValue<string>());
+        Assert.Equal("array", final["properties"]!["rows"]!["type"]!.GetValue<string>());
+        Assert.Equal("#/components/schemas/StandingView", final["properties"]!["rows"]!["items"]!["$ref"]!.GetValue<string>());
+
+        var row = Schema(document, "StandingView");
+        Assert.Equal(
+            ["candidate", "commonObjectiveMet", "countriesAtEnd", "mission", "missionFulfilledRound", "points", "rank", "seat", "stats", "status"],
+            PropertyNames(row));
+        Assert.Contains("mission", Required(row));
+        Assert.Contains("stats", Required(row));
+        Assert.Contains("points", Required(row));
+        Assert.Contains("null", row["properties"]!["missionFulfilledRound"]!.ToJsonString()); // the round, or none
+
+        Assert.Equal(["armiesPlaced", "cardsEarned", "countriesConquered", "eliminations"], PropertyNames(Schema(document, "StatsView")));
+        Assert.Equal(["armiesPlaced", "cardsEarned", "countriesAtEnd", "countriesConquered", "eliminations"], PropertyNames(Schema(document, "ScoreWeightsView")));
+        Assert.Equal(["armiesPlaced", "cardsEarned", "countriesAtEnd", "countriesConquered", "eliminations", "total"], PropertyNames(Schema(document, "ScorePointsView")));
+        Assert.Equal(["Alive", "Eliminated", "Winner"], Schema(document, "StandingStatus")["enum"]!.AsArray().Select(v => v!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task PVg_NoPrivateEvent_IsInTheDocument_AndNoEnumerationLetsNullIn()
+    {
+        var reply = await GetAsync("/openapi/v1.json");
+        var document = reply.Json;
+
+        // Neither as a schema nor as a member of the union of events nor as a word of the document: the table is never told of them.
+        var schemas = document["components"]!["schemas"]!.AsObject().Select(s => s.Key).ToArray();
+        Assert.DoesNotContain(schemas, name => name.StartsWith("MissionFulfilled", StringComparison.Ordinal) || name.StartsWith("MissionDecisionMade", StringComparison.Ordinal));
+        Assert.DoesNotContain("\"MissionFulfilled\"", reply.Body);
+        Assert.DoesNotContain("\"MissionDecisionMade\"", reply.Body);
+        Assert.DoesNotContain("MissionFulfilledEvent", reply.Body);
+        Assert.DoesNotContain("MissionDecisionMadeEvent", reply.Body);
+
+        // Every enumeration is a plain list of names: nullability belongs to the property that may be empty (so the generated types are literals).
+        foreach (var (name, schema) in document["components"]!["schemas"]!.AsObject())
+        {
+            if (schema!["enum"] is JsonArray values)
+            {
+                Assert.All(values, value => Assert.True(value is not null, $"The enumeration {name} lets null in."));
+                Assert.Equal("string", schema["type"]!.GetValue<string>());
+            }
+        }
+
+        Assert.Equal(["Elimination", "CommonObjective", "SecretObjective"], Schema(document, "WinReason")["enum"]!.AsArray().Select(v => v!.GetValue<string>()));
     }
 
     [Fact]

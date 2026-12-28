@@ -47,7 +47,11 @@ public sealed record ActionResponse(GameView Game, IReadOnlyList<ApiEvent> Event
 /// <summary>One bot step: the game after it, its events (public form) and the command the bot played.</summary>
 public sealed record BotTurnResponse(GameView Game, IReadOnlyList<ApiEvent> Events, ApiCommand Command);
 
-/// <summary>An event of the history of a game, with its place in it. <c>seq</c> numbers every event the store has: events that are not shown leave gaps.</summary>
+/// <summary>
+/// An event of the history of a game, with its place in it. <c>seq</c> is the position among the events that ARE shown (1, 2, 3 ...,
+/// never a hole: a hole would tell what is not shown), and <c>version</c> the version of the game after its action, minus the earlier
+/// actions that showed nothing.
+/// </summary>
 public sealed record HistoryEntry(int Seq, int Version, Guid CommandId, int ActorSeat, ApiEvent Event);
 
 /// <summary>
@@ -78,7 +82,10 @@ public sealed record OccupationRangeView(int Min, int Max);
 
 public sealed record RegroupOptionView(string From, string To, int MaxArmies);
 
-/// <summary>What the ACTIVE participant can do now (descriptors, not every combination).</summary>
+/// <summary>
+/// What the ACTIVE participant can do now (descriptors, not every combination). <c>missionDecision</c> is set when they fulfilled their
+/// secret mission and must answer (<c>DecideAfterMission</c>, either answer) before anything else: it is then the only thing they can do.
+/// </summary>
 public sealed record LegalMovesView(
     int Seat,
     GamePhase Phase,
@@ -92,6 +99,7 @@ public sealed record LegalMovesView(
     IReadOnlyList<TradeOptionView> Trades,
     IReadOnlyList<AttackOptionView> Attacks,
     OccupationRangeView? Occupation,
+    bool MissionDecision,
     IReadOnlyList<RegroupOptionView> Regroups);
 
 // ---- the map ------------------------------------------------------------------------------------------------------------------

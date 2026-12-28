@@ -88,7 +88,9 @@ public class EfGameRepositorySaveTests(PostgresFixture postgres) : DatabaseTest(
 
         var changedTerritories = (await Versions("game_territories", "territory_id")).Where(pair => pair.Value != territoriesBefore[pair.Key]).ToList();
         Assert.Single(changedTerritories);
-        Assert.Equal(participantsBefore, await Versions("participants", "seat"));
+        // The only participant row that moves is the actor's: the armies it placed are counted in its Stats (since the missions).
+        var changedParticipants = (await Versions("participants", "seat")).Where(pair => pair.Value != participantsBefore[pair.Key]).Select(pair => pair.Key).ToList();
+        Assert.Equal([change.ActorSeat.ToString()], changedParticipants);
         Assert.Equal(cardsBefore, await Versions("game_cards", "territory_id"));
     }
 

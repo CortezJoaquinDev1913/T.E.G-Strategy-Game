@@ -426,7 +426,7 @@ describe('BotRunner', () => {
 
     it('the game finishes in the middle of the loop: no more calls', async () => {
       const t = await setup({ initial: duel(1, 0) });
-      t.step(duel(2, 0, FINISHED), [roll(0), conquest(0), { type: 'GameWon', seat: 0, reason: 'Elimination' }]);
+      t.step(duel(2, 0, FINISHED), [roll(0), conquest(0), { type: 'GameWon', seat: 0, reason: 'Elimination', closedBy: 0, byScore: false }]);
       await t.start();
       expect(t.store.isFinished()).toBe(true);
       expect(t.runner.state()).toBe('idle');
@@ -630,7 +630,7 @@ describe('BotRunner', () => {
 
     it('a win is announced', async () => {
       const t = await setup({ initial: duel(1, 0) });
-      t.step(duel(2, 0, FINISHED), [roll(0), conquest(0), { type: 'GameWon', seat: 0, reason: 'Elimination' }]);
+      t.step(duel(2, 0, FINISHED), [roll(0), conquest(0), { type: 'GameWon', seat: 0, reason: 'Elimination', closedBy: 0, byScore: false }]);
       await t.start();
       expect(t.runner.announcement()!.text).toBe('Ana conquistó Alaska a Bruno. Ana ganó la partida por eliminación de todos los demás.');
     });

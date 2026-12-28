@@ -8,6 +8,13 @@ export interface EventContext {
   continentName(id: string): string;
 }
 
+/** The events that only the Domain knows (the latch of a mission and its answer). The API never sends them; if one ever arrives it is not shown. */
+const PRIVATE_EVENTS: ReadonlySet<string> = new Set(['MissionFulfilled', 'MissionDecisionMade']);
+
+export function isPrivateEvent(event: { readonly type: string }): boolean {
+  return PRIVATE_EVENTS.has(event.type);
+}
+
 /** Names from the game (participants) and the map (countries, continents); anything unknown is shown readably, never "undefined". */
 export function makeEventContext(game: GameView | null, map: MapView | null): EventContext {
   const seats = new Map((game?.participants ?? []).map((p) => [p.seat, p.name]));
@@ -44,6 +51,7 @@ function joinWithAnd(parts: readonly string[]): string {
 export function eventToText(event: ApiEvent, ctx: EventContext): string {
   const who = (seat: number) => ctx.seatName(seat);
   const place = (id: string) => ctx.territoryName(id);
+  if (isPrivateEvent(event)) return ''; // never rendered: the API filters them, this is the second lock
 
   switch (event.type) {
     case 'InitialArmiesPlaced': {
@@ -78,8 +86,10 @@ export function eventToText(event: ApiEvent, ctx: EventContext): string {
       return event.inheritedCards.length > 0 ? `${base} y heredó ${cards(event.inheritedCards.length)}.` : `${base}.`;
     }
     case 'GameWon':
-      // The generated schema types `reason` as nullable (the .NET schema shares one enum with the nullable GameView.winReason).
-      return event.reason ? `${who(event.seat)} ganó la partida ${winReasonLabel(event.reason)}.` : `${who(event.seat)} ganó la partida.`;
+      // `reason` is how the game CLOSED; when the score decided, the winner may not be who closed it.
+      return event.byScore
+        ? `Ganó ${who(event.seat)} por puntaje: ${who(event.closedBy)} cerró la partida ${winReasonLabel(event.reason)}.`
+        : `${who(event.seat)} ganó la partida ${winReasonLabel(event.reason)}.`;
     case 'ArmiesMovedAfterConquest':
       return `${who(event.seat)} dejó ${armies(event.armies)} en ${place(event.to)}.`;
     case 'ArmiesRegrouped':

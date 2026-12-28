@@ -36,6 +36,8 @@ const bruno = (over: Partial<GameView> = {}): GameView =>
       seat: 1,
       objective: { kind: 'Destruction', number: 14, target: 'Verde' },
       cards: [{ territoryId: 'alaska', bonusClaimed: false }],
+      missionFulfilled: false,
+      missionDecisionPending: false,
     },
     ...over,
   });
@@ -220,7 +222,13 @@ describe('GamePage', () => {
 
     it('a card whose country the map does not know (map failed) still shows, by its id', async () => {
       const game = makeGame({
-        activePrivate: { seat: 0, objective: { kind: 'None', number: null, target: null }, cards: [{ territoryId: 'atlantida', bonusClaimed: false }] },
+        activePrivate: {
+          seat: 0,
+          objective: { kind: 'None', number: null, target: null },
+          cards: [{ territoryId: 'atlantida', bonusClaimed: false }],
+          missionFulfilled: false,
+          missionDecisionPending: false,
+        },
       });
       const t = await setup({ getGame: () => of(game), getMap: () => throwError(() => apiError(0, 'NETWORK_ERROR')) });
       await t.start();
@@ -228,7 +236,9 @@ describe('GamePage', () => {
     });
 
     it('the objective of 2-3 player games (none) and an empty hand', async () => {
-      const game = makeGame({ activePrivate: { seat: 0, objective: { kind: 'None', number: null, target: null }, cards: [] } });
+      const game = makeGame({
+        activePrivate: { seat: 0, objective: { kind: 'None', number: null, target: null }, cards: [], missionFulfilled: false, missionDecisionPending: false },
+      });
       const t = await setup({ getGame: () => of(game) });
       await t.start();
       expect(t.hasText('Conquistar los 50 países.')).toBe(true);
@@ -236,7 +246,9 @@ describe('GamePage', () => {
     });
 
     it('a fallen-back common objective', async () => {
-      const game = makeGame({ activePrivate: { seat: 0, objective: { kind: 'Common', number: null, target: null }, cards: [] } });
+      const game = makeGame({
+        activePrivate: { seat: 0, objective: { kind: 'Common', number: null, target: null }, cards: [], missionFulfilled: false, missionDecisionPending: false },
+      });
       const t = await setup({ getGame: () => of(game) });
       await t.start();
       expect(t.hasText('Ocupar 30 países.')).toBe(true);
@@ -316,7 +328,13 @@ describe('GamePage', () => {
     const botGame = () =>
       makeGame({
         activeSeat: 2,
-        activePrivate: { seat: 2, objective: { kind: 'Occupation', number: 5, target: null }, cards: [{ territoryId: 'egipto', bonusClaimed: false }] },
+        activePrivate: {
+          seat: 2,
+          objective: { kind: 'Occupation', number: 5, target: null },
+          cards: [{ territoryId: 'egipto', bonusClaimed: false }],
+          missionFulfilled: false,
+          missionDecisionPending: false,
+        },
       });
 
     it('shows the banner "Turno de Cora (bot)" and NO overlay', async () => {
@@ -691,13 +709,19 @@ describe('GamePage', () => {
   });
 
   describe('a finished game', () => {
-    it('no overlay, no private panel, says who won and why', async () => {
-      const game = makeGame({ status: 'Finished', phase: 'Finished', winner: 1, winReason: 'CommonObjective', activePrivate: null });
+    it('no handoff, no private panel: the announcement says who won and how, and the stats come after it', async () => {
+      const game = makeGame({ status: 'Finished', phase: 'Finished', winner: 1, winReason: 'CommonObjective', closedBy: 1, activePrivate: null });
       const t = await setup({ getGame: () => of(game) });
+      expect(t.dialog()!.getAttribute('data-testid')).toBe('game-over'); // the only dialog is the announcement, never "Empezar turno"
+      expect(t.el.querySelector('app-handoff-overlay')).toBeNull();
+      expect(t.hasText('Se terminó la partida')).toBe(true);
+      expect(t.hasText('Bruno ha ganado')).toBe(true);
+      expect(t.hasText('Objetivo común cumplido')).toBe(true);
+      expect(t.hasText(ANA_OBJECTIVE)).toBe(false);
+      [...t.el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Ver estadísticas')!.click();
+      await t.settle();
       expect(t.dialog()).toBeNull();
       expect(t.hasText('Fin de la partida')).toBe(true);
-      expect(t.hasText('Bruno')).toBe(true);
-      expect(t.hasText('objetivo común')).toBe(true);
       expect(t.hasText(ANA_OBJECTIVE)).toBe(false);
     });
   });

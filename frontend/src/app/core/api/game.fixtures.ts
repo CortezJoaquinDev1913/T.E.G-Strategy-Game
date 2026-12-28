@@ -1,5 +1,5 @@
 // Test fixtures only (excluded from the app compilation in tsconfig.app.json). Plain factories: no test-runner globals here.
-import type { GameView, LegalMovesView, MapView, ParticipantView, TerritoryView } from './api-types';
+import type { GameView, LegalMovesView, MapView, ParticipantView, ScoreWeightsView, StandingView, StatsView, TerritoryView } from './api-types';
 
 export const GAME_ID = '3f2b8c1e-5d4a-4b6f-9a7e-0c1d2e3f4a5b';
 
@@ -39,6 +39,7 @@ export function makeGame(over: Partial<GameView> = {}): GameView {
     discardPileCount: 0,
     winner: null,
     winReason: null,
+    closedBy: null,
     activePrivate: {
       seat: 0,
       objective: { kind: 'Occupation', number: 3, target: null },
@@ -46,9 +47,83 @@ export function makeGame(over: Partial<GameView> = {}): GameView {
         { territoryId: 'argentina', bonusClaimed: false },
         { territoryId: 'japon', bonusClaimed: true },
       ],
+      missionFulfilled: false,
+      missionDecisionPending: false,
     },
+    standings: null,
     ...over,
   };
+}
+
+/** The weights the server sends with the final standings (the Domain's ScoreWeights). */
+export const WEIGHTS: ScoreWeightsView = { countriesAtEnd: 5, countriesConquered: 2, eliminations: 20, armiesPlaced: 0.5, cardsEarned: 3 };
+
+const NO_STATS: StatsView = { countriesConquered: 0, eliminations: 0, armiesPlaced: 0, cardsEarned: 0 };
+
+/** A row of the final standings; the points follow from the stats and the weights, as the server computes them. */
+export function standing(seat: number, rank: number, over: Partial<StandingView> & { stats?: Partial<StatsView> } = {}): StandingView {
+  const { stats: statsOver, ...rest } = over;
+  const stats: StatsView = { ...NO_STATS, ...statsOver };
+  const countriesAtEnd = rest.countriesAtEnd ?? 0;
+  const points = {
+    countriesAtEnd: countriesAtEnd * WEIGHTS.countriesAtEnd,
+    countriesConquered: stats.countriesConquered * WEIGHTS.countriesConquered,
+    eliminations: stats.eliminations * WEIGHTS.eliminations,
+    armiesPlaced: stats.armiesPlaced * WEIGHTS.armiesPlaced,
+    cardsEarned: stats.cardsEarned * WEIGHTS.cardsEarned,
+  };
+  const total = points.countriesAtEnd + points.countriesConquered + points.eliminations + points.armiesPlaced + points.cardsEarned;
+  return {
+    seat,
+    rank,
+    status: 'Alive',
+    candidate: false,
+    mission: { kind: 'None', number: null, target: null },
+    missionFulfilledRound: null,
+    commonObjectiveMet: false,
+    countriesAtEnd,
+    stats,
+    points: { ...points, total },
+    ...rest,
+  };
+}
+
+/**
+ * A FINISHED 3-participant game (Ana 0 and Bruno 1 are humans, Cora 2 a bot) closed by Ana with her mission and won BY SCORE by Bruno,
+ * who is ranked second: Cora, who is not a candidate, has the most points. Ana's mission is Asia + 2 of South America.
+ */
+export function makeFinishedGame(over: Partial<GameView> = {}): GameView {
+  return makeGame({
+    status: 'Finished',
+    phase: 'Finished',
+    winner: 1,
+    winReason: 'SecretObjective',
+    closedBy: 0,
+    activePrivate: null,
+    standings: {
+      byScore: true,
+      weights: WEIGHTS,
+      rows: [
+        standing(2, 1, { mission: { kind: 'Occupation', number: 1, target: null }, countriesAtEnd: 20, stats: { countriesConquered: 6, eliminations: 1, armiesPlaced: 40, cardsEarned: 3 } }),
+        standing(1, 2, {
+          status: 'Winner',
+          candidate: true,
+          mission: { kind: 'Destruction', number: 14, target: 'Verde' },
+          missionFulfilledRound: 4,
+          countriesAtEnd: 15,
+          stats: { countriesConquered: 5, eliminations: 0, armiesPlaced: 31, cardsEarned: 2 },
+        }),
+        standing(0, 3, {
+          candidate: true,
+          mission: { kind: 'Occupation', number: 3, target: null },
+          missionFulfilledRound: 5,
+          countriesAtEnd: 12,
+          stats: { countriesConquered: 4, eliminations: 0, armiesPlaced: 20, cardsEarned: 1 },
+        }),
+      ],
+    },
+    ...over,
+  });
 }
 
 /** The legal moves of Ana (seat 0) in the Reinforcement fixture: a free pool of 3 over her two countries. */
@@ -66,6 +141,7 @@ export function makeLegalMoves(over: Partial<LegalMovesView> = {}): LegalMovesVi
     trades: [],
     attacks: [],
     occupation: null,
+    missionDecision: false,
     regroups: [],
     ...over,
   };

@@ -1,6 +1,8 @@
 using Teg.Application.Bots;
 using Teg.Application.Tests.Support;
 using Teg.Application.UseCases;
+using Teg.Application.Views;
+using Teg.Domain.Commands;
 using Teg.Domain.Rules;
 using Teg.Domain.State;
 using static Teg.Application.Tests.Support.Games;
@@ -44,6 +46,9 @@ public class BotMatrixTests
             if (active.Kind == ParticipantKind.Bot)
             {
                 Assert.True(asked.IsSuccess, asked.IsSuccess ? null : $"{table}: {asked.Error.Code}");
+                Assert.False(LegalMoves.For(state, Map).MissionDecision, table); // a bot is never asked what to do with a fulfilled mission
+                Assert.False(state.Turn.MissionDecisionPending, table);
+                Assert.IsNotType<DecideAfterMission>(asked.Value.Command);
                 botActions++;
             }
             else
@@ -53,7 +58,7 @@ public class BotMatrixTests
                 Assert.Equal(state, repository.State(id)); // the refusal changed nothing
                 refusals++;
 
-                var command = policy.Next(state, LegalMoves.For(state, Map));
+                var command = HumanDriver.Next(policy, state, LegalMoves.For(state, Map));
                 var played = await submit.ExecuteAsync(new SubmitActionRequest(id, state.Version, Guid.NewGuid(), command));
                 Assert.True(played.IsSuccess, played.IsSuccess ? null : $"{table}: {played.Error.Code}");
                 humanActions++;
@@ -67,6 +72,15 @@ public class BotMatrixTests
         Assert.Equal(kinds.Length, seatsThatActed.Count); // the whole table took part
         var final = repository.State(id);
         Assert.True(final.Phase == GamePhase.Finished || final.Round >= 3, $"{table}: round {final.Round}"); // the rotation went round more than twice
+        if (final.Phase == GamePhase.Finished)
+        {
+            // However the game ended (the humans here always answer "Sí, quiero"), somebody closed it and the standings are there to read.
+            var view = GameView.From(id, final);
+            Assert.NotNull(final.ClosedBy);
+            Assert.Equal(final.ClosedBy, view.ClosedBy);
+            Assert.NotNull(view.Standings);
+            Assert.Equal(kinds.Length, view.Standings.Rows.Count);
+        }
     }
 
     [Fact]

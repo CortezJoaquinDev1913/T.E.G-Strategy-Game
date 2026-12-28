@@ -15,6 +15,7 @@ internal sealed class GameConfiguration : IEntityTypeConfiguration<GameEntity>
         {
             table.HasCheckConstraint("ck_games_version_not_negative", "version >= 0");
             table.HasCheckConstraint("ck_games_winner_with_reason", "(winner_seat IS NULL) = (win_reason IS NULL)");
+            table.HasCheckConstraint("ck_games_closed_by_with_winner", "(winner_seat IS NULL) = (closed_by IS NULL)");
         });
 
         builder.HasKey(game => game.Id).HasName("pk_games");
@@ -38,11 +39,23 @@ internal sealed class ParticipantConfiguration : IEntityTypeConfiguration<Partic
 {
     public void Configure(EntityTypeBuilder<ParticipantEntity> builder)
     {
-        builder.ToTable("participants", table => table.HasCheckConstraint(
-            "ck_participants_objective_shape",
-            "(objective_type IN ('None', 'Common') AND objective_number IS NULL AND objective_target_color IS NULL)"
-            + " OR (objective_type = 'Occupation' AND objective_number IS NOT NULL AND objective_target_color IS NULL)"
-            + " OR (objective_type = 'Destruction' AND objective_number IS NOT NULL AND objective_target_color IS NOT NULL)"));
+        builder.ToTable("participants", table =>
+        {
+            table.HasCheckConstraint(
+                "ck_participants_objective_shape",
+                "(objective_type IN ('None', 'Common') AND objective_number IS NULL AND objective_target_color IS NULL)"
+                + " OR (objective_type = 'Occupation' AND objective_number IS NOT NULL AND objective_target_color IS NULL)"
+                + " OR (objective_type = 'Destruction' AND objective_number IS NOT NULL AND objective_target_color IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_participants_stats_not_negative",
+                "countries_conquered >= 0 AND eliminations >= 0 AND armies_placed >= 0 AND cards_earned >= 0");
+        });
+
+        // A game saved before the counters existed reads them as 0 (and as no latch): the default is the one the migration gives the old rows.
+        builder.Property(row => row.CountriesConquered).HasDefaultValue(0);
+        builder.Property(row => row.Eliminations).HasDefaultValue(0);
+        builder.Property(row => row.ArmiesPlaced).HasDefaultValue(0);
+        builder.Property(row => row.CardsEarned).HasDefaultValue(0);
 
         builder.HasKey(row => new { row.GameId, row.Seat }).HasName("pk_participants");
         builder.HasIndex(row => new { row.GameId, row.Color }).IsUnique().HasDatabaseName("ux_participants_game_color");

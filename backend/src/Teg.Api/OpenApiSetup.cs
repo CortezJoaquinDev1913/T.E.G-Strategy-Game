@@ -12,7 +12,8 @@ namespace Teg.Api;
 /// describes the commands and the events as a union with a <c>discriminator</c> (<c>type</c>, with a mapping) whose members carry a
 /// one-value <c>type</c> enum. Four touches make it a union a generator can turn into a DISCRIMINATED UNION in TypeScript:
 /// the members are named after their own type (not <c>ApiCommandAttackCommand</c>), the union is <c>oneOf</c> (the members are
-/// exclusive), each member REQUIRES its <c>type</c> (a literal that is not optional is what narrows), and enumerations say they are strings.
+/// exclusive), each member REQUIRES its <c>type</c> (a literal that is not optional is what narrows), and enumerations say they are
+/// strings (and no <c>null</c> is one of their values: the nullability of a field is the field's).
 /// </summary>
 internal static class OpenApiSetup
 {
@@ -36,6 +37,18 @@ internal static class OpenApiSetup
                 {
                     schema.Type = JsonSchemaType.Object;
                     (schema.Required ??= new HashSet<string>()).Add("type");
+                }
+            }
+
+            // An enumeration is a string and nothing else: the generator lets `null` into the values of the one a nullable property
+            // shares (GameView.winReason), but whether a field may be empty is said by the field itself, and a `null` among the names
+            // would turn into a member of the enumeration in the generated types.
+            foreach (var schema in document.Components?.Schemas?.Values.OfType<OpenApiSchema>().ToArray() ?? [])
+            {
+                if (schema.Enum?.Any(value => value is null) == true)
+                {
+                    schema.Enum = [.. schema.Enum.Where(value => value is not null)];
+                    schema.Type = JsonSchemaType.String;
                 }
             }
 

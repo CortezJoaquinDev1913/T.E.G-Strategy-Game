@@ -48,11 +48,14 @@ internal static class Reinforce
         }
 
         var remaining = spent.Value;
-        var placed = state with
-        {
-            Territories = ArmyPlacements.AddTo(state.Territories, command.Placements),
-            Turn = remaining,
-        };
+        var placed = ArmyPlacements.CountPlaced(
+            state with
+            {
+                Territories = ArmyPlacements.AddTo(state.Territories, command.Placements),
+                Turn = remaining,
+            },
+            command.Seat,
+            command.Placements);
         var events = new List<GameEvent> { new ReinforcementsPlaced(command.Seat, command.Placements) };
 
         if (remaining.PendingArmies > 0)

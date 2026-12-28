@@ -31,7 +31,7 @@ public sealed class ArmyConservationTests
 
     /// <summary>A dealt game with both placement rounds played: round 1, the first player to attack.</summary>
     private static GameState Dealt(int participants, long seed) =>
-        FinishPlacementRound(FinishPlacementRound(Deal(participants, seed)));
+        WithoutObjectives(FinishPlacementRound(FinishPlacementRound(Deal(participants, seed)))); // the loops below only attack and occupy: they do not answer a mission decision
 
     /// <summary>
     /// <see cref="Dealt"/> with 40 armies in every country of the attacker (so conquests and eliminations happen at

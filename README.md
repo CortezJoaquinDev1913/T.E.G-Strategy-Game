@@ -4,7 +4,7 @@ Juego de conquista **local y por turnos** (varios jugadores en el mismo navegado
 
 > No está afiliado ni respaldado por el juego comercial que lo inspira ni por su editorial.
 
-Qué trae: 50 países en 6 continentes, combate con dados, refuerzos, tarjetas y canjes, objetivos secretos más un objetivo común, bots que juegan con las mismas reglas que los humanos, partidas que se guardan y se retoman, y una interfaz de estilo arcade pensada para pasarse el teclado o el celular entre jugadores.
+Qué trae: 50 países en 6 continentes, combate con dados, refuerzos, tarjetas y canjes, misiones secretas en todas las partidas (2, 3 y 4 jugadores) más un objetivo común, estadísticas y puntaje al terminar, bots que juegan con las mismas reglas que los humanos, partidas que se guardan y se retoman, y una interfaz de estilo arcade pensada para pasarse el teclado o el celular entre jugadores.
 
 ## Reglas y mapa
 
@@ -14,7 +14,7 @@ Qué trae: 50 países en 6 continentes, combate con dados, refuerzos, tarjetas y
 | [`docs/mapa.md`](docs/mapa.md) y [`docs/mapa.json`](docs/mapa.json) | Países, continentes y fronteras (el JSON lo embebe el backend y lo valida el frontend) |
 | [`docs/tablero/`](docs/tablero/) | El tablero dibujado: SVG, JSON de geometría y tabla de territorios (generados, ver más abajo) |
 
-Resumen: se reparten los países al azar según una semilla; hay dos vueltas de colocación inicial; después, en cada turno, se **refuerza** (con canje de tarjetas si corresponde), se **ataca** con dados (gana el defensor en los empates), se **reagrupa** y se cobra una tarjeta si hubo conquistas. Gana quien elimina a todos, alcanza el objetivo común (50 países con 2 o 3 jugadores, 30 con 4) o cumple su objetivo secreto, en ese orden de prioridad. El detalle está en `docs/reglas.md`.
+Resumen: se reparten los países al azar según una semilla; hay dos vueltas de colocación inicial; después, en cada turno, se **refuerza** (con canje de tarjetas si corresponde), se **ataca** con dados (gana el defensor en los empates), se **reagrupa** y se cobra una tarjeta si hubo conquistas. Cada participante recibe una **misión secreta**, con 2, 3 o 4 jugadores. Al cumplirla, un humano **decide en privado** si sigue jugando («Sí, quiero») o cierra la partida («No, paso»); un bot que la cumple cierra la partida. La partida también termina si queda un solo jugador en pie o si alguien alcanza el objetivo común (50 países con 2 o 3 jugadores, 30 con 4). Cuando se cierra, gana el de **mayor puntaje** entre quienes cumplieron su misión y quien cerró (si hay uno solo, gana ese), y la **pantalla de resultados** muestra el anuncio y después las estadísticas de todos. El detalle está en `docs/reglas.md`.
 
 ## Arquitectura
 
@@ -87,7 +87,7 @@ Abre http://localhost:4200. El servidor de desarrollo reenvía `/api` (y `/opena
 | Frontend | `cd frontend && npm test` | Vitest dentro de `ng test` (sin modo watch), con jsdom. No necesita la API. Con `npm run test:watch` queda en modo watch. |
 | Build de producción | `cd frontend && npm run build` | Compila y comprueba los presupuestos de tamaño de `angular.json`. Genera `frontend/dist/` (no versionado). |
 
-Cantidades al escribir este documento: backend 1562 tests (Domain 1086, Application 148, Api.IntegrationTests 328) y frontend 1010 (52 archivos). Si cambian con el tiempo, no es un error: es solo una foto de ese momento.
+Cantidades al escribir este documento: backend 1854 tests (Domain 1258, Application 205, Api.IntegrationTests 391) y frontend 1092 (57 archivos). Si cambian con el tiempo, no es un error: es solo una foto de ese momento.
 
 ## Flujos de desarrollo
 
@@ -103,7 +103,7 @@ npm run check:api    # falla (exit 1) si el archivo versionado no coincide con l
 
 - Los dos comandos **necesitan la API corriendo** en http://localhost:5080 (ver Inicio rápido). Si no está, `check:api` termina con código 2 y lo explica; no es lo mismo que una diferencia.
 - `schema.d.ts` está en git para que la app compile sin la API. Después de cambiar un contrato en el backend: `npm run gen:api` y commitear el resultado.
-- Los componentes importan siempre de `frontend/src/app/core/api/api-types.ts`, una fachada que deriva sus tipos de `schema.d.ts`. Hay tests que comprueban en tiempo de compilación que la fachada es el esquema generado y que los 8 comandos y los 16 eventos son uniones discriminadas por `type`.
+- Los componentes importan siempre de `frontend/src/app/core/api/api-types.ts`, una fachada que deriva sus tipos de `schema.d.ts`. Hay tests que comprueban en tiempo de compilación que la fachada es el esquema generado y que los 9 comandos y los 16 eventos son uniones discriminadas por `type`.
 - `openapi-typescript` declara soporte para TypeScript 5 y el proyecto usa TypeScript 6, así que `frontend/package.json` tiene una entrada `overrides` que lo permite. Sin esa entrada, `npm install` falla con `ERESOLVE`.
 
 ### Tablero
@@ -130,11 +130,74 @@ dotnet ef migrations add NombreDeLaMigracion --project backend/src/Teg.Infrastru
 
 El motor se escribió con TDD estricto: primero el test que falla, después el mínimo código para que pase, después refactor. Hay al menos un test por regla de `docs/reglas.md`, y el nombre del test cita la sección (por ejemplo `R§6`). Los tests de propiedades (FsCheck) juegan partidas enteras y comprueban los invariantes: 50 países ocupados, ejércitos mayores o iguales a 1, 50 tarjetas conservadas y versión creciente. Al agregar una regla o cambiar un contrato, empezá por el test.
 
+## CI/CD e imágenes Docker
+
+### La aplicación completa con Docker
+
+No hace falta tener .NET ni Node: solo Docker. Desde la raíz del repo:
+
+```
+docker compose -f compose.app.yml up -d --build
+```
+
+Abre http://localhost:8080. Levanta PostgreSQL, corre las migraciones (un contenedor que aplica y termina), la API y la web (nginx, que reenvía `/api` a la API).
+
+```
+docker compose -f compose.app.yml logs -f          # ver qué pasa
+docker compose -f compose.app.yml down             # apagar (las partidas quedan en el volumen teg-app-pgdata)
+```
+
+Es **otro proyecto de Compose** (`teg-app`): no toca la base de desarrollo de `docker-compose.yml` ni sus partidas. La clave de la base es `teg-local` y el puerto de la web solo escucha en esta máquina; se cambian con `TEG_DB_PASSWORD` (antes de crear el volumen), `TEG_WEB_PORT` y `TEG_WEB_BIND` (`0.0.0.0` la abre a tu red; el juego no tiene usuarios ni login).
+
+Para probar que todo funciona de punta a punta (construye, levanta un proyecto aparte en el puerto 18080, crea una partida a través de la web, la relee y lo borra). En Windows, desde Git Bash:
+
+```
+bash scripts/smoke.sh
+```
+
+### Usar las imágenes publicadas
+
+Cada push a `main` y cada tag `v*` publica tres imágenes en GitHub Container Registry, si el CI pasa:
+
+| Imagen | Qué es |
+|---|---|
+| `ghcr.io/cortezjoaquindev1913/teg-api` | La API |
+| `ghcr.io/cortezjoaquindev1913/teg-migrator` | Las migraciones (`dotnet ef migrations bundle`); usa `ConnectionStrings__Teg` y termina |
+| `ghcr.io/cortezjoaquindev1913/teg-web` | nginx con el frontend; `API_UPSTREAM` dice a dónde reenviar `/api` |
+
+Etiquetas: `latest` (solo `main`), `main`, `sha-<commit>` y, para un tag `v1.2.3`, `1.2.3` y `1.2`. Para levantarlas sin construir nada (PowerShell; en bash usá `export`):
+
+```
+$env:TEG_API_IMAGE="ghcr.io/cortezjoaquindev1913/teg-api:latest"
+$env:TEG_MIGRATOR_IMAGE="ghcr.io/cortezjoaquindev1913/teg-migrator:latest"
+$env:TEG_WEB_IMAGE="ghcr.io/cortezjoaquindev1913/teg-web:latest"
+docker compose -f compose.app.yml pull
+docker compose -f compose.app.yml up -d --no-build
+```
+
+Fuera de Development la API **nunca migra sola**: al actualizar, el migrador corre antes que la API (así lo ordena `compose.app.yml`).
+
+### Qué hace cada workflow
+
+| Archivo | Cuándo | Qué hace |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | Pull requests (y desde `publish.yml`) | Tests del backend; tests y build del frontend; que `schema.d.ts` coincida con la API; Hadolint, build de las imágenes, smoke test y escaneo con Trivy (falla con vulnerabilidades CRITICAL/HIGH que tengan arreglo) |
+| [`publish.yml`](.github/workflows/publish.yml) | Push a `main`, tags `v*` o a mano | Corre `ci.yml` entero y, solo si pasa, publica las imágenes. No despliega en ningún servidor |
+| [`codeql.yml`](.github/workflows/codeql.yml) | Pull requests, `main` y los lunes | Análisis de seguridad del código C# y TypeScript |
+
+[`dependabot.yml`](.github/dependabot.yml) abre PRs semanales para NuGet, npm, las actions y las imágenes base. Las actions están fijadas por SHA de commit y las herramientas (Hadolint, Trivy) por digest, en `.github/tools/Dockerfile`. Todo es gratuito en un repositorio público y el único secreto es el `GITHUB_TOKEN` que da GitHub.
+
+### Pasos manuales en GitHub (una sola vez)
+
+1. **Hacer públicos los paquetes.** Después del primer `publish.yml` exitoso: tu perfil → *Packages* → cada una de las tres → *Package settings* → *Change visibility* → *Public*. Nacen privados, y una vez públicos no se pueden volver a privados.
+2. **Proteger `main`.** *Settings* → *Rules* → *Rulesets* → *New branch ruleset* sobre la rama por defecto: exigir pull request y marcar como checks obligatorios `Backend tests`, `Frontend tests and build`, `API types drift` y `Docker images` (opcionalmente `Analyze (csharp)` y `Analyze (javascript-typescript)`). Los nombres aparecen para elegir recién cuando corrieron al menos una vez, en un pull request.
+3. **Seguridad.** En *Settings* → *Advanced Security*, activar *Dependabot alerts*, y dejar CodeQL en configuración avanzada (no activar el *default setup*, que choca con `codeql.yml`).
+
 ## Estructura del repo
 
 ```
 backend/
-  Teg.slnx, global.json, Directory.Build.props
+  Teg.slnx, global.json, Directory.Build.props, Dockerfile
   src/
     Teg.Domain/          motor de reglas puro: mapa, RNG, estado, comandos, eventos, objetivos, jugadas legales
     Teg.Application/     casos de uso, puertos (IGameRepository) y bot
@@ -153,6 +216,9 @@ frontend/
 docs/                     reglas.md, mapa.md/.json, tablero/ (generado)
 tools/board/              generador del tablero
 docker-compose.yml        PostgreSQL para desarrollo
+compose.app.yml           la aplicación completa en contenedores
+scripts/smoke.sh          prueba de punta a punta de las imágenes
+.github/                  workflows, Dependabot y herramientas de CI
 .config/dotnet-tools.json dotnet-ef
 ```
 
@@ -182,4 +248,4 @@ docker-compose.yml        PostgreSQL para desarrollo
 ## Lo que no se verificó
 
 - El aspecto y el uso en pantallas reales (320 y 375 px, tacto, lectores de pantalla) se cubrieron con tests automáticos, pero no con una revisión manual en dispositivos.
-- Fuera de Development no hay despliegue definido: es un proyecto local.
+- No hay despliegue en ningún servidor: el CD solo publica las imágenes.

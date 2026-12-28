@@ -116,7 +116,7 @@ describe('the bots on the game screen', () => {
       expect(t.clock.delays).toEqual([500, 1200, 500]);
       await t.tick();
       expect(t.versionsSent()).toEqual([1, 2, 3, 4]);
-      expect(t.q('[data-testid="finished"]')).toBeTruthy();
+      expect(t.q('[data-testid="game-over"]')).toBeTruthy(); // the announcement of the end
       expect(t.botBanner()).toBeNull();
       expect(t.api.botTurn).toHaveBeenCalledTimes(4); // finished: no more calls
       expect(t.clock.pending).toBe(0);

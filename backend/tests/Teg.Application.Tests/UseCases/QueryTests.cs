@@ -357,7 +357,62 @@ public class QueryTests
         Assert.Equal(2, eliminated.InheritedCards.Count); // how many cards changed hands, not which
         Assert.All(eliminated.InheritedCards, card => Assert.Equal(string.Empty, card));
         Assert.Equal(raw[3], history[2].Event); // traded cards are laid on the table: public
-        Assert.Equal([1, 2, 4], history.Select(e => e.Seq)); // sequence numbers stay those of the store, gaps included
+        Assert.Equal([1, 2, 3], history.Select(e => e.Seq)); // the history is numbered as the table sees it: a hole would tell what was dropped
         Assert.Contains(_repository.Stored(id), e => e.Event is CardAwarded { Card: "francia" }); // the store keeps the full record
+    }
+
+    /// <summary>A game whose store holds, after a conquest, the private latch and, as an action of its own, the private answer "Sí, quiero".</summary>
+    private async Task<Guid> LatchedGame()
+    {
+        var state = Deal(3, H, H);
+        var id = await Saved(state);
+        Task<SaveOutcome> Save(int version, params GameEvent[] events) =>
+            _repository.SaveAsync(id, new GameChange(version, state with { Version = version + 1 }, events, Guid.NewGuid(), 0));
+
+        await Save(0, new TerritoryConquered(0, "china", "mongolia", 0), new MissionFulfilled(0, 1)); // seq 1, 2
+        await Save(1, new ArmiesMovedAfterConquest(0, "china", "mongolia", 3)); // seq 3
+        await Save(2, new MissionDecisionMade(0, KeepPlaying: true)); // seq 4: shows nothing
+        await Save(3, new TurnEnded(0)); // seq 5
+
+        return id;
+    }
+
+    [Fact]
+    public async Task PV1_TheHistoryOfALatchedGame_HasNoHoles_NeitherInItsSequenceNorInItsVersions()
+    {
+        var id = await LatchedGame();
+
+        var history = (await new GetHistory(_repository).ExecuteAsync(id)).Value;
+
+        Assert.Equal([1, 2, 3], history.Select(e => e.Seq));
+        Assert.Equal([1, 2, 3], history.Select(e => e.Version));
+        Assert.Equal(5, _repository.Stored(id).Count); // the store has it all
+    }
+
+    [Fact]
+    public async Task PV1_TheCursor_IsAPositionOfTheHistoryAsTheTableSeesIt()
+    {
+        var id = await LatchedGame();
+
+        var tail = (await new GetHistory(_repository).ExecuteAsync(id, afterSeq: 2)).Value;
+        var beyond = (await new GetHistory(_repository).ExecuteAsync(id, afterSeq: 3)).Value;
+
+        Assert.Equal(new GameEvent[] { new TurnEnded(0) }, tail.Select(e => e.Event));
+        Assert.Equal([3], tail.Select(e => e.Seq));
+        Assert.Empty(beyond);
+    }
+
+    [Fact]
+    public async Task PV1_TheNumbersAGivenEventHas_NeverChangeWhenTheGameGoesOn()
+    {
+        var id = await LatchedGame();
+        var before = (await new GetHistory(_repository).ExecuteAsync(id)).Value;
+        var state = _repository.State(id);
+
+        await _repository.SaveAsync(id, new GameChange(state.Version, state with { Version = state.Version + 1 }, [new MissionDecisionMade(1, KeepPlaying: true), new TurnEnded(1)], Guid.NewGuid(), 1));
+        var after = (await new GetHistory(_repository).ExecuteAsync(id)).Value;
+
+        Assert.Equal(before, after.Take(before.Count)); // a cursor kept by a client stays valid
+        Assert.Equal([4], after.Skip(before.Count).Select(e => e.Seq));
     }
 }

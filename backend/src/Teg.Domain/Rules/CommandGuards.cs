@@ -5,7 +5,8 @@ namespace Teg.Domain.Rules;
 
 /// <summary>
 /// The checks every command shares, in this order: the game is running, the actor is the active participant, no conquest
-/// is waiting for its occupation (only <c>MoveAfterConquest</c> passes then), the phase fits.
+/// is waiting for its occupation (only <c>MoveAfterConquest</c> passes then), no fulfilled mission is waiting for its answer
+/// (only <c>DecideAfterMission</c> passes then), the phase fits.
 /// </summary>
 internal static class CommandGuards
 {
@@ -30,6 +31,14 @@ internal static class CommandGuards
             return new RuleViolation(
                 RuleViolations.ConquestPending,
                 $"{command.GetType().Name} is not allowed: decide how many armies move into the conquered country first.");
+        }
+
+        // A fulfilled mission waits for its answer, and only after the occupation above: nothing else may happen before it (R§8).
+        if (state.Turn.PendingConquest is null && state.Turn.MissionDecisionPending && command is not DecideAfterMission)
+        {
+            return new RuleViolation(
+                RuleViolations.MissionDecisionPending,
+                $"{command.GetType().Name} is not allowed: answer whether to keep playing after the fulfilled objective first.");
         }
 
         if (!allowedPhases.Contains(state.Phase))

@@ -1,5 +1,6 @@
 using Npgsql;
 using Teg.Api.IntegrationTests.Support;
+using Teg.Domain.Collections;
 using static Teg.Api.IntegrationTests.Support.Games;
 
 namespace Teg.Api.IntegrationTests.Persistence;
@@ -90,9 +91,56 @@ public class SchemaTests(PostgresFixture postgres) : DatabaseTest(postgres)
         ["UPDATE participants SET objective_type = 'Destruction', objective_number = 12, objective_target_color = NULL WHERE game_id = @id AND seat = 0", "23514", "ck_participants_objective_shape"],
         ["UPDATE participants SET objective_type = 'None', objective_number = 3 WHERE game_id = @id AND seat = 0", "23514", "ck_participants_objective_shape"],
         // a game has a winner exactly when it has a reason
-        ["UPDATE games SET winner_seat = 1 WHERE id = @id", "23514", "ck_games_winner_with_reason"],
+        // (closed_by is set too: Postgres checks the constraints in name order, and each case must fail for ITS OWN reason)
+        ["UPDATE games SET winner_seat = 1, closed_by = 1 WHERE id = @id", "23514", "ck_games_winner_with_reason"],
+        ["UPDATE games SET win_reason = 'Elimination' WHERE id = @id", "23514", "ck_games_winner_with_reason"],
         ["UPDATE games SET version = -1 WHERE id = @id", "23514", "ck_games_version_not_negative"],
+        // ... and exactly when it knows who closed it (the closer is not always the winner)
+        ["UPDATE games SET winner_seat = 1, win_reason = 'Elimination' WHERE id = @id", "23514", "ck_games_closed_by_with_winner"],
+        ["UPDATE games SET closed_by = 1 WHERE id = @id", "23514", "ck_games_closed_by_with_winner"],
+        // the counters of a participant never go below zero
+        ["UPDATE participants SET countries_conquered = -1 WHERE game_id = @id AND seat = 0", "23514", "ck_participants_stats_not_negative"],
+        ["UPDATE participants SET eliminations = -1 WHERE game_id = @id AND seat = 0", "23514", "ck_participants_stats_not_negative"],
+        ["UPDATE participants SET armies_placed = -1 WHERE game_id = @id AND seat = 0", "23514", "ck_participants_stats_not_negative"],
+        ["UPDATE participants SET cards_earned = -1 WHERE game_id = @id AND seat = 0", "23514", "ck_participants_stats_not_negative"],
     ];
+
+    [Fact]
+    public async Task PS1_ACounterAlwaysHasAValue_ButTheLatchOfAMissionMayBeEmpty()
+    {
+        var id = await AGameOfThree();
+
+        var failure = await Assert.ThrowsAsync<PostgresException>(
+            () => ExecuteAsync("UPDATE participants SET armies_placed = NULL WHERE game_id = @id AND seat = 0", ("id", id)));
+
+        Assert.Equal("23502", failure.SqlState);
+        Assert.Equal("armies_placed", failure.ColumnName);
+        Assert.Equal(1, await ExecuteAsync("UPDATE participants SET mission_fulfilled_round = NULL WHERE game_id = @id AND seat = 0", ("id", id)));
+        Assert.Equal(1, await ExecuteAsync("UPDATE participants SET mission_fulfilled_round = 4 WHERE game_id = @id AND seat = 0", ("id", id)));
+    }
+
+    [Fact]
+    public async Task PS1_AGameOfThree_IsStoredWithItsMissions_ItsLatchesAndItsCounters_InTheirOwnColumns()
+    {
+        var state = Deal(7, H, H, H);
+        var played = state with
+        {
+            Participants = state.Participants
+                .Select(p => p.Seat == 1 ? p with { Stats = new Teg.Domain.State.ParticipantStats(4, 1, 55, 2), MissionFulfilledRound = 3 } : p)
+                .ToValueArray(),
+        };
+
+        var id = await NewRepository().AddAsync(played);
+
+        Assert.Equal(3L, await ScalarAsync<long>("SELECT count(*) FROM participants WHERE game_id = @id AND objective_type IN ('Occupation', 'Destruction')", ("id", id)));
+        Assert.Equal(4, await ScalarAsync<int>("SELECT countries_conquered FROM participants WHERE game_id = @id AND seat = 1", ("id", id)));
+        Assert.Equal(1, await ScalarAsync<int>("SELECT eliminations FROM participants WHERE game_id = @id AND seat = 1", ("id", id)));
+        Assert.Equal(55, await ScalarAsync<int>("SELECT armies_placed FROM participants WHERE game_id = @id AND seat = 1", ("id", id)));
+        Assert.Equal(2, await ScalarAsync<int>("SELECT cards_earned FROM participants WHERE game_id = @id AND seat = 1", ("id", id)));
+        Assert.Equal(3, await ScalarAsync<int>("SELECT mission_fulfilled_round FROM participants WHERE game_id = @id AND seat = 1", ("id", id)));
+        Assert.Equal(0, await ScalarAsync<long>("SELECT count(*) FROM participants WHERE game_id = @id AND seat <> 1 AND mission_fulfilled_round IS NOT NULL", ("id", id)));
+        Assert.Equal(played, await NewRepository().FindAsync(id));
+    }
 
     [Theory]
     [MemberData(nameof(Violations))]
@@ -115,7 +163,8 @@ public class SchemaTests(PostgresFixture postgres) : DatabaseTest(postgres)
         Assert.Equal(1, await ExecuteAsync("UPDATE game_territories SET armies = 7 WHERE game_id = @id AND position = 0", ("id", id)));
         Assert.Equal(1, await ExecuteAsync("UPDATE game_cards SET location = 'Hand', holder_seat = 0 WHERE game_id = @id AND position = 0 AND location = 'Draw'", ("id", id)));
         Assert.Equal(1, await ExecuteAsync("UPDATE participants SET objective_type = 'Occupation', objective_number = 4 WHERE game_id = @id AND seat = 0", ("id", id)));
-        Assert.Equal(1, await ExecuteAsync("UPDATE games SET winner_seat = 1, win_reason = 'Elimination' WHERE id = @id", ("id", id)));
+        Assert.Equal(1, await ExecuteAsync("UPDATE games SET winner_seat = 1, win_reason = 'Elimination', closed_by = 0 WHERE id = @id", ("id", id)));
+        Assert.Equal(1, await ExecuteAsync("UPDATE participants SET countries_conquered = 9, eliminations = 0 WHERE game_id = @id AND seat = 0", ("id", id)));
     }
 
     [Fact]

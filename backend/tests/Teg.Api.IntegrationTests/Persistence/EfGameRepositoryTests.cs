@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Teg.Api.IntegrationTests.Support;
 using Teg.Application.Ports;
 using Teg.Application.Views;
+using Teg.Domain.Collections;
 using Teg.Domain.Events;
 using Teg.Domain.State;
 using static Teg.Api.IntegrationTests.Support.Games;
@@ -37,10 +38,23 @@ public class EfGameRepositoryTests(PostgresFixture postgres) : DatabaseTest(post
             }
         }
 
-        // Every objective that a deal hands out went through the database (the others only exist later in the game).
+        // Every objective that a deal hands out went through the database; since the secret missions every table of 2 to 4 gets one
+        // each, so a deal never hands out "no objective" (that one only survives in games stored before the missions existed).
         Assert.Contains(typeof(Objective.Occupation), kinds);
         Assert.Contains(typeof(Objective.Destruction), kinds);
-        Assert.Contains(typeof(Objective.NoObjective), kinds);
+        Assert.DoesNotContain(typeof(Objective.NoObjective), kinds);
+    }
+
+    [Fact]
+    public async Task A5_AGameWithoutObjectives_TheOneStoredBeforeTheMissions_IsFoundEqualToo()
+    {
+        var dealt = DealHumans(2, 3);
+        var legacy = dealt with { Participants = dealt.Participants.Select(p => p with { Objective = Objective.None }).ToValueArray() };
+
+        var id = await NewRepository().AddAsync(legacy);
+
+        Assert.Equal(legacy, await NewRepository().FindAsync(id));
+        Assert.Equal(3L, await ScalarAsync<long>("SELECT count(*) FROM participants WHERE game_id = @id AND objective_type = 'None'", ("id", id)));
     }
 
     [Fact]
@@ -208,7 +222,7 @@ public class EfGameRepositoryTests(PostgresFixture postgres) : DatabaseTest(post
     public async Task A5_TheListCanBeFilteredByStatus()
     {
         var active1 = await AddAt(DealHumans(1, 2));
-        var finished = await AddAt(DealHumans(2, 2) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination });
+        var finished = await AddAt(DealHumans(2, 2) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination, ClosedBy = 1 });
         var active2 = await AddAt(DealHumans(3, 3));
 
         var repository = NewRepository();
@@ -221,7 +235,7 @@ public class EfGameRepositoryTests(PostgresFixture postgres) : DatabaseTest(post
     [Fact]
     public async Task A5_ASummary_IsTheSameThingTheApplicationBuildsFromTheState()
     {
-        var finishedState = DealHumans(2, 2) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination };
+        var finishedState = DealHumans(2, 2) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination, ClosedBy = 1 };
         var midGame = FinishInitialPlacement(DealHumans(4, 4));
         var a = await AddAt(finishedState);
         var b = await AddAt(midGame);

@@ -23,6 +23,7 @@ public static class GameEngine
             EndTurn end => TurnMachine.EndTurn(state, end, map),
             Attack attack => Combat.Apply(state, attack, map),
             MoveAfterConquest occupy => Conquest.Occupy(state, occupy),
+            DecideAfterMission decide => MissionDecision.Decide(state, decide),
             Regroup regroup => Regrouping.Apply(state, regroup, map),
             _ => throw new ArgumentException($"Unknown command {command.GetType().Name}.", nameof(command)),
         };

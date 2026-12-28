@@ -245,13 +245,15 @@ public sealed class DealTests
 
         var state = GameSetup.Create(options, seed: 3, Map).Value;
 
+        // A game of three also deals a secret objective to each (R§8), so the participants are compared without it.
+        Assert.All(state.Participants, p => Assert.NotEqual(Objective.None, p.Objective));
         Assert.Equal(
             [
                 new Participant(0, "Ana", ParticipantKind.Human, PlayerColor.Rojo),
                 new Participant(1, "Bot Uno", ParticipantKind.Bot, PlayerColor.Azul),
                 new Participant(2, "Luz", ParticipantKind.Human, PlayerColor.Verde),
             ],
-            state.Participants.ToArray());
+            state.Participants.Select(p => p with { Objective = Objective.None }).ToArray());
     }
 
     [Fact]

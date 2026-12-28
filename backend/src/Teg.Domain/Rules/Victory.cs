@@ -13,62 +13,97 @@ namespace Teg.Domain.Rules;
 /// aims at that colour sees it pass to the common one, without announcement. The one who eliminated the colour is not touched:
 /// that was their own kill.</item>
 /// <item><see cref="Evaluate"/>: right after a conquest (the only action that changes who owns a country) the ACTIVE
-/// participant wins if, in this order of priority, every other participant is eliminated, or they own the countries of the
-/// common objective, or their secret objective is met. Nobody else can win, so there are no ties.</item>
+/// participant CLOSES the game if every other participant is eliminated, or they own the countries of the common objective, in
+/// that order of priority. A secret objective does not close the game by itself: it is LATCHED (the round goes into the
+/// participant, for good) and a human is asked whether to go on, once the occupation of the conquered country is decided; a bot
+/// closes the game.</item>
+/// <item><see cref="Close"/>: ends the game. Who closed it and who WINS are different questions: the winner comes from
+/// <see cref="Scoring.ResolveWinner"/>, among the living participants who fulfilled their mission and the closer.</item>
 /// </list>
 /// </summary>
 internal static class Victory
 {
-    /// <summary>R§8: a game of this many participants plays the common objective of <see cref="FourParticipantsCommonObjective"/> countries.</summary>
-    private const int FourParticipants = 4;
-
-    /// <summary>R§8: the common objective of a four-participant game. With two or three participants it is every country of the board.</summary>
-    private const int FourParticipantsCommonObjective = 30;
-
     /// <summary>
-    /// Decides victory after the conquest in <paramref name="conquest"/>, made by <paramref name="actor"/> (the active
-    /// participant). Without a winner the transition is returned untouched. With one, the game becomes
-    /// <see cref="GamePhase.Finished"/> with the winner and the reason, <see cref="GameWon"/> closes the events, and the
-    /// occupation the conquest left pending is cleared: the game is over, and the board is already valid because the
-    /// conquering army is already on the country.
+    /// Decides what the conquest in <paramref name="conquest"/>, made by <paramref name="actor"/> (the active participant),
+    /// leads to, in this order of priority: the last survivor closes the game, the common objective closes it, and a secret
+    /// objective met for the first time is latched (<see cref="MissionFulfilled"/>) and, for a human, opens the mission
+    /// decision, while a bot closes the game. A mission already latched is never evaluated again. Without any of them the
+    /// transition is returned untouched.
+    /// <para>
+    /// A closed game is left <see cref="GamePhase.Finished"/> (see <see cref="Close"/>) and the occupation the conquest left
+    /// pending is cleared: the game is over, and the board is already valid because the conquering army is already on the
+    /// country. The pending occupation of a human who latched is kept: it is decided first.
+    /// </para>
     /// </summary>
     internal static Transition Evaluate(Transition conquest, int actor, MapDefinition map)
     {
         var state = conquest.State;
-        if (ReasonToWin(state, actor, conquest.Events, map) is not { } reason)
+        var owned = state.Territories.Where(t => t.Owner == actor).Select(t => t.Id).ToHashSet();
+
+        if (ClosingReason(state, actor, owned) is { } reason)
+        {
+            return Close(conquest, actor, reason);
+        }
+
+        var participant = state.Participants[actor];
+        if (participant.MissionFulfilled || !SecretObjectiveIsMet(state, actor, owned, conquest.Events, map))
         {
             return conquest;
         }
 
-        return new Transition(
-            state with
-            {
-                Phase = GamePhase.Finished,
-                Winner = actor,
-                WinReason = reason,
-                Turn = state.Turn with { PendingConquest = null },
-            },
-            conquest.Events.Append(new GameWon(actor, reason)).ToValueArray());
+        var latched = Latch(conquest, actor);
+
+        return participant.Kind == ParticipantKind.Bot
+            ? Close(latched, actor, WinReason.SecretObjective)
+            : new Transition(latched.State with { Turn = latched.State.Turn with { MissionDecisionPending = true } }, latched.Events);
     }
 
-    /// <summary>Why <paramref name="actor"/> wins in <paramref name="state"/>, in the order of priority of R§8; <c>null</c> when they do not.</summary>
-    private static WinReason? ReasonToWin(GameState state, int actor, IEnumerable<GameEvent> events, MapDefinition map)
+    /// <summary>Why the game closes for <paramref name="actor"/>, who owns <paramref name="owned"/>, in the order of priority of R§8; <c>null</c> when it does not.</summary>
+    private static WinReason? ClosingReason(GameState state, int actor, IReadOnlySet<string> owned)
     {
         if (state.Participants.All(p => p.Seat == actor || p.Eliminated))
         {
             return WinReason.Elimination;
         }
 
-        var owned = state.Territories.Where(t => t.Owner == actor).Select(t => t.Id).ToHashSet();
-        var commonObjective = state.Participants.Count == FourParticipants
-            ? FourParticipantsCommonObjective
-            : state.Territories.Count; // the table decides it, not how many participants are still alive
-        if (owned.Count >= commonObjective)
-        {
-            return WinReason.CommonObjective;
-        }
+        return owned.Count >= Objectives.CommonObjectiveCountries(state) ? WinReason.CommonObjective : null;
+    }
 
-        return SecretObjectiveIsMet(state, actor, owned, events, map) ? WinReason.SecretObjective : null;
+    /// <summary>
+    /// Closes the game: <paramref name="closedBy"/> (the active participant) ended it for <paramref name="reason"/>, and
+    /// <see cref="Scoring.ResolveWinner"/> says who wins it, which is not always the closer. The game is left
+    /// <see cref="GamePhase.Finished"/>, nothing is pending any longer, and <see cref="GameWon"/> is the last event. Shared by the
+    /// conquest that ends the game and by the answer that gives it up.
+    /// </summary>
+    internal static Transition Close(Transition transition, int closedBy, WinReason reason)
+    {
+        var resolution = Scoring.ResolveWinner(transition.State, closedBy);
+
+        return new Transition(
+            transition.State with
+            {
+                Phase = GamePhase.Finished,
+                Winner = resolution.Winner,
+                WinReason = reason,
+                ClosedBy = closedBy,
+                Turn = transition.State.Turn with { PendingConquest = null, MissionDecisionPending = false },
+            },
+            transition.Events.Append(new GameWon(resolution.Winner, reason, closedBy, resolution.ByScore)).ToValueArray());
+    }
+
+    /// <summary>Records in <paramref name="actor"/> the round of the conquest that fulfilled their objective, and the private event. For good.</summary>
+    private static Transition Latch(Transition transition, int actor)
+    {
+        var state = transition.State;
+
+        return new Transition(
+            state with
+            {
+                Participants = state.Participants
+                    .Select(p => p.Seat == actor ? p with { MissionFulfilledRound = state.Round } : p)
+                    .ToValueArray(),
+            },
+            transition.Events.Append(new MissionFulfilled(actor, state.Round)).ToValueArray());
     }
 
     /// <summary>
@@ -95,13 +130,14 @@ internal static class Victory
     /// <paramref name="eliminated"/> has just been eliminated by <paramref name="by"/>. A living participant other than
     /// <paramref name="by"/> whose objective is to destroy that colour (the FINAL colour of the objective, fixed at the deal)
     /// gets <see cref="Objective.Common"/> instead, and an <see cref="ObjectiveFellBackToCommon"/> goes to the history, in seat
-    /// order. Objectives of eliminated participants, of other colours, and the common or occupation ones are left alone.
+    /// order. Objectives of eliminated participants, of latched ones (their mission is fulfilled for good), of other colours, and
+    /// the common or occupation ones are left alone.
     /// </summary>
     internal static GameState FallBack(GameState state, int by, int eliminated, List<GameEvent> events)
     {
         var colour = state.Participants[eliminated].Color;
         var fallen = state.Participants
-            .Where(p => p.Seat != by && !p.Eliminated && p.Objective is Objective.Destruction destruction && destruction.Target == colour)
+            .Where(p => p.Seat != by && !p.Eliminated && !p.MissionFulfilled && p.Objective is Objective.Destruction destruction && destruction.Target == colour)
             .Select(p => p.Seat)
             .ToArray();
 

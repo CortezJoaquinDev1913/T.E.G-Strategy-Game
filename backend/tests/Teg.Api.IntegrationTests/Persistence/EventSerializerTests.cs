@@ -30,7 +30,9 @@ public class EventSerializerTests
         new TerritoryConquered(2, "china", "mongolia", 1),
         new ParticipantEliminated(1, 2, new[] { "alaska", "yukon" }.ToValueArray()),
         new ObjectiveFellBackToCommon(3),
-        new GameWon(2, WinReason.SecretObjective),
+        new MissionFulfilled(1, 4),
+        new MissionDecisionMade(1, KeepPlaying: false),
+        new GameWon(2, WinReason.SecretObjective, ClosedBy: 1, ByScore: true),
         new ArmiesMovedAfterConquest(2, "china", "mongolia", 3),
         new ArmiesRegrouped(0, "china", "gobi", 4),
         new PhaseChanged(1, GamePhase.Attack, GamePhase.Regroup),
@@ -50,7 +52,7 @@ public class EventSerializerTests
         var sampled = Samples.Select(sample => sample.GetType()).ToHashSet();
 
         Assert.Equal(EveryEventType().Select(type => type.Name).Order(), sampled.Select(type => type.Name).Order());
-        Assert.Equal(17, sampled.Count);
+        Assert.Equal(19, sampled.Count);
     }
 
     [Fact]
@@ -75,7 +77,9 @@ public class EventSerializerTests
     {
         using var phase = JsonDocument.Parse(EventSerializer.Serialize(new PhaseChanged(1, GamePhase.Attack, GamePhase.Regroup)));
         using var placed = JsonDocument.Parse(EventSerializer.Serialize(new InitialArmiesPlaced(1, 2, Placements())));
-        using var won = JsonDocument.Parse(EventSerializer.Serialize(new GameWon(2, WinReason.SecretObjective)));
+        using var won = JsonDocument.Parse(EventSerializer.Serialize(new GameWon(2, WinReason.SecretObjective, ClosedBy: 1, ByScore: true)));
+        using var mission = JsonDocument.Parse(EventSerializer.Serialize(new MissionFulfilled(1, 4)));
+        using var decision = JsonDocument.Parse(EventSerializer.Serialize(new MissionDecisionMade(1, KeepPlaying: false)));
 
         Assert.Equal(1, phase.RootElement.GetProperty("seat").GetInt32());
         Assert.Equal("Attack", phase.RootElement.GetProperty("from").GetString());
@@ -87,6 +91,35 @@ public class EventSerializerTests
         Assert.Equal(3, placements[0].GetProperty("armies").GetInt32());
 
         Assert.Equal("SecretObjective", won.RootElement.GetProperty("reason").GetString());
+        Assert.Equal(1, won.RootElement.GetProperty("closedBy").GetInt32());
+        Assert.True(won.RootElement.GetProperty("byScore").GetBoolean());
+        Assert.Equal((1, 4), (mission.RootElement.GetProperty("seat").GetInt32(), mission.RootElement.GetProperty("round").GetInt32()));
+        Assert.False(decision.RootElement.GetProperty("keepPlaying").GetBoolean());
+    }
+
+    [Fact]
+    public void PS2_TheGameWonOfAGameSavedBeforeTheScore_ReadsWithNoCloser_SoTheWinnerClosedIt()
+    {
+        // The payload the store holds for every game that finished before the closer and the score existed.
+        var legacy = EventSerializer.Deserialize("GameWon", """{"seat":1,"reason":"CommonObjective"}""");
+
+        Assert.Equal(new GameWon(1, WinReason.CommonObjective), legacy);
+        var won = Assert.IsType<GameWon>(legacy);
+        Assert.Null(won.ClosedBy);
+        Assert.False(won.ByScore);
+    }
+
+    [Fact]
+    public void PV1_TheTwoPrivateEvents_ArePartOfTheStoredHistory_InFull()
+    {
+        // The store keeps the whole record (a replay needs it); hiding them is the Application's job (PublicEvents).
+        var latched = new MissionFulfilled(0, 3);
+        var answered = new MissionDecisionMade(0, KeepPlaying: true);
+
+        Assert.Equal(latched, EventSerializer.Deserialize("MissionFulfilled", EventSerializer.Serialize(latched)));
+        Assert.Equal(answered, EventSerializer.Deserialize("MissionDecisionMade", EventSerializer.Serialize(answered)));
+        Assert.Contains(typeof(MissionFulfilled), EventSerializer.KnownTypes);
+        Assert.Contains(typeof(MissionDecisionMade), EventSerializer.KnownTypes);
     }
 
     [Fact]

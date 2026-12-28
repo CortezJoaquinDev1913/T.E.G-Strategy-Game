@@ -40,8 +40,21 @@ public sealed record Participant(int Seat, string Name, ParticipantKind Kind, Pl
     public int TradesDone { get; init; }
 
     /// <summary>
-    /// The secret objective (R§8), fixed when the game is created. <see cref="Objective.None"/> unless the game has four
-    /// participants (a hand-built participant has none either).
+    /// The secret objective (R§8), fixed when the game is created: every participant of a created game has one, whatever the
+    /// number of participants. <see cref="Objective.None"/> for a hand-built participant and for a game saved before two and
+    /// three participants had objectives.
     /// </summary>
     public Objective Objective { get; init; } = Objective.None;
+
+    /// <summary>What this participant has done so far (the counters of the final score). All zero when the game starts.</summary>
+    public ParticipantStats Stats { get; init; } = ParticipantStats.Zero;
+
+    /// <summary>
+    /// The round in which the participant fulfilled their secret objective, or <c>null</c> while they have not. Once set it is
+    /// never changed or cleared, even if they later lose the countries that fulfilled it.
+    /// </summary>
+    public int? MissionFulfilledRound { get; init; }
+
+    /// <summary>Whether the participant has fulfilled their secret objective at some point (see <see cref="MissionFulfilledRound"/>).</summary>
+    public bool MissionFulfilled => MissionFulfilledRound is not null;
 }

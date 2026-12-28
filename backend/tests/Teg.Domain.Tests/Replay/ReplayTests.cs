@@ -95,6 +95,35 @@ public sealed class ReplayTests
         Assert.IsType<GameWon>(recording.Transitions[^1].Events[^1]);
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void E10_AGameThatEndsWithNoPaso_ReplaysToTheSameWinnerAndTheSameCloseTwice(int participants)
+    {
+        var options = ReplayFixtures.Options(participants);
+
+        // Seat 0 (the human) plays to conquer and answers "No, paso" to the first mission decision: the first seed (in order) where
+        // that is how the game ends, because a bot may close the game first with its own mission.
+        var (seed, recording) = Enumerable.Range(1, 60)
+            .Select(seed => (Seed: (long)seed, Recording: ReplayFixtures.Record(options, seed, choiceSeed: seed * 104729, cap: 1200, conqueror: 0, keepPlaying: false)))
+            .First(game => game.Recording.Commands.Count > 0 && game.Recording.Commands[^1] is DecideAfterMission { KeepPlaying: false });
+
+        var first = AssertReplaysStepByStep(ReplayFixtures.Create(options, seed), recording);
+        var second = AssertReplaysStepByStep(ReplayFixtures.Create(options, seed), recording);
+
+        Assert.Equal(recording.Final, first);
+        Assert.Equal(first, second);
+        Assert.Equal(GamePhase.Finished, first.Phase);
+        Assert.Equal((WinReason?)WinReason.SecretObjective, first.WinReason);
+        Assert.Equal((int?)0, first.ClosedBy);
+        Assert.Equal(first.Winner, WinnerOf(recording));
+        Assert.Equal(
+            [typeof(MissionDecisionMade), typeof(GameWon)],
+            recording.Transitions[^1].Events.Select(e => e.GetType()).ToArray());
+
+        static int? WinnerOf(ReplayFixtures.Recording game) => ((GameWon)game.Transitions[^1].Events[^1]).Seat;
+    }
+
     // ---- a different seed ------------------------------------------------------------------------------------------------
 
     [Theory]

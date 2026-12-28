@@ -85,10 +85,13 @@ public class CreateGameApiTests(PostgresFixture postgres) : ApiTest(postgres)
 
         // The top-level shape is exactly the public one: nothing about the seed or the order of the deck.
         Assert.Equal(
-            ["activePrivate", "activeSeat", "discardPileCount", "drawPileCount", "firstSeat", "id", "participants", "phase", "placementRound",
-             "ranking", "round", "status", "territories", "turn", "version", "winReason", "winner"],
+            ["activePrivate", "activeSeat", "closedBy", "discardPileCount", "drawPileCount", "firstSeat", "id", "participants", "phase", "placementRound",
+             "ranking", "round", "standings", "status", "territories", "turn", "version", "winReason", "winner"],
             view.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal));
-        Assert.Equal(["cards", "objective", "seat"], privatePart.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["cards", "missionDecisionPending", "missionFulfilled", "objective", "seat"],
+            privatePart.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal));
+        Assert.Null(view["standings"]); // the result is only told when the game is over
         Assert.All(view["participants"]!.AsArray(), p => Assert.Equal(
             ["cardCount", "color", "eliminated", "kind", "name", "seat", "territoryCount", "tradesDone"],
             p!.AsObject().Select(property => property.Key).Order(StringComparer.Ordinal)));

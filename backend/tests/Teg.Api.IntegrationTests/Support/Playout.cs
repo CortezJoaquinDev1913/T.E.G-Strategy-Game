@@ -22,9 +22,9 @@ internal static class Playout
     /// Plays from <paramref name="start"/> until somebody wins or <paramref name="maxCommands"/> were played. Lazy: the caller saves
     /// after every step. A <paramref name="conqueror"/> seat plays to win, so that whole games end in victory.
     /// </summary>
-    public static IEnumerable<Step> Run(GameState start, long choiceSeed, int maxCommands, int? conqueror = null)
+    public static IEnumerable<Step> Run(GameState start, long choiceSeed, int maxCommands, int? conqueror = null, bool keepPlaying = true)
     {
-        var player = new RandomPlayer(choiceSeed, conqueror);
+        var player = new RandomPlayer(choiceSeed, conqueror, keepPlaying);
         var state = start;
 
         for (var index = 0; index < maxCommands && state.Phase != GamePhase.Finished; index++)
@@ -45,14 +45,17 @@ internal static class Playout
 /// The random policy: trades when it must (and now and then when it may), places on random countries (mostly on the frontier), attacks
 /// four times out of five, occupies with a random legal count, regroups a random legal count. The <paramref name="conqueror"/> seat plays
 /// to win: it trades whenever it can, puts every pool on its strongest frontier country, attacks only with an advantage of two armies,
-/// occupies with as many as it may, and regroups its biggest interior stack to the frontier.
+/// occupies with as many as it may, and regroups its biggest interior stack to the frontier. Every seat answers
+/// <paramref name="keepPlaying"/> when a fulfilled mission asks (always "Sí, quiero" unless a test wants the game to end by a "No, paso"),
+/// and it only gets to answer once the occupation of the conquest that fulfilled it is decided.
 /// </summary>
-internal sealed class RandomPlayer(long choiceSeed, int? conqueror = null)
+internal sealed class RandomPlayer(long choiceSeed, int? conqueror = null, bool keepPlaying = true)
 {
     private readonly SeededRng _choices = new(choiceSeed);
 
     public GameCommand Next(GameState state, LegalMoveSet moves) =>
-        state.ActiveSeat == conqueror ? Conquer(state, moves) : state.Phase switch
+        moves.MissionDecision ? new DecideAfterMission(moves.Seat, keepPlaying)
+        : state.ActiveSeat == conqueror ? Conquer(state, moves) : state.Phase switch
         {
             GamePhase.InitialPlacement => PlaceInitially(state, moves),
             GamePhase.Reinforcement => Reinforce(state, moves),

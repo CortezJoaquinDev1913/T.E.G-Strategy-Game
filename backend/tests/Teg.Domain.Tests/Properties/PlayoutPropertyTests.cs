@@ -45,13 +45,14 @@ public sealed class PlayoutPropertyTests
         public int Premiums;
         public int Regroups;
         public int Closes;
+        public int Decisions;
         public int Rounds;
         public readonly Dictionary<WinReason, int> Reasons = [];
 
         public string Report() =>
             $"{Games} games, {Finished} finished ({string.Join(", ", Reasons.Select(r => $"{r.Key}={r.Value}"))}), {Commands} commands, " +
             $"{Attacks} attacks, {Conquests} conquests, {Eliminations} eliminations, {Trades} trades ({ForcedTrades} forced), " +
-            $"{Premiums} premiums, {Regroups} regroups, {Closes} closes, deepest round {Rounds}";
+            $"{Premiums} premiums, {Regroups} regroups, {Closes} closes, {Decisions} mission decisions, deepest round {Rounds}";
     }
 
     // ---- the invariants -----------------------------------------------------------------------------------------------
@@ -190,6 +191,9 @@ public sealed class PlayoutPropertyTests
             case EndTurn:
                 tally.Closes++;
                 break;
+            case DecideAfterMission:
+                tally.Decisions++;
+                break;
         }
     }
 
@@ -285,10 +289,14 @@ public sealed class PlayoutPropertyTests
 
         // Measured over these 8 games per size (at most 1200 commands each): finished 5 (2 participants, all by elimination),
         // 3 (3 participants, by elimination) and 8 (4 participants, all by the common objective of 30 countries); 83-137 trades,
-        // 5-7 eliminations at 2 and 3 participants. Every finished game is then asked for a move of every kind and refuses it all.
+        // 5-7 eliminations at 2 and 3 participants. A fulfilled secret objective does not end these games: the playout always answers
+        // "keep playing". Every finished game is then asked for a move of every kind and refuses it all.
         Assert.True(tally.Finished >= 2, tally.Report());
         Assert.True(tally.Conquests > 500, tally.Report());
         Assert.True(tally.Reasons.GetValueOrDefault(participants == 4 ? WinReason.CommonObjective : WinReason.Elimination) >= 2, tally.Report());
+        // With two or three participants a mission is fulfilled on the way and answered "keep playing" (with four the conqueror
+        // reaches the thirty countries of the common objective first).
+        Assert.True(participants == 4 || tally.Decisions >= 1, tally.Report());
     }
 
     [Property(MaxTest = 10)]

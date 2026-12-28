@@ -13,7 +13,7 @@ RUN npm run build
 
 # The official image, run as non-root below: it is rebuilt on every nginx security release, which the "unprivileged"
 # variant was not (it was still shipping a vulnerable 1.30.6 when 1.30.9 was out).
-FROM nginx:1.30-alpine-slim AS web
+FROM nginx:1.31-alpine-slim AS web
 # Alpine fixes that are newer than the base image.
 RUN apk upgrade --no-cache \
     && rm /etc/nginx/conf.d/default.conf \

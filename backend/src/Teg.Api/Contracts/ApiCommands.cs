@@ -18,6 +18,7 @@ public sealed record Placement(string TerritoryId, int Armies);
 [JsonDerivedType(typeof(AttackCommand), "Attack")]
 [JsonDerivedType(typeof(RegroupCommand), "Regroup")]
 [JsonDerivedType(typeof(MoveAfterConquestCommand), "MoveAfterConquest")]
+[JsonDerivedType(typeof(DecideAfterMissionCommand), "DecideAfterMission")]
 [JsonDerivedType(typeof(EndTurnCommand), "EndTurn")]
 public abstract record ApiCommand(int Seat);
 
@@ -41,6 +42,13 @@ public sealed record RegroupCommand(int Seat, string From, string To, int Armies
 
 /// <summary>Decides the occupation of a country just conquered: the TOTAL of armies it ends up with (1 to 3).</summary>
 public sealed record MoveAfterConquestCommand(int Seat, int Armies) : ApiCommand(Seat);
+
+/// <summary>
+/// The answer of the participant who just fulfilled their secret mission (the legal moves say <c>missionDecision</c>): <c>keepPlaying</c>
+/// <c>true</c> goes on playing for the whole board, <c>false</c> stays with the mission and closes the game. Only a human gets to answer,
+/// and only after the occupation of the conquest that fulfilled the mission is decided.
+/// </summary>
+public sealed record DecideAfterMissionCommand(int Seat, bool KeepPlaying) : ApiCommand(Seat);
 
 /// <summary>Finishes the turn.</summary>
 public sealed record EndTurnCommand(int Seat) : ApiCommand(Seat);

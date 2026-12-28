@@ -46,7 +46,7 @@ public static class GameSetup
         var ranking = InitialRanking.Determine(options.Participants.Count, rng.RollDie);
         var territories = DealCountries(map, ranking, rng);
         var deck = ShuffleDeck(map, rng); // AFTER the deal: its draws come last, so the deal of a seed never changes
-        var objectives = DrawObjectives(options.Participants, territories, map, rng); // AFTER the deck, for the same reason
+        var objectives = DrawObjectives(options.Participants, territories, map, seed, rng); // AFTER the deck, for the same reason
 
         return Result<GameState, RuleViolation>.Ok(new GameState(
             Version: 0,
@@ -67,27 +67,27 @@ public static class GameSetup
     }
 
     /// <summary>
-    /// The secret objectives (R§3, R§8): one each for a game of four participants, drawn from the fifteen with the same
-    /// seeded generator, right after the deck shuffle, so that nothing drawn before ever changes. Each participant's
-    /// dealt countries are the ones an objective is checked against. With two or three participants nothing is drawn and
-    /// nobody has a secret objective (their only goal is the common one).
+    /// The secret objectives (R§3, R§8): one each, whatever the number of participants, drawn from the pool of the table
+    /// (<see cref="Objectives.PoolFor"/>) after the deck shuffle, so that nothing drawn before ever changes. Each participant's
+    /// dealt countries are the ones an objective is checked against. A game of four draws with the game's own generator, as it
+    /// always did; a game of two or three draws with a generator of its own, <c>seed ^ <see cref="Objectives.ObjectiveSalt"/></c>,
+    /// which is not stored (the objectives are data), so the game's generator ends where the deck shuffle left it and the dice
+    /// and the deck of every seed stay what they were.
     /// </summary>
     private static IReadOnlyList<Objective> DrawObjectives(
         IReadOnlyList<ParticipantSetup> participants,
         ValueArray<TerritoryState> territories,
         MapDefinition map,
+        long seed,
         SeededRng rng)
     {
-        if (participants.Count != Objectives.SecretObjectiveParticipants)
-        {
-            return participants.Select(_ => Objective.None).ToArray();
-        }
-
         var owned = participants
             .Select((_, seat) => (IReadOnlySet<string>)territories.Where(t => t.Owner == seat).Select(t => t.Id).ToHashSet())
             .ToArray();
+        var drawing = participants.Count == MaxParticipants ? rng : new SeededRng(seed ^ Objectives.ObjectiveSalt);
+        var sequence = Objectives.DrawSequence(drawing, Objectives.PoolFor(participants.Count));
 
-        return Objectives.Assign(participants.Select(p => p.Color).ToArray(), owned, Objectives.DrawSequence(rng), map);
+        return Objectives.Assign(participants.Select(p => p.Color).ToArray(), owned, sequence, map);
     }
 
     /// <summary>

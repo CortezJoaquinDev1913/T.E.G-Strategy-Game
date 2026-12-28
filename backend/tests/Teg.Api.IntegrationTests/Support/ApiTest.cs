@@ -171,6 +171,7 @@ public abstract class ApiTest(PostgresFixture postgres) : DatabaseTest(postgres)
         Attack c => Cmd("Attack", c.Seat, new { from = c.From, to = c.To }),
         Regroup c => Cmd("Regroup", c.Seat, new { from = c.From, to = c.To, armies = c.Armies }),
         MoveAfterConquest c => Cmd("MoveAfterConquest", c.Seat, new { armies = c.Armies }),
+        DecideAfterMission c => Cmd("DecideAfterMission", c.Seat, new { keepPlaying = c.KeepPlaying }),
         EndTurn c => Cmd("EndTurn", c.Seat),
         _ => throw new ArgumentException($"Unknown command {command.GetType().Name}."),
     };

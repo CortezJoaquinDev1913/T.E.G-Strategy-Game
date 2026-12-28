@@ -92,7 +92,7 @@ describe('diceView (the view model of the dice tray)', () => {
 
   it('notes: an elimination and a win in the same answer are told', () => {
     const view = diceView(
-      outcome(attack(), [conquered, { type: 'ParticipantEliminated', eliminated: 1, by: 0, inheritedCards: ['', ''] }, { type: 'GameWon', seat: 0, reason: 'Elimination' }]),
+      outcome(attack(), [conquered, { type: 'ParticipantEliminated', eliminated: 1, by: 0, inheritedCards: ['', ''] }, { type: 'GameWon', seat: 0, reason: 'Elimination', closedBy: 0, byScore: false }]),
       ctx,
       0,
     );

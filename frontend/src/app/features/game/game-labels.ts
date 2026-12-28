@@ -1,4 +1,4 @@
-import type { GamePhase, MapCardSymbol, ObjectiveView, PlayerColor, WinReason } from '../../core/api/api-types';
+import type { GamePhase, MapCardSymbol, ObjectiveView, PlayerColor, StandingStatus, WinReason } from '../../core/api/api-types';
 
 /** Colour names as they appear in sentences. */
 export const COLOR_NAMES: Readonly<Record<PlayerColor, string>> = {
@@ -79,14 +79,28 @@ export function commonObjectiveTarget(participantCount: number): number {
   return participantCount === 4 ? 30 : 50;
 }
 
-/** What the winner did, to follow their name on the finished screen: "<name> eliminó a todos los rivales". */
-export function winnerSentence(reason: WinReason, participantCount: number): string {
-  switch (reason) {
-    case 'Elimination':
-      return 'eliminó a todos los rivales';
-    case 'CommonObjective':
-      return `alcanzó el objetivo común de ${commonObjectiveTarget(participantCount)} países`;
-    case 'SecretObjective':
-      return 'cumplió su objetivo secreto';
-  }
+const CLOSE_REASONS: Readonly<Record<WinReason, string>> = {
+  Elimination: 'Último jugador en pie',
+  CommonObjective: 'Objetivo común cumplido',
+  SecretObjective: 'Misión cumplida',
+};
+
+/**
+ * How the game CLOSED, for the end-of-game screens. When the score decided it, that is the news (the winner is not necessarily who
+ * closed it); otherwise the reason says it. Null when the view carries no reason.
+ */
+export function closeReasonLabel(reason: WinReason | null, byScore: boolean): string | null {
+  if (byScore) return 'Mayor puntaje entre los candidatos';
+  return reason ? CLOSE_REASONS[reason] : null;
+}
+
+const STANDING_STATUS: Readonly<Record<StandingStatus, string>> = { Alive: 'Vivo', Eliminated: 'Eliminado', Winner: 'Ganador' };
+
+export function standingStatusLabel(status: StandingStatus): string {
+  return STANDING_STATUS[status];
+}
+
+/** Points and weights as Spanish numbers: "100", "15,5". */
+export function formatPoints(value: number): string {
+  return String(value).replace('.', ',');
 }

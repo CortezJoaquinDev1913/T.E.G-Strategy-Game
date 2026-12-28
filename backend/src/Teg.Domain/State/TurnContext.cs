@@ -43,6 +43,13 @@ public sealed record TurnContext(int FreeArmies, ValueArray<ContinentPool> Conti
     public PendingConquest? PendingConquest { get; init; }
 
     /// <summary>
+    /// The active human fulfilled their secret objective and has not answered yet. While it is set nothing but
+    /// <c>DecideAfterMission</c> is accepted; it opens with the conquest that fulfils the objective and, because the pending
+    /// occupation is checked first, is only answerable once that occupation is decided. Never set for a bot.
+    /// </summary>
+    public bool MissionDecisionPending { get; init; }
+
+    /// <summary>
     /// The quotas of Reagrupe (R§6): one entry per country of the active participant, fixed ONCE when the phase starts as
     /// <c>armies then - 1</c> (map order, a country with one army has a quota of zero) and spent by the regroups that
     /// leave it. Empty outside Reagrupe.

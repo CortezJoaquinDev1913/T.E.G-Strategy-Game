@@ -1,6 +1,6 @@
 import type { ApiEvent } from '../../../core/api/api-types';
 import { MAP, makeGame } from '../../../core/api/game.fixtures';
-import { EventContext, eventToText, makeEventContext } from './event-text';
+import { EventContext, eventToText, isPrivateEvent, makeEventContext } from './event-text';
 
 const NAMES: Record<number, string> = { 0: 'Ana', 1: 'Bruno', 2: 'Cora' };
 const COUNTRIES: Record<string, string> = { brasil: 'Brasil', peru: 'Perú', chile: 'Chile', argentina: 'Argentina' };
@@ -82,13 +82,35 @@ describe('eventToText: one Spanish sentence per public event', () => {
   });
 
   it('GameWon says how', () => {
-    expect(text({ type: 'GameWon', seat: 0, reason: 'Elimination' })).toBe('Ana ganó la partida por eliminación de todos los demás.');
-    expect(text({ type: 'GameWon', seat: 1, reason: 'CommonObjective' })).toBe('Bruno ganó la partida con el objetivo común.');
-    expect(text({ type: 'GameWon', seat: 2, reason: 'SecretObjective' })).toBe('Cora ganó la partida con su objetivo secreto.');
+    expect(text({ type: 'GameWon', seat: 0, reason: 'Elimination', closedBy: 0, byScore: false })).toBe('Ana ganó la partida por eliminación de todos los demás.');
+    expect(text({ type: 'GameWon', seat: 1, reason: 'CommonObjective', closedBy: 1, byScore: false })).toBe('Bruno ganó la partida con el objetivo común.');
+    expect(text({ type: 'GameWon', seat: 2, reason: 'SecretObjective', closedBy: 2, byScore: false })).toBe('Cora ganó la partida con su objetivo secreto.');
   });
 
-  it('GameWon without a reason still reads well (the generated schema allows a null reason; the server never sends one)', () => {
-    expect(text({ type: 'GameWon', seat: 0, reason: null })).toBe('Ana ganó la partida.');
+  it('GameWon by score: who won, who closed the game and with what', () => {
+    expect(text({ type: 'GameWon', seat: 1, reason: 'SecretObjective', closedBy: 0, byScore: true })).toBe(
+      'Ganó Bruno por puntaje: Ana cerró la partida con su objetivo secreto.',
+    );
+    expect(text({ type: 'GameWon', seat: 0, reason: 'CommonObjective', closedBy: 2, byScore: true })).toBe(
+      'Ganó Ana por puntaje: Cora cerró la partida con el objetivo común.',
+    );
+  });
+
+  it('GameWon by score where the winner closed it too still reads well', () => {
+    expect(text({ type: 'GameWon', seat: 0, reason: 'SecretObjective', closedBy: 0, byScore: true })).toBe(
+      'Ganó Ana por puntaje: Ana cerró la partida con su objetivo secreto.',
+    );
+  });
+
+  it('private events (never sent by the API) are defensively NOT rendered: an empty sentence', () => {
+    const fulfilled = { type: 'MissionFulfilled', seat: 0, round: 3 } as unknown as ApiEvent;
+    const decided = { type: 'MissionDecisionMade', seat: 0, keepPlaying: true } as unknown as ApiEvent;
+    expect(text(fulfilled)).toBe('');
+    expect(text(decided)).toBe('');
+    expect(isPrivateEvent(fulfilled)).toBe(true);
+    expect(isPrivateEvent(decided)).toBe(true);
+    const ended: ApiEvent = { type: 'TurnEnded', seat: 0 };
+    expect(isPrivateEvent(ended)).toBe(false);
   });
 
   it('ArmiesMovedAfterConquest: the TOTAL left on the conquered country', () => {
@@ -128,7 +150,7 @@ describe('eventToText: one Spanish sentence per public event', () => {
       AttackResolved: { type: 'AttackResolved', seat: 0, from: 'brasil', to: 'peru', attackerDice: [4], defenderDice: [3], attackerLosses: 0, defenderLosses: 1 },
       TerritoryConquered: { type: 'TerritoryConquered', seat: 0, from: 'brasil', to: 'peru', previousOwner: 1 },
       ParticipantEliminated: { type: 'ParticipantEliminated', eliminated: 1, by: 0, inheritedCards: [] },
-      GameWon: { type: 'GameWon', seat: 0, reason: 'Elimination' },
+      GameWon: { type: 'GameWon', seat: 0, reason: 'Elimination', closedBy: 0, byScore: false },
       ArmiesMovedAfterConquest: { type: 'ArmiesMovedAfterConquest', seat: 0, from: 'brasil', to: 'peru', armies: 2 },
       ArmiesRegrouped: { type: 'ArmiesRegrouped', seat: 0, from: 'brasil', to: 'peru', armies: 2 },
       PhaseChanged: { type: 'PhaseChanged', seat: 0, from: 'Attack', to: 'Regroup' },

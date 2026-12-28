@@ -29,6 +29,9 @@ public sealed class DestructionObjectiveTests
 
     private static Participant[] Participants(GameState state) => state.Participants.ToArray();
 
+    /// <summary>What the conquest that eliminates the victim leaves in the counters of the killer: one country, one participant.</summary>
+    private static readonly ParticipantStats TheKill = new(CountriesConquered: 1, Eliminations: 1, ArmiesPlaced: 0, CardsEarned: 0);
+
     // ---- another participant kills the target: the objective passes to the common one --------------------------------------
 
     [Theory]
@@ -44,12 +47,14 @@ public sealed class DestructionObjectiveTests
 
         var transition = Capture(before, Origin, Prey);
 
-        // The holder's objective is now the common one; the victim is out; nothing else about anybody changed.
+        // The holder's objective is now the common one; the victim is out; the killer counts the conquest and the kill; nothing
+        // else about anybody changed.
         Participant[] expected =
         [
             .. before.Participants.Select(p =>
                 p.Seat == victim ? p with { Eliminated = true }
                 : p.Seat == holder ? p with { Objective = Objective.Common }
+                : p.Seat == killer ? p with { Stats = TheKill }
                 : p),
         ];
         Assert.Equal(expected, Participants(transition.State));
@@ -175,7 +180,13 @@ public sealed class DestructionObjectiveTests
 
         var transition = Capture(before, Origin, Prey);
 
-        Participant[] expected = [.. before.Participants.Select(p => p.Seat == 3 ? p with { Eliminated = true } : p)];
+        Participant[] expected =
+        [
+            .. before.Participants.Select(p =>
+                p.Seat == 3 ? p with { Eliminated = true }
+                : p.Seat == 0 ? p with { Stats = TheKill }
+                : p),
+        ];
         Assert.Equal(expected, Participants(transition.State));
         Assert.Empty(FellBack(transition));
     }

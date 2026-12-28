@@ -75,6 +75,12 @@ public static class RuleViolations
     /// <summary>Armies were moved after a conquest, but there is no conquest waiting for them (R§6).</summary>
     public const string NoConquestPending = "NO_CONQUEST_PENDING";
 
+    /// <summary>The active participant fulfilled their objective and must answer first: only <c>DecideAfterMission</c> is accepted now (R§8).</summary>
+    public const string MissionDecisionPending = "MISSION_DECISION_PENDING";
+
+    /// <summary>An answer to the mission decision, but nobody has one to make (none is pending, or the participant is a bot) (R§8).</summary>
+    public const string NoMissionDecisionPending = "NO_MISSION_DECISION_PENDING";
+
     /// <summary>More than three armies asked for the conquered country: at most 3 can move in after a conquest (R§6).</summary>
     public const string OccupationLimitExceeded = "OCCUPATION_LIMIT_EXCEEDED";
 

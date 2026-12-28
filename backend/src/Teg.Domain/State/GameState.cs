@@ -59,8 +59,14 @@ public sealed record GameState(
     /// </summary>
     public int? Winner { get; init; }
 
-    /// <summary>Why <see cref="Winner"/> won, or <c>null</c> while the game is being played.</summary>
+    /// <summary>How the game closed (see <see cref="State.WinReason"/>), or <c>null</c> while the game is being played.</summary>
     public WinReason? WinReason { get; init; }
+
+    /// <summary>
+    /// The seat whose action closed the game, or <c>null</c> while it is being played. It is the winner unless a participant who
+    /// had fulfilled their mission beat them on score.
+    /// </summary>
+    public int? ClosedBy { get; init; }
 
     /// <summary>The round that follows initial placement: no Refuerzo phase, turns are Ataque, Reagrupe, Tarjeta (R§4).</summary>
     public const int HostilitiesRound = 1;
@@ -79,4 +85,13 @@ public sealed record GameState(
 
     /// <summary>The country with this id, or <c>null</c> when the board has no such country.</summary>
     public TerritoryState? FindTerritory(string id) => Territories.FirstOrDefault(t => t.Id == id);
+
+    /// <summary>The same state with the counters of <paramref name="seat"/> replaced by what <paramref name="raise"/> makes of them.</summary>
+    internal GameState WithStats(int seat, Func<ParticipantStats, ParticipantStats> raise) =>
+        this with
+        {
+            Participants = Participants
+                .Select(p => p.Seat == seat ? p with { Stats = raise(p.Stats) } : p)
+                .ToValueArray(),
+        };
 }

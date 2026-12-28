@@ -30,6 +30,7 @@ internal static class ApiMapping
         AttackCommand c => new Attack(c.Seat, c.From, c.To),
         RegroupCommand c => new Regroup(c.Seat, c.From, c.To, c.Armies),
         MoveAfterConquestCommand c => new MoveAfterConquest(c.Seat, c.Armies),
+        DecideAfterMissionCommand c => new DecideAfterMission(c.Seat, c.KeepPlaying),
         EndTurnCommand c => new EndTurn(c.Seat),
         _ => throw new ArgumentException($"Unknown command {command.GetType().Name}.", nameof(command)),
     };
@@ -48,6 +49,7 @@ internal static class ApiMapping
         Attack c => new AttackCommand(c.Seat, c.From, c.To),
         Regroup c => new RegroupCommand(c.Seat, c.From, c.To, c.Armies),
         MoveAfterConquest c => new MoveAfterConquestCommand(c.Seat, c.Armies),
+        DecideAfterMission c => new DecideAfterMissionCommand(c.Seat, c.KeepPlaying),
         EndTurn c => new EndTurnCommand(c.Seat),
         _ => throw new ArgumentException($"Unknown command {command.GetType().Name}.", nameof(command)),
     };
@@ -57,7 +59,9 @@ internal static class ApiMapping
 
     /// <summary>
     /// The events as the contract has them. They arrive in their PUBLIC form (<see cref="PublicEvents"/> has already masked the cards and
-    /// dropped the objective fallback); the event that must never be shown has no counterpart here, so it cannot slip through.
+    /// dropped the objective fallback and the two private events of the missions); an event that must never be shown has no counterpart
+    /// here, so it cannot slip through: it is refused loudly, as a second safety net behind the filter. A <c>GameWon</c> that carries no
+    /// closer (a game that finished before the score existed) was closed by its winner.
     /// </summary>
     public static ApiEvent ToApi(this GameEvent gameEvent) => gameEvent switch
     {
@@ -71,7 +75,7 @@ internal static class ApiMapping
         AttackResolved e => new AttackResolvedEvent(e.Seat, e.From, e.To, [.. e.AttackerDice], [.. e.DefenderDice], e.AttackerLosses, e.DefenderLosses),
         TerritoryConquered e => new TerritoryConqueredEvent(e.Seat, e.From, e.To, e.PreviousOwner),
         ParticipantEliminated e => new ParticipantEliminatedEvent(e.Eliminated, e.By, [.. e.InheritedCards]),
-        GameWon e => new GameWonEvent(e.Seat, e.Reason),
+        GameWon e => new GameWonEvent(e.Seat, e.Reason, e.ClosedBy ?? e.Seat, e.ByScore),
         ArmiesMovedAfterConquest e => new ArmiesMovedAfterConquestEvent(e.Seat, e.From, e.To, e.Armies),
         ArmiesRegrouped e => new ArmiesRegroupedEvent(e.Seat, e.From, e.To, e.Armies),
         PhaseChanged e => new PhaseChangedEvent(e.Seat, e.From, e.To),
@@ -96,6 +100,7 @@ internal static class ApiMapping
         [.. moves.Trades.Select(trade => new TradeOptionView([.. trade.Cards], trade.Armies))],
         [.. moves.Attacks.Select(attack => new AttackOptionView(attack.From, attack.To))],
         moves.Occupation is { } range ? new OccupationRangeView(range.Min, range.Max) : null,
+        moves.MissionDecision,
         [.. moves.Regroups.Select(regroup => new RegroupOptionView(regroup.From, regroup.To, regroup.MaxArmies))]);
 
     public static MapView ToApi(this MapDefinition map) => new(

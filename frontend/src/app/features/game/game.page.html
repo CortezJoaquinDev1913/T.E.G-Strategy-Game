@@ -1,6 +1,6 @@
 @let current = game();
 @if (current) {
-  <div class="content" data-testid="game-content" [attr.inert]="needsHandoff() ? '' : null">
+  <div class="content" data-testid="game-content" [attr.inert]="needsHandoff() || decisionShown() || lossShown() || announcementShown() ? '' : null">
     <header class="panel game-header" data-testid="game-header">
       <dl class="facts">
         <div class="fact">
@@ -52,7 +52,9 @@
     <div class="sr-only" aria-live="polite" data-testid="bot-live">{{ runner.announcement()?.text }}</div>
 
     @if (store.isFinished()) {
-      <app-finished-panel [game]="current" />
+      @if (resultsStep() === 'stats') {
+        <app-final-stats [game]="current" (showHistory)="onShowHistory()" />
+      }
     } @else {
       <app-players-panel [game]="current" />
     }
@@ -88,11 +90,20 @@
 
     <app-dice-tray [result]="dice()" [announce]="!store.isBotTurn()" />
 
-    <app-history-panel [lines]="historyLines()" />
+    <app-history-panel #historyPanel [lines]="historyLines()" />
   </div>
 
-  @if (needsHandoff() && store.activeParticipant(); as active) {
+  @if (loss(); as lost) {
+    <!-- Public ("<Nombre>, has perdido"): it comes before everything else, and the bots wait for it. -->
+    <app-loss-modal [name]="lost.name" [color]="lost.color" [byName]="lost.byName" [byColor]="lost.byColor" (dismissed)="store.acknowledgeLoss()" />
+  } @else if (needsHandoff() && store.activeParticipant(); as active) {
     <app-handoff-overlay [name]="active.name" [color]="active.color" (started)="startTurn()" />
+  } @else if (decisionShown()) {
+    <!-- Private: only after "Empezar turno" and only for the human who has the decision; the mission text is not computed before. -->
+    <app-mission-decision-modal [description]="missionText()" [busy]="store.submitting()" (decided)="onDecide($event)" />
+  } @else if (announcementShown()) {
+    <!-- Public: "Se terminó la partida" comes first, after any "has perdido"; "Ver estadísticas" opens the stats in the page. -->
+    <app-game-over-announcement [game]="current" (showStats)="onShowStats()" />
   }
 } @else if (store.status() === 'error') {
   <section class="panel notfound">

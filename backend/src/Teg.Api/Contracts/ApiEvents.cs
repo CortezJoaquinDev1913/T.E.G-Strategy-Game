@@ -6,8 +6,9 @@ namespace Teg.Api.Contracts;
 
 /// <summary>
 /// A fact that happened in the game, as the whole table may read it: a JSON object with a <c>type</c> (the name of the event) and
-/// the properties of that event. Which card was drawn or inherited is never shown (<c>""</c>), and the announcement that a
-/// destruction objective became the common one does not exist here at all.
+/// the properties of that event. Which card was drawn or inherited is never shown (<c>""</c>), and neither the announcement that a
+/// destruction objective became the common one nor the two events of the missions (the latch of a fulfilled one and the answer to the
+/// decision it opens) exist here at all.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(InitialArmiesPlacedEvent), "InitialArmiesPlaced")]
@@ -57,7 +58,12 @@ public sealed record TerritoryConqueredEvent(int Seat, string From, string To, i
 /// <summary><c>inheritedCards</c> holds one <c>""</c> per card: how many, not which.</summary>
 public sealed record ParticipantEliminatedEvent(int Eliminated, int By, IReadOnlyList<string> InheritedCards) : ApiEvent;
 
-public sealed record GameWonEvent(int Seat, WinReason Reason) : ApiEvent;
+/// <summary>
+/// <c>seat</c> won the game. <c>reason</c> says how the game CLOSED, <c>closedBy</c> is the participant whose action closed it (it is
+/// <c>seat</c> unless somebody who had fulfilled their mission beat them on score, and for a game that finished before the score
+/// existed), and <c>byScore</c> that the score decided between several participants.
+/// </summary>
+public sealed record GameWonEvent(int Seat, WinReason Reason, int ClosedBy, bool ByScore) : ApiEvent;
 
 public sealed record ArmiesMovedAfterConquestEvent(int Seat, string From, string To, int Armies) : ApiEvent;
 

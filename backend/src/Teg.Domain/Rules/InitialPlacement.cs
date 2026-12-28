@@ -23,7 +23,10 @@ internal static class InitialPlacement
             return Result<Transition, RuleViolation>.Fail(violation);
         }
 
-        var placed = state with { Territories = ArmyPlacements.AddTo(state.Territories, command.Placements) };
+        var placed = ArmyPlacements.CountPlaced(
+            state with { Territories = ArmyPlacements.AddTo(state.Territories, command.Placements) },
+            command.Seat,
+            command.Placements);
 
         return Result<Transition, RuleViolation>.Ok(PassTheTurn(placed, command));
     }

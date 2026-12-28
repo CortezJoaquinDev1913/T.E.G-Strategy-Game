@@ -137,8 +137,10 @@ export interface components {
             seat: number;
             objective: components["schemas"]["ObjectiveView"];
             cards: components["schemas"]["CardView"][];
+            missionFulfilled: boolean;
+            missionDecisionPending: boolean;
         };
-        ApiCommand: components["schemas"]["PlaceInitialArmiesCommand"] | components["schemas"]["PlaceReinforcementsCommand"] | components["schemas"]["TradeCardsCommand"] | components["schemas"]["StartRegroupCommand"] | components["schemas"]["AttackCommand"] | components["schemas"]["RegroupCommand"] | components["schemas"]["MoveAfterConquestCommand"] | components["schemas"]["EndTurnCommand"];
+        ApiCommand: components["schemas"]["PlaceInitialArmiesCommand"] | components["schemas"]["PlaceReinforcementsCommand"] | components["schemas"]["TradeCardsCommand"] | components["schemas"]["StartRegroupCommand"] | components["schemas"]["AttackCommand"] | components["schemas"]["RegroupCommand"] | components["schemas"]["MoveAfterConquestCommand"] | components["schemas"]["DecideAfterMissionCommand"] | components["schemas"]["EndTurnCommand"];
         ApiEvent: components["schemas"]["InitialArmiesPlacedEvent"] | components["schemas"]["ReinforcementPoolComputedEvent"] | components["schemas"]["ReinforcementsPlacedEvent"] | components["schemas"]["CardsTradedEvent"] | components["schemas"]["CardAwardedEvent"] | components["schemas"]["BonusArmiesPlacedEvent"] | components["schemas"]["AttackResolvedEvent"] | components["schemas"]["TerritoryConqueredEvent"] | components["schemas"]["ParticipantEliminatedEvent"] | components["schemas"]["GameWonEvent"] | components["schemas"]["ArmiesMovedAfterConquestEvent"] | components["schemas"]["ArmiesRegroupedEvent"] | components["schemas"]["PhaseChangedEvent"] | components["schemas"]["TurnStartedEvent"] | components["schemas"]["TurnEndedEvent"] | components["schemas"]["RoundAdvancedEvent"];
         ApiProblem: {
             type: string;
@@ -266,6 +268,16 @@ export interface components {
             /** Format: int64 */
             seed?: null | number;
         };
+        DecideAfterMissionCommand: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "DecideAfterMission";
+            keepPlaying: boolean;
+            /** Format: int32 */
+            seat: number;
+        };
         EndTurnCommand: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -274,6 +286,11 @@ export interface components {
             type: "EndTurn";
             /** Format: int32 */
             seat: number;
+        };
+        FinalStandingsView: {
+            byScore: boolean;
+            weights: components["schemas"]["ScoreWeightsView"];
+            rows: components["schemas"]["StandingView"][];
         };
         /** @enum {string} */
         GamePhase: "InitialPlacement" | "Reinforcement" | "Attack" | "Regroup" | "Card" | "Finished";
@@ -320,7 +337,10 @@ export interface components {
             /** Format: int32 */
             winner: null | number;
             winReason: null | components["schemas"]["WinReason"];
+            /** Format: int32 */
+            closedBy: null | number;
             activePrivate: null | components["schemas"]["ActivePrivateView"];
+            standings: null | components["schemas"]["FinalStandingsView"];
         };
         GameWonEvent: {
             /**
@@ -331,6 +351,9 @@ export interface components {
             /** Format: int32 */
             seat: number;
             reason: components["schemas"]["WinReason"];
+            /** Format: int32 */
+            closedBy: number;
+            byScore: boolean;
         };
         HistoryEntry: {
             /** Format: int32 */
@@ -369,6 +392,7 @@ export interface components {
             trades: components["schemas"]["TradeOptionView"][];
             attacks: components["schemas"]["AttackOptionView"][];
             occupation: null | components["schemas"]["OccupationRangeView"];
+            missionDecision: boolean;
             regroups: components["schemas"]["RegroupOptionView"][];
         };
         /** @enum {string} */
@@ -554,6 +578,50 @@ export interface components {
             /** Format: int32 */
             round: number;
         };
+        ScorePointsView: {
+            /** Format: double */
+            countriesAtEnd: number;
+            /** Format: double */
+            countriesConquered: number;
+            /** Format: double */
+            eliminations: number;
+            /** Format: double */
+            armiesPlaced: number;
+            /** Format: double */
+            cardsEarned: number;
+            /** Format: double */
+            total: number;
+        };
+        ScoreWeightsView: {
+            /** Format: double */
+            countriesAtEnd: number;
+            /** Format: double */
+            countriesConquered: number;
+            /** Format: double */
+            eliminations: number;
+            /** Format: double */
+            armiesPlaced: number;
+            /** Format: double */
+            cardsEarned: number;
+        };
+        /** @enum {string} */
+        StandingStatus: "Alive" | "Eliminated" | "Winner";
+        StandingView: {
+            /** Format: int32 */
+            seat: number;
+            /** Format: int32 */
+            rank: number;
+            status: components["schemas"]["StandingStatus"];
+            candidate: boolean;
+            mission: components["schemas"]["ObjectiveView"];
+            /** Format: int32 */
+            missionFulfilledRound: null | number;
+            commonObjectiveMet: boolean;
+            /** Format: int32 */
+            countriesAtEnd: number;
+            stats: components["schemas"]["StatsView"];
+            points: components["schemas"]["ScorePointsView"];
+        };
         StartRegroupCommand: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -562,6 +630,16 @@ export interface components {
             type: "StartRegroup";
             /** Format: int32 */
             seat: number;
+        };
+        StatsView: {
+            /** Format: int32 */
+            countriesConquered: number;
+            /** Format: int32 */
+            eliminations: number;
+            /** Format: int32 */
+            armiesPlaced: number;
+            /** Format: int32 */
+            cardsEarned: number;
         };
         SubmitActionBody: {
             /** Format: int32 */
@@ -636,8 +714,8 @@ export interface components {
             /** Format: int32 */
             botActions: number;
         };
-        /** @enum {unknown} */
-        WinReason: "Elimination" | "CommonObjective" | "SecretObjective" | null;
+        /** @enum {string} */
+        WinReason: "Elimination" | "CommonObjective" | "SecretObjective";
     };
     responses: never;
     parameters: never;

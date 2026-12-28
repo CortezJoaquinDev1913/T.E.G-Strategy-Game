@@ -186,7 +186,7 @@ public class UseCasesOverEfTests(PostgresFixture postgres) : DatabaseTest(postgr
     [Fact]
     public async Task A3_AFinishedGame_RejectsEveryAction_WithGameFinished_AndNothingChanges()
     {
-        var finished = DealHumans(1, 3) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination };
+        var finished = DealHumans(1, 3) with { Phase = GamePhase.Finished, Winner = 1, WinReason = WinReason.Elimination, ClosedBy = 1 };
         var id = await NewRepository().AddAsync(finished);
         var before = await SnapshotAsync(id);
 
@@ -231,7 +231,9 @@ public class UseCasesOverEfTests(PostgresFixture postgres) : DatabaseTest(postgr
             return new StepResult(bot.Game, bot.Command, true);
         }
 
-        var command = Policy.Next(state, LegalMoves.For(state, Map));
+        // A human answers "Sí, quiero" when a fulfilled mission asks (a question the bots' policy never gets).
+        var moves = LegalMoves.For(state, Map);
+        GameCommand command = moves.MissionDecision ? new DecideAfterMission(moves.Seat, KeepPlaying: true) : Policy.Next(state, moves);
         var submitted = Value(await kit.Submit.ExecuteAsync(new SubmitActionRequest(id, state.Version, Guid.NewGuid(), command)));
 
         return new StepResult(submitted.Game, command, false);
@@ -271,10 +273,11 @@ public class UseCasesOverEfTests(PostgresFixture postgres) : DatabaseTest(postgr
         Assert.True(humanSteps > 4 && botSteps > 4, $"{humanSteps} human steps and {botSteps} bot steps");
         Assert.True(passedInitialPlacement && endedTurns > 2, $"initial placement passed: {passedInitialPlacement}; turns ended: {endedTurns}");
 
-        // The table's history is the stored one without the announcement that stays secret (a destruction objective falling back to common).
+        // The table's history is the stored one without what stays secret (a destruction objective falling back to common, the latch of
+        // a mission and the answer to its decision).
         var history = Value(await NewKit().History.ExecuteAsync(id));
         var storedEvents = await ScalarAsync<long>("SELECT count(*) FROM game_events WHERE game_id = @id", ("id", id));
-        var secret = await ScalarAsync<long>("SELECT count(*) FROM game_events WHERE game_id = @id AND type = 'ObjectiveFellBackToCommon'", ("id", id));
+        var secret = await ScalarAsync<long>("SELECT count(*) FROM game_events WHERE game_id = @id AND type IN ('ObjectiveFellBackToCommon', 'MissionFulfilled', 'MissionDecisionMade')", ("id", id));
         Assert.True(storedEvents > 100, $"only {storedEvents} events");
         Assert.Equal(storedEvents - secret, (long)history.Count);
         Assert.Equal(version, await ScalarAsync<int>("SELECT version FROM games WHERE id = @id", ("id", id)));

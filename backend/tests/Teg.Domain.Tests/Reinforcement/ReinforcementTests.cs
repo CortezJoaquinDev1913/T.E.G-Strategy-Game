@@ -187,12 +187,15 @@ public sealed class ReinforcementTests
 
         var placed = ApplyOk(start, Reinforcing(1, (own, 3)));
 
-        var expectedState = start with
-        {
-            Version = start.Version + 1,
-            Turn = Pool(5),
-            Territories = start.Territories.Select(t => t.Id == own ? t with { Armies = 4 } : t).ToValueArray(),
-        };
+        var expectedState = WithStats(
+            start with
+            {
+                Version = start.Version + 1,
+                Turn = Pool(5),
+                Territories = start.Territories.Select(t => t.Id == own ? t with { Armies = 4 } : t).ToValueArray(),
+            },
+            1,
+            ParticipantStats.Zero with { ArmiesPlaced = 3 }); // the 3 armies placed are counted for who placed them
         Assert.Equal(expectedState, placed.State);
         GameEvent[] expectedEvents = [new ReinforcementsPlaced(1, new[] { new ArmyPlacement(own, 3) }.ToValueArray())];
         Assert.Equal(expectedEvents, placed.Events.ToArray());

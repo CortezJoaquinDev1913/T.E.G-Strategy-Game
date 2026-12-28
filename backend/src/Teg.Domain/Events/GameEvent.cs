@@ -70,10 +70,24 @@ public sealed record ParticipantEliminated(int Eliminated, int By, ValueArray<st
 public sealed record ObjectiveFellBackToCommon(int Seat) : GameEvent;
 
 /// <summary>
-/// <paramref name="Seat"/> won the game (R§8) because of <paramref name="Reason"/>: the game is over, it accepts no more
-/// commands. It is always the LAST event of the action that decided it.
+/// <paramref name="Seat"/> fulfilled their secret objective in <paramref name="Round"/> (R§8). PRIVATE: it is history for the
+/// engine and for the participant, and no view of the game may show it to anybody else while the game is on.
 /// </summary>
-public sealed record GameWon(int Seat, WinReason Reason) : GameEvent;
+public sealed record MissionFulfilled(int Seat, int Round) : GameEvent;
+
+/// <summary>
+/// <paramref name="Seat"/> answered the decision their fulfilled objective opened: <paramref name="KeepPlaying"/> says whether they
+/// go on playing. PRIVATE, like <see cref="MissionFulfilled"/>.
+/// </summary>
+public sealed record MissionDecisionMade(int Seat, bool KeepPlaying) : GameEvent;
+
+/// <summary>
+/// <paramref name="Seat"/> won the game (R§8): the game is over, it accepts no more commands. It is always the LAST event of the
+/// action that decided it. <paramref name="Reason"/> says how the game CLOSED, and the participant who closed it,
+/// <paramref name="ClosedBy"/>, is not always the winner: when several participants had fulfilled their mission the highest score
+/// wins (<paramref name="ByScore"/>). A game saved before that carries no <paramref name="ClosedBy"/>: the winner closed it.
+/// </summary>
+public sealed record GameWon(int Seat, WinReason Reason, int? ClosedBy = null, bool ByScore = false) : GameEvent;
 
 /// <summary>After a conquest the attacker left <paramref name="Armies"/> armies in total on <paramref name="To"/>, taken from <paramref name="From"/> (R§6).</summary>
 public sealed record ArmiesMovedAfterConquest(int Seat, string From, string To, int Armies) : GameEvent;

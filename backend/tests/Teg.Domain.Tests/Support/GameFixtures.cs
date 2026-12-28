@@ -41,6 +41,24 @@ internal static class GameFixtures
     }
 
     /// <summary>
+    /// The same game with nobody holding a secret objective. A dealt game always has them (R§8), and a human who fulfils theirs is
+    /// asked a decision that the hand-written loops of the conservation tests (attack, occupy, repeat) do not answer: those tests
+    /// play without objectives, while the playout, replay, mission and victory tests play with them.
+    /// </summary>
+    public static GameState WithoutObjectives(GameState state) =>
+        state with
+        {
+            Participants = state.Participants.Select(p => p with { Objective = Objective.None }).ToValueArray(),
+        };
+
+    /// <summary>The same game with the counters of <paramref name="seat"/> set to <paramref name="stats"/>.</summary>
+    public static GameState WithStats(GameState state, int seat, ParticipantStats stats) =>
+        state with
+        {
+            Participants = state.Participants.Select(p => p.Seat == seat ? p with { Stats = stats } : p).ToValueArray(),
+        };
+
+    /// <summary>
     /// A hand-built game in the middle of play on the real board: countries go round-robin to the living
     /// participants (1 army each). Eliminated participants own nothing, as the rules require (R§2).
     /// </summary>

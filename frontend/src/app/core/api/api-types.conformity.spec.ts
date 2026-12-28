@@ -29,6 +29,16 @@ describe('api-types facade = generated schema (type level, modulo readonly)', ()
     expectEqual<DeepMutable<Api.CardView>, S['CardView']>();
   });
 
+  it('the standings of a finished game', () => {
+    expectEqual<DeepMutable<Api.FinalStandingsView>, S['FinalStandingsView']>();
+    expectEqual<DeepMutable<Api.StandingView>, S['StandingView']>();
+    expectEqual<DeepMutable<Api.StatsView>, S['StatsView']>();
+    expectEqual<DeepMutable<Api.ScoreWeightsView>, S['ScoreWeightsView']>();
+    expectEqual<DeepMutable<Api.ScorePointsView>, S['ScorePointsView']>();
+    expectEqual<Api.StandingStatus, 'Alive' | 'Eliminated' | 'Winner'>();
+    expectEqual<Api.GameView['standings'], Api.FinalStandingsView | null>(); // null until the game is finished
+  });
+
   it('legal moves', () => {
     expectEqual<DeepMutable<Api.LegalMovesView>, S['LegalMovesView']>();
     expectEqual<DeepMutable<Api.PlacementPoolView>, S['PlacementPoolView']>();
@@ -75,8 +85,8 @@ describe('api-types facade = generated schema (type level, modulo readonly)', ()
     expectEqual<Api.MapCardSymbol, S['MapCardSymbol']>();
     expectEqual<Api.MapBorderType, S['MapBorderType']>();
     expectEqual<Api.PlayerColor, S['PlayerColor']>();
-    // The .NET schema lets `null` into the WinReason enum itself (see the report of task 17.2); the facade name is the three reasons.
-    expectEqual<Api.WinReason, NonNullable<S['WinReason']>>();
+    // The enum is the three reasons and nothing else (the API strips `null` from enums: nullability belongs to the property).
+    expectEqual<Api.WinReason, S['WinReason']>();
     expectEqual<Api.WinReason, 'Elimination' | 'CommonObjective' | 'SecretObjective'>();
     expectEqual<Api.GameStatusFilter, NonNullable<NonNullable<operations['listGames']['parameters']['query']>['status']>>();
     expectEqual<Api.GameStatusFilter, 'Active' | 'Finished' | 'All'>();
@@ -100,7 +110,7 @@ describe('every field the app reads exists in the schema', () => {
   // backend (after `npm run gen:api`) breaks this file, and the fixtures are compared to the same list at run time.
   const GAME_KEYS = {
     id: 1, version: 1, status: 1, phase: 1, placementRound: 1, round: 1, firstSeat: 1, activeSeat: 1, ranking: 1, participants: 1,
-    territories: 1, turn: 1, drawPileCount: 1, discardPileCount: 1, winner: 1, winReason: 1, activePrivate: 1,
+    territories: 1, turn: 1, drawPileCount: 1, discardPileCount: 1, winner: 1, winReason: 1, closedBy: 1, activePrivate: 1, standings: 1,
   } satisfies Record<keyof S['GameView'], 1>;
   const PARTICIPANT_KEYS = {
     seat: 1, name: 1, kind: 1, color: 1, eliminated: 1, cardCount: 1, tradesDone: 1, territoryCount: 1,
@@ -108,10 +118,10 @@ describe('every field the app reads exists in the schema', () => {
   const TURN_KEYS = {
     freeArmies: 1, continentPools: 1, conquestsThisTurn: 1, pendingConquest: 1, botActions: 1,
   } satisfies Record<keyof S['TurnView'], 1>;
-  const PRIVATE_KEYS = { seat: 1, objective: 1, cards: 1 } satisfies Record<keyof S['ActivePrivateView'], 1>;
+  const PRIVATE_KEYS = { seat: 1, objective: 1, cards: 1, missionFulfilled: 1, missionDecisionPending: 1 } satisfies Record<keyof S['ActivePrivateView'], 1>;
   const LEGAL_KEYS = {
     seat: 1, phase: 1, canEndTurn: 1, canStartRegroup: 1, canPlace: 1, mustPlaceAll: 1, tradeMandatory: 1, hasMoves: 1, pools: 1,
-    trades: 1, attacks: 1, occupation: 1, regroups: 1,
+    trades: 1, attacks: 1, occupation: 1, missionDecision: 1, regroups: 1,
   } satisfies Record<keyof S['LegalMovesView'], 1>;
   const MAP_KEYS = { continents: 1, territories: 1, borders: 1 } satisfies Record<keyof S['MapView'], 1>;
   const sorted = (o: object) => Object.keys(o).sort();

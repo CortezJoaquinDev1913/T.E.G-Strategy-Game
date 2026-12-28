@@ -1,3 +1,4 @@
+using Teg.Domain.Collections;
 using Teg.Domain.Commands;
 using Teg.Domain.Events;
 using Teg.Domain.Rng;
@@ -13,9 +14,11 @@ namespace Teg.Domain.Tests.VictoryRules;
 /// conquers (the country changes owner AT ONCE, so the winning position is already on the board), including the elimination
 /// it may cause. Only the ACTIVE participant can win, and the conditions have a priority when several hold together:
 /// elimination (every other participant is out), then the common objective (30 countries with four participants, all fifty
-/// with two or three), then the secret objective (an occupation one that the conquest completes, a destruction one whose
-/// target the OWNER just eliminated). The game ends in <see cref="GamePhase.Finished"/> with the winner and the reason, and
-/// accepts no more commands.
+/// with two or three). The secret objective (an occupation one that the conquest completes, a destruction one whose
+/// target the OWNER just eliminated) no longer wins by itself: a human's is latched and asked about (see
+/// <c>MissionLatchTests</c>), and only a bot's closes the game. A closed game ends in <see cref="GamePhase.Finished"/> with the winner,
+/// the participant who closed it and how it closed, and accepts no more commands. The closer is not always the winner: the
+/// living participants who had fulfilled their mission compete with them by score (see <c>ScoringTests</c>).
 /// <para>
 /// The scenarios are games on the real board: the attacker (seat 0, unless said otherwise) strikes <see cref="Prey"/> from
 /// <see cref="Origin"/>. <c>owned</c> counts the countries of the attacker BEFORE the conquest, so one more after it.
@@ -36,16 +39,24 @@ public sealed class VictoryTests
 
     private static Transition Conquer(GameState before) => Capture(before, Origin, Prey);
 
-    private static void AssertWon(Transition transition, GameState before, int winner, WinReason reason)
+    /// <summary>
+    /// The game closed in this action: <paramref name="winner"/> won, the game closed by <paramref name="reason"/> through
+    /// <paramref name="closedBy"/> (the active seat, 0 unless said otherwise), and <paramref name="byScore"/> says whether a score
+    /// comparison between several candidates was needed.
+    /// </summary>
+    private static void AssertWon(Transition transition, GameState before, int winner, WinReason reason, int closedBy = 0, bool byScore = false)
     {
         var state = transition.State;
 
         Assert.Equal(GamePhase.Finished, state.Phase);
         Assert.Equal((int?)winner, state.Winner);
         Assert.Equal((WinReason?)reason, state.WinReason);
-        Assert.Equal(new GameWon(winner, reason), transition.Events[^1]); // the last fact of the history
+        Assert.Equal((int?)closedBy, state.ClosedBy);
+        Assert.Equal(new GameWon(winner, reason, closedBy, byScore), transition.Events[^1]); // the last fact of the history
         Assert.Single(transition.Events.OfType<GameWon>());
         Assert.Equal(before.Version + 1, state.Version);
+        Assert.Null(state.Turn.PendingConquest);
+        Assert.False(state.Turn.MissionDecisionPending);
     }
 
     private static void AssertTheGameGoesOn(Transition transition)
@@ -55,6 +66,7 @@ public sealed class VictoryTests
         Assert.Equal(GamePhase.Attack, state.Phase);
         Assert.Null(state.Winner);
         Assert.Null(state.WinReason);
+        Assert.Null(state.ClosedBy);
         Assert.DoesNotContain(transition.Events, e => e is GameWon);
         Assert.NotNull(state.Turn.PendingConquest); // the conquest waits for its occupation, as in any conquest
     }
@@ -297,7 +309,7 @@ public sealed class VictoryTests
     [InlineData(7)]
     [InlineData(8)]
     [InlineData(9)]
-    public void R8_AnOccupationObjectiveCompletedByTheConquest_WinsBySecretObjective(int number)
+    public void R8_AnOccupationObjectiveCompletedByTheConquest_IsLatchedForAHuman_AndTheGameGoesOn(int number)
     {
         var (origin, prey) = StrikePoints(number);
         var owned = QuotaOf(number).Quota.Where(id => id != prey).ToList();
@@ -307,7 +319,43 @@ public sealed class VictoryTests
         var transition = Capture(before, origin, prey);
 
         Assert.True(Owned(transition.State, 0).Count < FourParticipantsCommonObjective); // so the common objective is not the cause
+        AssertLatched(transition, before, seat: 0);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void R8_AnOccupationObjectiveCompletedByTheConquest_WinsBySecretObjective_ForABot(int number)
+    {
+        var (origin, prey) = StrikePoints(number);
+        var owned = QuotaOf(number).Quota.Where(id => id != prey).ToList();
+        var before = Support.MissionFixtures.AsBot(OccupationGame(number, owned, origin, prey), 0);
+
+        var transition = Capture(before, origin, prey);
+
         AssertWon(transition, before, winner: 0, WinReason.SecretObjective);
+    }
+
+    /// <summary>The conquest latched the mission of <paramref name="seat"/> and asked them: the game goes on, the occupation still pending.</summary>
+    private static void AssertLatched(Transition transition, GameState before, int seat)
+    {
+        var state = transition.State;
+
+        Assert.Equal((int?)before.Round, state.Participants[seat].MissionFulfilledRound);
+        Assert.Single(transition.Events.OfType<MissionFulfilled>());
+        Assert.True(state.Turn.MissionDecisionPending);
+        Assert.Equal(GamePhase.Attack, state.Phase);
+        Assert.Null(state.Winner);
+        Assert.Null(state.WinReason);
+        Assert.DoesNotContain(transition.Events, e => e is GameWon);
+        Assert.NotNull(state.Turn.PendingConquest); // the occupation is decided first
     }
 
     [Theory]
@@ -340,7 +388,7 @@ public sealed class VictoryTests
     [InlineData(1, 3)]
     [InlineData(2, 0)]
     [InlineData(3, 2)]
-    public void R8_TheOwnerEliminatingTheTarget_WinsBySecretObjective(int owner, int victim)
+    public void R8_TheOwnerEliminatingTheTarget_IsLatched_AndTheGameGoesOn(int owner, int victim)
     {
         var before = Kill(owner, victim, (owner, Destroy(Colours[victim])));
 
@@ -348,7 +396,7 @@ public sealed class VictoryTests
 
         Assert.True(transition.State.Participants[victim].Eliminated);
         Assert.Equal(3, transition.State.Participants.Count(p => !p.Eliminated)); // not an elimination victory: two others are alive
-        AssertWon(transition, before, winner: owner, WinReason.SecretObjective);
+        AssertLatched(transition, before, owner);
     }
 
     [Fact]
@@ -376,7 +424,7 @@ public sealed class VictoryTests
     }
 
     [Fact]
-    public void R8_ARedirectedDestructionObjective_IsWonByEliminatingItsFinalTarget()
+    public void R8_ARedirectedDestructionObjective_IsLatchedByEliminatingItsFinalTarget()
     {
         // Seat 1 drew "destroy Rojo" (its own colour): the objective aims at Azul, on its right. Seat 1 acts and eliminates Azul.
         IReadOnlySet<string>[] nobodyOwnsAnything = [.. Enumerable.Range(0, 4).Select(_ => (IReadOnlySet<string>)new HashSet<string>())];
@@ -386,7 +434,118 @@ public sealed class VictoryTests
 
         var transition = Capture(before, Origin, Prey);
 
-        AssertWon(transition, before, winner: 1, WinReason.SecretObjective);
+        AssertLatched(transition, before, seat: 1);
+    }
+
+    // ---- who wins when the game closes: the candidates and the score (VC1-VC5) ----------------------------------------------------------------
+
+    /// <summary>Seat <paramref name="seat"/> fulfilled their mission (in round 1) and has done so much that nobody can match their score.</summary>
+    private static GameState LatchedAndFar(GameState state, int seat) =>
+        state with
+        {
+            Participants = state.Participants
+                .Select(p => p.Seat == seat
+                    ? p with { MissionFulfilledRound = 1, Stats = new ParticipantStats(CountriesConquered: 30, Eliminations: 2, ArmiesPlaced: 200, CardsEarned: 10) }
+                    : p)
+                .ToValueArray(),
+        };
+
+    [Fact]
+    public void VCa_TheLastSurvivorWinsOutright_EvenIfTheEliminatedOneHadFulfilledTheirMission()
+    {
+        // Three participants: seat 1 is already out, seat 2 (latched, a huge score) owns only Prey. Seat 0 eliminates it.
+        var before = LatchedAndFar(
+            Table(3, actor: 0, rest: [0], [Holds(0, Origin, armies: 6), Holds(2, Prey)]),
+            seat: 2);
+        Assert.True(before.Participants[1].Eliminated);
+
+        var transition = Conquer(before);
+
+        AssertWon(transition, before, winner: 0, WinReason.Elimination, closedBy: 0, byScore: false);
+    }
+
+    [Fact]
+    public void VCb_TheCommonObjectiveClosesTheGame_AndALatchedParticipantWithAHigherScoreWinsIt()
+    {
+        var before = LatchedAndFar(Race(4, owned: 29, rest: [1, 2, 3]), seat: 1);
+
+        var transition = Conquer(before);
+
+        Assert.Equal(30, Owned(transition.State, 0).Count);
+        AssertWon(transition, before, winner: 1, WinReason.CommonObjective, closedBy: 0, byScore: true);
+    }
+
+    [Fact]
+    public void VCb_ALatchedParticipantWithALowerScore_LeavesTheWinToTheCloser_StillByScore()
+    {
+        var before = Race(4, owned: 29, rest: [1, 2, 3]);
+        before = before with
+        {
+            Participants = before.Participants.Select(p => p.Seat == 1 ? p with { MissionFulfilledRound = 1 } : p).ToValueArray(),
+        };
+
+        var transition = Conquer(before);
+
+        AssertWon(transition, before, winner: 0, WinReason.CommonObjective, closedBy: 0, byScore: true);
+    }
+
+    [Fact]
+    public void VCb_AParticipantWhoDidNotFulfilTheirMission_NeverCompetes_WhateverTheirScore()
+    {
+        var before = Race(4, owned: 29, rest: [1, 2, 3]);
+        before = before with
+        {
+            Participants = before.Participants
+                .Select(p => p.Seat == 1 ? p with { Stats = new ParticipantStats(30, 2, 200, 10) } : p)
+                .ToValueArray(),
+        };
+
+        var transition = Conquer(before);
+
+        AssertWon(transition, before, winner: 0, WinReason.CommonObjective, closedBy: 0, byScore: false);
+    }
+
+    [Fact]
+    public void VCb_AnEliminatedLatchedParticipant_DoesNotCompete()
+    {
+        // Seat 3 is latched and out (it owns nothing), with a huge score; seat 0 closes with the thirty countries.
+        var before = LatchedAndFar(Race(4, owned: 29, rest: [1, 2]), seat: 3);
+        Assert.True(before.Participants[3].Eliminated);
+
+        var transition = Conquer(before);
+
+        AssertWon(transition, before, winner: 0, WinReason.CommonObjective, closedBy: 0, byScore: false);
+    }
+
+    [Fact]
+    public void VCd_TheCloserWhoIsTheOnlyCandidate_WinsWithoutAScore()
+    {
+        var transition = Conquer(Race(4, owned: 29, rest: [1, 2, 3]));
+
+        Assert.False(transition.Events.OfType<GameWon>().Single().ByScore);
+    }
+
+    [Fact]
+    public void VCe_AConquestThatEliminatesTheLastRivalAndReachesTheCommonObjective_ClosesByElimination()
+    {
+        // Seat 0 owns 49, seat 1 owns Prey only, and one more country makes fifty: both hold, and the survivor wins before any score.
+        var before = LatchedAndFar(Table(2, actor: 0, rest: [0], [Holds(0, Origin, armies: 6), Holds(1, Prey)]), seat: 1);
+
+        var transition = Conquer(before);
+
+        Assert.Equal(50, Owned(transition.State, 0).Count);
+        AssertWon(transition, before, winner: 0, WinReason.Elimination, closedBy: 0, byScore: false);
+    }
+
+    [Fact]
+    public void E9_AWinningConquest_ClearsThePendingOccupation_AndTheGameStaysClosedForEverySeat()
+    {
+        var transition = Conquer(LatchedAndFar(Race(4, owned: 29, rest: [1, 2, 3]), seat: 2));
+
+        Assert.Null(transition.State.Turn.PendingConquest);
+        Assert.False(transition.State.Turn.MissionDecisionPending);
+        Assert.Equal(GamePhase.Finished, transition.State.Phase);
+        Assert.Equal(0, transition.State.ClosedBy);
     }
 
     // ---- only the active participant can win -------------------------------------------------------------------------------------------------
@@ -458,6 +617,7 @@ public sealed class VictoryTests
         new StartRegroup(seat),
         new Attack(seat, Origin, SecondPrey),
         new MoveAfterConquest(seat, 1),
+        new DecideAfterMission(seat, true),
         new Regroup(seat, Origin, SecondPrey, 1),
         new EndTurn(seat),
     ];
@@ -538,25 +698,42 @@ public sealed class VictoryTests
 
         held.AddRange(HoldsAll(actor, CountriesExcept(owned - 1, kept)));
 
-        // Only four-participant games have secret objectives (R§8).
-        Objective objective = participants < 4
-            ? Objective.None
-            : choices.NextInt(5) switch
-            {
-                0 => Objective.None,
-                1 => new Objective.Occupation(1 + choices.NextInt(9)),
-                2 => Destroy(Colours[victim]),
-                3 => Destroy(Colours[(actor + 1 + choices.NextInt(3)) % 4]),
-                _ => Objective.Common,
-            };
-        var table = Table(participants, actor, alive.Count > 0 ? [.. alive] : [actor], held);
+        // Every participant has a secret objective (R§8); the actor's decides the scenario, the others may be latched already.
+        Objective objective = choices.NextInt(5) switch
+        {
+            0 => Objective.None,
+            1 => new Objective.Occupation(1 + choices.NextInt(9)),
+            2 => Destroy(Colours[victim]),
+            3 => Destroy(Colours[(actor + 1 + choices.NextInt(3)) % 4]),
+            _ => Objective.Common,
+        };
+        var actorIsBot = choices.NextInt(4) == 0;
+        var table = WithObjectives(Table(participants, actor, alive.Count > 0 ? [.. alive] : [actor], held), (actor, objective));
 
-        return new Scenario(WithObjectives(table, (actor, objective)), actor, victim, objective);
+        // What the participants did so far, and who had fulfilled their mission before the action (never the actor: that is the case under test).
+        table = table with
+        {
+            Participants = table.Participants
+                .Select(p => p with
+                {
+                    Kind = p.Seat == actor && actorIsBot ? ParticipantKind.Bot : p.Kind,
+                    MissionFulfilledRound = p.Seat != actor && choices.NextInt(3) == 0 ? 1 : null,
+                    Stats = new ParticipantStats(choices.NextInt(40), choices.NextInt(4), choices.NextInt(400), choices.NextInt(15)),
+                })
+                .ToValueArray(),
+        };
+
+        return new Scenario(table, actor, victim, objective);
     }
 
-    /// <summary>R§8 written as a plain rule over the board after the conquest, independent from the engine's flags.</summary>
-    private static WinReason? Model(Scenario scenario, GameState after)
+    /// <summary>
+    /// R§8 written as a plain rule over the board after the conquest, independent from the engine's flags: how the game closes, or
+    /// <c>null</c> when it goes on; <paramref name="latches"/> says whether the actor fulfils their mission for the first time (a bot's
+    /// mission closes the game, a human's opens the decision).
+    /// </summary>
+    private static WinReason? Model(Scenario scenario, GameState after, out bool latches)
     {
+        latches = false;
         var owned = Owned(after, scenario.Actor);
         if (owned.Count == RealMap.Territories.Count)
         {
@@ -569,14 +746,35 @@ public sealed class VictoryTests
         }
 
         var victimIsOut = after.Territories.All(t => t.Owner != scenario.Victim);
-        var secret = scenario.Objective switch
+        latches = scenario.Objective switch
         {
             Objective.Occupation occupation => Objectives.IsFulfilled(occupation, owned, RealMap),
             Objective.Destruction destruction => victimIsOut && Colours[scenario.Victim] == destruction.Target,
             _ => false,
         };
 
-        return secret ? WinReason.SecretObjective : null;
+        return latches && scenario.Before.Participants[scenario.Actor].Kind == ParticipantKind.Bot ? WinReason.SecretObjective : null;
+    }
+
+    /// <summary>
+    /// The winner of a game closed by <paramref name="closer"/>, written out again with the weights as plain numbers: the best score
+    /// among the living participants who fulfilled their mission and the closer; a tie goes to more countries, then to the closer,
+    /// then to the table order.
+    /// </summary>
+    private static (int Winner, bool ByScore) ModelWinner(GameState after, int closer)
+    {
+        var candidates = after.Participants.Where(p => !p.Eliminated && (p.MissionFulfilled || p.Seat == closer)).ToArray();
+        decimal Points(Participant p) =>
+            5m * Owned(after, p.Seat).Count + 2m * p.Stats.CountriesConquered + 20m * p.Stats.Eliminations + 0.5m * p.Stats.ArmiesPlaced + 3m * p.Stats.CardsEarned;
+
+        var best = candidates
+            .OrderByDescending(Points)
+            .ThenByDescending(p => Owned(after, p.Seat).Count)
+            .ThenByDescending(p => p.Seat == closer)
+            .ThenBy(p => after.TablePosition(p.Seat))
+            .First();
+
+        return (best.Seat, candidates.Length > 1);
     }
 
     [Fact]
@@ -591,20 +789,51 @@ public sealed class VictoryTests
 
             var transition = Conquer(scenario.Before);
 
-            var expected = Model(scenario, transition.State);
-            Assert.Equal(expected, transition.State.WinReason);
-            Assert.Equal(expected is null ? (int?)null : scenario.Actor, transition.State.Winner);
-            Assert.Equal(expected is null ? GamePhase.Attack : GamePhase.Finished, transition.State.Phase);
+            var expected = Model(scenario, transition.State, out var latches);
+            var state = transition.State;
+            var isBot = scenario.Before.Participants[scenario.Actor].Kind == ParticipantKind.Bot;
+            Assert.Equal(expected, state.WinReason);
+            Assert.Equal(expected is null ? GamePhase.Attack : GamePhase.Finished, state.Phase);
             Assert.Equal(expected is null ? 0 : 1, transition.Events.OfType<GameWon>().Count());
-            var outcome = expected?.ToString() ?? "GoesOn";
+            Assert.Equal(latches, state.Participants[scenario.Actor].MissionFulfilled);
+            Assert.Equal(latches && !isBot, state.Turn.MissionDecisionPending);
+            Assert.Equal(latches ? 1 : 0, transition.Events.OfType<MissionFulfilled>().Count());
+
+            var byScore = false;
+            if (expected is null)
+            {
+                Assert.Null(state.Winner);
+                Assert.Null(state.ClosedBy);
+            }
+            else
+            {
+                var (winner, closedByScore) = ModelWinner(state, scenario.Actor);
+                byScore = closedByScore;
+                Assert.Equal((int?)winner, state.Winner);
+                Assert.Equal((int?)scenario.Actor, state.ClosedBy);
+                Assert.Equal(new GameWon(winner, expected.Value, scenario.Actor, closedByScore), transition.Events[^1]);
+                Assert.Null(state.Turn.PendingConquest);
+            }
+
+            var outcome = expected?.ToString() ?? (latches ? "Latched" : "GoesOn");
             outcomes[outcome] = outcomes.GetValueOrDefault(outcome) + 1;
+            if (byScore)
+            {
+                outcomes["ByScore"] = outcomes.GetValueOrDefault("ByScore") + 1;
+                if (state.Winner != scenario.Actor)
+                {
+                    outcomes["WonByAnother"] = outcomes.GetValueOrDefault("WonByAnother") + 1;
+                }
+            }
         }
 
-        // Every outcome happens in the sweep, so the agreement is not vacuous. Measured over these 1500 scenarios: 677 games go
-        // on, 571 eliminations, 216 common wins, 36 secret wins; the floors leave a wide margin.
-        Assert.True(outcomes.GetValueOrDefault("GoesOn") > 300, $"Only {outcomes.GetValueOrDefault("GoesOn")} games went on.");
-        Assert.True(outcomes.GetValueOrDefault("Elimination") > 250, $"Only {outcomes.GetValueOrDefault("Elimination")} eliminations.");
+        // Every outcome happens in the sweep, so the agreement is not vacuous. The floors leave a wide margin below what the sweep measures.
+        Assert.True(outcomes.GetValueOrDefault("GoesOn") > 200, $"Only {outcomes.GetValueOrDefault("GoesOn")} games went on.");
+        Assert.True(outcomes.GetValueOrDefault("Elimination") > 200, $"Only {outcomes.GetValueOrDefault("Elimination")} eliminations.");
         Assert.True(outcomes.GetValueOrDefault("CommonObjective") > 100, $"Only {outcomes.GetValueOrDefault("CommonObjective")} common wins.");
-        Assert.True(outcomes.GetValueOrDefault("SecretObjective") > 15, $"Only {outcomes.GetValueOrDefault("SecretObjective")} secret wins.");
+        Assert.True(outcomes.GetValueOrDefault("Latched") > 15, $"Only {outcomes.GetValueOrDefault("Latched")} latched missions.");
+        Assert.True(outcomes.GetValueOrDefault("SecretObjective") > 5, $"Only {outcomes.GetValueOrDefault("SecretObjective")} bots closing on their mission.");
+        Assert.True(outcomes.GetValueOrDefault("ByScore") > 20, $"Only {outcomes.GetValueOrDefault("ByScore")} games decided by score.");
+        Assert.True(outcomes.GetValueOrDefault("WonByAnother") > 5, $"Only {outcomes.GetValueOrDefault("WonByAnother")} wins by another participant.");
     }
 }

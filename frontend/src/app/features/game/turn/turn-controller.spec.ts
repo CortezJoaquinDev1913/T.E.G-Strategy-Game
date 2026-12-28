@@ -678,4 +678,51 @@ describe('TurnController', () => {
       expect(t.sent).toEqual([]);
     });
   });
+
+  describe('the decision after a fulfilled mission', () => {
+    /** Ana latched her mission and the engine waits for her answer. */
+    const DECIDING: Options = {
+      game: {
+        phase: 'Attack',
+        activePrivate: {
+          seat: 0,
+          objective: { kind: 'Occupation', number: 3, target: null },
+          cards: [],
+          missionFulfilled: true,
+          missionDecisionPending: true,
+        },
+      },
+      legal: { phase: 'Attack', canPlace: false, pools: [], missionDecision: true },
+    };
+
+    it('"Si, quiero" sends DecideAfterMission with keepPlaying=true for the active seat', async () => {
+      const t = harness(DECIDING);
+      expect(await t.controller.decideMission(true)).toBe(true);
+      expect(t.sent).toEqual([{ type: 'DecideAfterMission', seat: 0, keepPlaying: true }]);
+    });
+
+    it('"No, paso" sends keepPlaying=false', async () => {
+      const t = harness(DECIDING);
+      expect(await t.controller.decideMission(false)).toBe(true);
+      expect(t.sent).toEqual([{ type: 'DecideAfterMission', seat: 0, keepPlaying: false }]);
+    });
+
+    it('a refused answer (an error) resolves false and leaves the pending decision on screen', async () => {
+      const t = harness(DECIDING);
+      t.failNext();
+      expect(await t.controller.decideMission(true)).toBe(false);
+      expect(t.game()!.activePrivate!.missionDecisionPending).toBe(true); // nothing the controller did changed the game: the modal stays
+    });
+
+    it('sends nothing when no decision is pending, behind the handoff (not active) or while a request is in flight', async () => {
+      const none = harness({ game: { phase: 'Attack' }, legal: { phase: 'Attack' } });
+      expect(await none.controller.decideMission(true)).toBe(false);
+      const behind = harness({ ...DECIDING, active: false });
+      expect(await behind.controller.decideMission(true)).toBe(false);
+      const busy = harness(DECIDING);
+      busy.submitting.set(true);
+      expect(await busy.controller.decideMission(false)).toBe(false);
+      expect([...none.sent, ...behind.sent, ...busy.sent]).toEqual([]);
+    });
+  });
 });

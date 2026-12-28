@@ -39,7 +39,11 @@ public sealed class ListGames(IGameRepository games)
         games.ListAsync(status, ct);
 }
 
-/// <summary>The events of a game after a sequence number, in their public form (<see cref="PublicEvents"/>).</summary>
+/// <summary>
+/// The events of a game after a sequence number, in their public form (<see cref="PublicEvents"/>). The sequence number is the one the
+/// TABLE sees (the position among the events that are shown), so the whole record is read and numbered, and the cursor is applied to
+/// that numbering: a number the store gave to an event that is not shown must never be told.
+/// </summary>
 public sealed class GetHistory(IGameRepository games)
 {
     public async Task<Result<IReadOnlyList<StoredEvent>, UseCaseError>> ExecuteAsync(Guid gameId, int afterSeq = 0, CancellationToken ct = default)
@@ -49,8 +53,8 @@ public sealed class GetHistory(IGameRepository games)
             return Result<IReadOnlyList<StoredEvent>, UseCaseError>.Fail(UseCaseError.NotFound(gameId));
         }
 
-        var events = await games.EventsAsync(gameId, afterSeq, ct);
+        var shown = PublicEvents.OfStored(await games.EventsAsync(gameId, 0, ct));
 
-        return Result<IReadOnlyList<StoredEvent>, UseCaseError>.Ok(PublicEvents.OfStored(events));
+        return Result<IReadOnlyList<StoredEvent>, UseCaseError>.Ok(afterSeq > 0 ? [.. shown.Where(stored => stored.Seq > afterSeq)] : shown);
     }
 }

@@ -39,7 +39,14 @@ public sealed class GameEntity
 
     public WinReason? WinReason { get; set; }
 
-    /// <summary>The <c>jsonb</c> document of the current turn (free armies, continent pools, pending conquest, regroup quotas, conquests, bot actions).</summary>
+    /// <summary>
+    /// The seat whose action closed the game; null while it is being played. Set exactly when <see cref="WinnerSeat"/> is: the closer
+    /// is the winner unless a participant with a fulfilled mission beat them on score. The games that finished before the score existed
+    /// have it from the migration (the winner closed them).
+    /// </summary>
+    public int? ClosedBy { get; set; }
+
+    /// <summary>The <c>jsonb</c> document of the current turn (free armies, continent pools, pending conquest, pending mission decision, regroup quotas, conquests, bot actions).</summary>
     public string TurnContext { get; set; } = "{}";
 
     /// <summary>Set by the infrastructure from the <see cref="TimeProvider"/>, never by the domain.</summary>

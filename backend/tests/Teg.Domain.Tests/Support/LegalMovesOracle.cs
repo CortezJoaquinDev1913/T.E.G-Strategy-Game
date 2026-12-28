@@ -47,6 +47,7 @@ internal static class LegalMovesOracle
         return command switch
         {
             EndTurn => set.CanEndTurn,
+            DecideAfterMission => set.MissionDecision,
             StartRegroup => set.CanStartRegroup,
             Attack attack => set.Attacks.Any(option => option.From == attack.From && option.To == attack.To),
             MoveAfterConquest occupy => set.Occupation is { } range && occupy.Armies >= range.Min && occupy.Armies <= range.Max,
@@ -165,6 +166,9 @@ internal static class LegalMovesOracle
             new EndTurn(seat),
             new EndTurn((seat + 1) % state.Participants.Count), // somebody else: never accepted
             new StartRegroup(seat),
+            new DecideAfterMission(seat, true),
+            new DecideAfterMission(seat, false),
+            new DecideAfterMission((seat + 1) % state.Participants.Count, true), // somebody else: never accepted
         };
         commands.AddRange(Enumerable.Range(0, OccupationCandidates + 1).Select(armies => new MoveAfterConquest(seat, armies)));
 

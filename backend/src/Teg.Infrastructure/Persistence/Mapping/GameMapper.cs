@@ -38,6 +38,7 @@ internal static class GameMapper
         entity.Ranking = state.Ranking.ToArray();
         entity.WinnerSeat = state.Winner;
         entity.WinReason = state.WinReason;
+        entity.ClosedBy = state.ClosedBy;
         entity.TurnContext = TurnDocument.Write(state.Turn);
         entity.UpdatedAt = now;
 
@@ -75,6 +76,7 @@ internal static class GameMapper
             Deck = new Deck(Pile(entity, CardLocation.Draw), Pile(entity, CardLocation.Discard)),
             Winner = entity.WinnerSeat,
             WinReason = entity.WinReason,
+            ClosedBy = entity.ClosedBy,
         };
     }
 
@@ -83,6 +85,8 @@ internal static class GameMapper
         {
             TradesDone = row.TradesDone,
             Objective = ToObjective(row),
+            Stats = new ParticipantStats(row.CountriesConquered, row.Eliminations, row.ArmiesPlaced, row.CardsEarned),
+            MissionFulfilledRound = row.MissionFulfilledRound,
             Cards = hand.OrderBy(card => card.Position).Select(card => new HeldCard(card.TerritoryId, card.BonusClaimed)).ToValueArray(),
         };
 
@@ -133,6 +137,11 @@ internal static class GameMapper
             row.ObjectiveType = type;
             row.ObjectiveNumber = number;
             row.ObjectiveTargetColor = target;
+            row.MissionFulfilledRound = participant.MissionFulfilledRound;
+            row.CountriesConquered = participant.Stats.CountriesConquered;
+            row.Eliminations = participant.Stats.Eliminations;
+            row.ArmiesPlaced = participant.Stats.ArmiesPlaced;
+            row.CardsEarned = participant.Stats.CardsEarned;
         }
     }
 

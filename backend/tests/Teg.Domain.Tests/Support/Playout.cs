@@ -24,10 +24,16 @@ internal static class Playout
     /// <paramref name="maxCommands"/> were played. Lazy: the caller asserts after every step. With a <paramref name="conqueror"/>
     /// seat that seat plays to win (see <see cref="RandomPlayer"/>), so that games end in victory.
     /// </summary>
-    public static IEnumerable<Step> Run(GameState start, long choiceSeed, int maxCommands, MapDefinition? map = null, int? conqueror = null)
+    public static IEnumerable<Step> Run(
+        GameState start,
+        long choiceSeed,
+        int maxCommands,
+        MapDefinition? map = null,
+        int? conqueror = null,
+        bool keepPlaying = true)
     {
         var board = map ?? RealMap;
-        var player = new RandomPlayer(choiceSeed, board, conqueror);
+        var player = new RandomPlayer(choiceSeed, board, conqueror, keepPlaying);
         var state = start;
 
         for (var index = 0; index < maxCommands && state.Phase != GamePhase.Finished; index++)
@@ -46,8 +52,14 @@ internal static class Playout
     }
 
     /// <summary>The steps of a whole game, in order.</summary>
-    public static List<Step> Record(GameState start, long choiceSeed, int maxCommands, MapDefinition? map = null, int? conqueror = null) =>
-        Run(start, choiceSeed, maxCommands, map, conqueror).ToList();
+    public static List<Step> Record(
+        GameState start,
+        long choiceSeed,
+        int maxCommands,
+        MapDefinition? map = null,
+        int? conqueror = null,
+        bool keepPlaying = true) =>
+        Run(start, choiceSeed, maxCommands, map, conqueror, keepPlaying).ToList();
 
     /// <summary>The state a playout ended in (the start state when no command was played).</summary>
     public static GameState FinalState(GameState start, IReadOnlyList<Step> steps) =>
@@ -62,14 +74,16 @@ internal static class Playout
 /// The seat named <paramref name="conqueror"/> (if any) plays to win instead, so that whole games end in victory: it trades whenever
 /// it can, puts every pool on its strongest frontier country, attacks only with an advantage of two armies (the biggest one first),
 /// occupies with as many armies as it may (a sturdy garrison), and regroups only to bring its biggest interior stack to the
-/// frontier. Its choices are still taken from the descriptor.
+/// frontier. Its choices are still taken from the descriptor. Every seat answers <paramref name="keepPlaying"/> when a fulfilled
+/// mission asks: always "Sí, quiero" unless a test wants the game to end by a "No, paso" (the games of these tests are long).
 /// </summary>
-internal sealed class RandomPlayer(long choiceSeed, MapDefinition map, int? conqueror = null)
+internal sealed class RandomPlayer(long choiceSeed, MapDefinition map, int? conqueror = null, bool keepPlaying = true)
 {
     private readonly SeededRng _choices = new(choiceSeed);
 
     public GameCommand Next(GameState state, LegalMoveSet moves) =>
-        state.ActiveSeat == conqueror ? Conquer(state, moves) : state.Phase switch
+        moves.MissionDecision ? new DecideAfterMission(moves.Seat, keepPlaying)
+        : state.ActiveSeat == conqueror ? Conquer(state, moves) : state.Phase switch
         {
             GamePhase.InitialPlacement => PlaceInitially(state, moves),
             GamePhase.Reinforcement => Reinforce(state, moves),

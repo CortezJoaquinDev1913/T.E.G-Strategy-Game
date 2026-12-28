@@ -288,7 +288,7 @@ public class ActionsApiTests(PostgresFixture postgres) : ApiTest(postgres)
     [Fact]
     public async Task A4_AnActionOnAFinishedGame_Is422_GameFinished()
     {
-        var finished = DealLocally(2, H, B) with { Phase = GamePhase.Finished, Winner = 0, WinReason = WinReason.Elimination };
+        var finished = DealLocally(2, H, B) with { Phase = GamePhase.Finished, Winner = 0, WinReason = WinReason.Elimination, ClosedBy = 0 };
         var view = await ViewAsync(await SeedAsync(finished));
 
         var reply = await SubmitAsync(view, new EndTurn(finished.ActiveSeat));

@@ -85,6 +85,7 @@ public sealed class ConquestTests
             Version = 1,
             Turn = before.Turn with { ConquestsThisTurn = 1, PendingConquest = new PendingConquest("a", "c") },
         };
+        expected = WithStats(expected, 0, ParticipantStats.Zero with { CountriesConquered = 1 }); // the conquest is counted for the attacker, and for nothing else
         Assert.Equal(expected, next);
         Assert.NotEmpty(attackerDice);
         Assert.NotEmpty(defenderDice);

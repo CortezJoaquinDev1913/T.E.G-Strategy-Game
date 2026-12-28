@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { GameStore } from '../../core/state/game.store';
@@ -8,15 +8,18 @@ import { toBoardState } from '../board/board-state';
 import { BoardComponent } from '../board/board.component';
 import { BotBannerComponent } from './bots/bot-banner.component';
 import { BotRunner } from './bots/bot-runner';
-import { FinishedPanelComponent } from './finished/finished-panel.component';
-import { phaseLabel } from './game-labels';
+import { FinalStatsComponent } from './finished/final-stats.component';
+import { GameOverAnnouncementComponent } from './finished/game-over-announcement.component';
+import { objectiveText, phaseLabel } from './game-labels';
 import { HandoffOverlayComponent } from './handoff-overlay.component';
+import { LossModalComponent } from './loss/loss-modal.component';
+import { MissionDecisionModalComponent } from './mission/mission-decision-modal.component';
 import { PlayersPanelComponent } from './players-panel.component';
 import { PrivatePanelComponent } from './private-panel.component';
 import { ActionPanelComponent } from './turn/action-panel.component';
 import { DiceTrayComponent } from './turn/dice-tray.component';
 import { diceView } from './turn/dice-view';
-import { eventToText, makeEventContext } from './turn/event-text';
+import { eventToText, isPrivateEvent, makeEventContext } from './turn/event-text';
 import { FeedbackBannerComponent } from './turn/feedback-banner.component';
 import { HistoryPanelComponent } from './turn/history-panel.component';
 import { TurnController } from './turn/turn-controller';
@@ -30,7 +33,12 @@ import type { PanelAction } from './turn/turn-types';
  * The turn itself (what a click on the board or a press on the action panel means) belongs to the TurnController; the legal moves
  * it works from are requested only once the human has started the turn (they list the player's own cards).
  * The turns of the bots belong to the BotRunner: the page enables it while it is alive and asks it to run whenever the game of
- * THIS route is in a bot's hands (also right after a load or a reload); a bot needs no handoff.
+ * THIS route is in a bot's hands (also right after a load or a reload) and no "has perdido" waits to be read; a bot needs no handoff.
+ * Two modals sit above the game: the PRIVATE question after a fulfilled mission (only for the human who started their turn, so the
+ * mission is never in the DOM before "Empezar turno" nor on anybody else's turn) and the PUBLIC "has perdido" of a human who has
+ * just been eliminated (a queue of the store, filled by live events only). While one is open the rest of the page is inert.
+ * The end of the game has two steps (`resultsStep`): the ANNOUNCEMENT (a modal screen, after any "has perdido") and then the STATS (a
+ * panel in the page, where the players panel was). A finished game opened by its URL, or reloaded, starts on the announcement too.
  */
 @Component({
   selector: 'app-game-page',
@@ -47,7 +55,10 @@ import type { PanelAction } from './turn/turn-types';
     HistoryPanelComponent,
     FeedbackBannerComponent,
     BotBannerComponent,
-    FinishedPanelComponent,
+    GameOverAnnouncementComponent,
+    FinalStatsComponent,
+    MissionDecisionModalComponent,
+    LossModalComponent,
   ],
   templateUrl: './game.page.html',
   styleUrl: './game.page.css',
@@ -84,6 +95,28 @@ export class GamePage {
   /** A human is playing and has pressed "Empezar turno": the only moment the controls exist. */
   protected readonly humanActive = computed(() => this.game() !== null && this.store.isHumanTurn() && !this.needsHandoff());
 
+  /** The human who was just eliminated and has not been told yet: the first of the queue. */
+  protected readonly loss = computed(() => (this.game() ? (this.store.pendingLosses()[0] ?? null) : null));
+  protected readonly lossShown = computed(() => this.loss() !== null);
+  /** The secret mission is fulfilled and the engine waits for the answer of the human who is playing (never a bot, never behind the handoff). */
+  private readonly decisionPending = computed(() => this.humanActive() && this.game()?.activePrivate?.missionDecisionPending === true);
+  /** The question of the mission: after the "has perdido" that may come with it. Its text is computed only while it is on screen. */
+  protected readonly decisionShown = computed(() => this.decisionPending() && !this.lossShown());
+  protected readonly missionText = computed(() => {
+    const secret = this.decisionShown() ? this.game()?.activePrivate : null;
+    return secret ? objectiveText(secret.objective) : '';
+  });
+
+  /** The game whose stats the player asked to see ("Ver estadísticas"); never remembered across games or reloads. */
+  private readonly statsOpenedFor = signal<string | null>(null);
+  /** The end of the game, in two steps: the ANNOUNCEMENT (who won and how), then the STATS. A game that is already finished opens on the first. */
+  protected readonly resultsStep = computed<'announcement' | 'stats'>(() => {
+    const game = this.game();
+    return game !== null && this.statsOpenedFor() === game.id ? 'stats' : 'announcement';
+  });
+  /** The announcement is a modal screen of its own. The template chain puts a pending "has perdido" BEFORE it (one modal at a time). */
+  protected readonly announcementShown = computed(() => this.store.isFinished() && this.resultsStep() === 'announcement');
+
   /** Owners and armies for the board (public data only). */
   protected readonly boardState = computed(() => toBoardState(this.game()));
   /** The board fills the viewport. Owned here (two-way with the board) so that a handoff can close it. */
@@ -113,8 +146,13 @@ export class GamePage {
   });
   protected readonly historyLines = computed(() => {
     const context = this.eventContext();
-    return this.store.history().map((item) => ({ id: item.id, text: eventToText(item.event, context) }));
+    // A private event (never sent by the API) has no sentence and no line.
+    return this.store
+      .history()
+      .filter((item) => !isPrivateEvent(item.event))
+      .map((item) => ({ id: item.id, text: eventToText(item.event, context) }));
   });
+  private readonly historyPanel = viewChild('historyPanel', { read: ElementRef });
 
   protected readonly phase = computed(() => {
     const game = this.game();
@@ -130,11 +168,13 @@ export class GamePage {
     // The bots may play only while this page is alive; leaving it cancels the timer and the loop.
     this.runner.enable();
     inject(DestroyRef).onDestroy(() => this.runner.disable());
-    // The game of this route is in a bot's hands (on load, on reload, after a human ends the turn): run. Otherwise: stop.
+    // The game of this route is in a bot's hands (on load, on reload, after a human ends the turn): run. Otherwise (a human is next,
+    // the game is finished, or a "has perdido" is open and must be read first): stop. Dismissing the modal runs it again.
     effect(() => {
       const game = this.game();
       const bot = this.store.isBotTurn();
-      untracked(() => (game && bot ? this.runner.start(game.id) : this.runner.stop()));
+      const waiting = this.lossShown();
+      untracked(() => (game && bot && !waiting ? this.runner.start(game.id) : this.runner.stop()));
     });
     effect(() => {
       const id = this.id();
@@ -154,6 +194,24 @@ export class GamePage {
     effect(() => {
       if (this.gameId() !== null) untracked(() => void this.store.loadHistory());
     });
+  }
+
+  /** "Sí, quiero" (true) or "No, paso" (false). The modal closes by itself when the game says no decision is pending any more. */
+  protected onDecide(keepPlaying: boolean): void {
+    void this.turn.decideMission(keepPlaying);
+  }
+
+  /** "Ver estadísticas": the announcement gives way to the stats of THIS game. */
+  protected onShowStats(): void {
+    this.statsOpenedFor.set(this.game()?.id ?? null);
+  }
+
+  /** "Ver historial": the keyboard and the eyes go to the log (the stats stay where they are). */
+  protected onShowHistory(): void {
+    const panel: HTMLElement | undefined = this.historyPanel()?.nativeElement;
+    if (!panel) return;
+    panel.scrollIntoView?.({ block: 'start' });
+    panel.querySelector<HTMLElement>('[tabindex]')?.focus();
   }
 
   protected onAction(action: PanelAction): void {

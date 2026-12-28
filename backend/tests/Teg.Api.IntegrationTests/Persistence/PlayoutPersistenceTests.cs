@@ -18,14 +18,18 @@ namespace Teg.Api.IntegrationTests.Persistence;
 [Collection(PostgresPlayoutsCollection.Name)]
 public class PlayoutPersistenceTests(PostgresFixture postgres, ITestOutputHelper output) : DatabaseTest(postgres)
 {
-    /// <summary>One whole game: who sits at the table, the seeds, the cap, and the seat that plays to win (none: everybody wanders).</summary>
-    private sealed record Match(string Name, int Participants, long Seed, int Cap, int? Conqueror);
+    /// <summary>
+    /// One whole game: who sits at the table, the seeds, the cap, the seat that plays to win (none: everybody wanders) and what whoever
+    /// fulfils a mission answers ("Sí, quiero" unless the game is meant to end with a "No, paso").
+    /// </summary>
+    private sealed record Match(string Name, int Participants, long Seed, int Cap, int? Conqueror, bool KeepPlaying = true);
 
     private static readonly Match[] Matches =
     [
         new("2p conqueror, wins by elimination", 2, 15, 500, 0),
         new("3p conqueror, two eliminated", 3, 6, 700, 0),
-        new("4p conqueror, wins by its secret objective", 4, 6, 400, 0),
+        new("4p conqueror, fulfils its mission, keeps playing and wins by the common objective", 4, 6, 400, 0),
+        new("2p conqueror, fulfils its mission and closes the game with \"No, paso\"", 2, 2, 400, 0, KeepPlaying: false),
         new("4p conqueror, an objective falls back to common", 4, 9, 800, 0),
         new("2p wanderers", 2, 31, 160, null),
         new("3p wanderers", 3, 32, 160, null),
@@ -48,7 +52,7 @@ public class PlayoutPersistenceTests(PostgresFixture postgres, ITestOutputHelper
         }
 
         var everything = played.SelectMany(game => game.Seen).ToHashSet();
-        foreach (var expected in new[] { "hand", "pending", "quotas", "claimed", "discard", "eliminated", "common", "fellBack" })
+        foreach (var expected in new[] { "hand", "pending", "quotas", "claimed", "discard", "eliminated", "common", "fellBack", "latch", "decision", "stats" })
         {
             Assert.Contains(expected, everything);
         }
@@ -68,7 +72,7 @@ public class PlayoutPersistenceTests(PostgresFixture postgres, ITestOutputHelper
         long saveMs = 0;
         long findMs = 0;
 
-        foreach (var step in Playout.Run(start, match.Seed, match.Cap, match.Conqueror))
+        foreach (var step in Playout.Run(start, match.Seed, match.Cap, match.Conqueror, match.KeepPlaying))
         {
             var change = new GameChange(step.Before.Version, step.After.State, step.After.Events, Guid.NewGuid(), step.Command.Seat);
             var clock = Stopwatch.StartNew();
@@ -112,6 +116,8 @@ public class PlayoutPersistenceTests(PostgresFixture postgres, ITestOutputHelper
             Assert.True(last.Phase == GamePhase.Finished && last.Winner is not null && last.WinReason is not null, $"{match.Name}: the game did not finish.");
             Assert.Equal(last.Winner, await ScalarAsync<int?>("SELECT winner_seat FROM games WHERE id = @id", ("id", id)));
             Assert.Equal(last.WinReason.ToString(), await ScalarAsync<string>("SELECT win_reason FROM games WHERE id = @id", ("id", id)));
+            Assert.NotNull(last.ClosedBy);
+            Assert.Equal(last.ClosedBy, await ScalarAsync<int?>("SELECT closed_by FROM games WHERE id = @id", ("id", id)));
             Assert.Equal("Finished", await ScalarAsync<string>("SELECT status FROM games WHERE id = @id", ("id", id)));
         }
 
@@ -153,6 +159,26 @@ public class PlayoutPersistenceTests(PostgresFixture postgres, ITestOutputHelper
         if (state.Participants.Any(p => p.Objective is Objective.CommonObjective))
         {
             seen.Add("common");
+        }
+
+        if (state.Participants.Any(p => p.MissionFulfilledRound is not null))
+        {
+            seen.Add("latch");
+        }
+
+        if (state.Turn.MissionDecisionPending)
+        {
+            seen.Add("decision");
+        }
+
+        if (state.Participants.Any(p => p.Stats != ParticipantStats.Zero))
+        {
+            seen.Add("stats");
+        }
+
+        if (state.ClosedBy is not null)
+        {
+            seen.Add("closer");
         }
     }
 }

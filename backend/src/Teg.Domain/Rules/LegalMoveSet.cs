@@ -33,7 +33,8 @@ public sealed record RegroupOption(string From, string To, int MaxArmies);
 /// in map order), <see cref="Trades"/> the trades that can be made now; <see cref="TradeMandatory"/> says a trade must come first,
 /// and then <see cref="CanPlace"/> is <c>false</c>. The turn never ends from here.</item>
 /// <item>Attack: <see cref="Attacks"/>, <see cref="CanStartRegroup"/> and <see cref="CanEndTurn"/>; while a conquest is pending
-/// only <see cref="Occupation"/> is offered.</item>
+/// only <see cref="Occupation"/> is offered, and once it is decided, while a fulfilled mission waits for its answer, only
+/// <see cref="MissionDecision"/>.</item>
 /// <item>Regroup: <see cref="Regroups"/> and <see cref="CanEndTurn"/>.</item>
 /// <item>Card and Finished: nothing.</item>
 /// </list>
@@ -75,9 +76,16 @@ public sealed record LegalMoveSet(int Seat, GamePhase Phase)
     /// <summary>Every regroup, in map order of the origin and then of the destination (Reagrupe).</summary>
     public ValueArray<RegroupOption> Regroups { get; init; } = ValueArray<RegroupOption>.Empty;
 
+    /// <summary>
+    /// The participant fulfilled their secret objective and must answer (<see cref="DecideAfterMission"/>, either answer) before
+    /// anything else. It is then the only thing that can be done.
+    /// </summary>
+    public bool MissionDecision { get; init; }
+
     /// <summary>Something can be done: false in a finished game and in the (decision-free) Card phase.</summary>
     public bool HasMoves =>
-        CanEndTurn || CanStartRegroup || CanPlace || Trades.Count > 0 || Attacks.Count > 0 || Occupation is not null || Regroups.Count > 0;
+        CanEndTurn || CanStartRegroup || CanPlace || Trades.Count > 0 || Attacks.Count > 0 || Occupation is not null || Regroups.Count > 0
+        || MissionDecision;
 
     /// <summary>
     /// The commands that need no choice of distribution: every trade, attack, regroup count (1 to its maximum), occupation count,
@@ -93,6 +101,12 @@ public sealed record LegalMoveSet(int Seat, GamePhase Phase)
             {
                 yield return new MoveAfterConquest(Seat, armies);
             }
+        }
+
+        if (MissionDecision)
+        {
+            yield return new DecideAfterMission(Seat, KeepPlaying: true);
+            yield return new DecideAfterMission(Seat, KeepPlaying: false);
         }
 
         foreach (var trade in Trades)

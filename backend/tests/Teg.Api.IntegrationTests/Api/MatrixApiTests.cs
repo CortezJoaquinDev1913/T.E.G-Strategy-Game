@@ -328,4 +328,192 @@ public class MatrixApiTests(PostgresFixture postgres) : ApiTest(postgres)
         Assert.Equal(finalBody, (await GetAsync(game.Url())).Body);
         await game.VerifyRecordAsync();
     }
+
+    // ---- the missions: how a game ends when one is fulfilled -----------------------------------------------------------------------------
+
+    private static readonly string[] PrivateWords = ["mission", "latch", "fulfil", "decision"];
+
+    /// <summary>Everything the table reads of a game, without what only the active participant may see: the view, the history and the list of games.</summary>
+    private async Task<string> WhatTheTableReadsAsync(HttpGame game)
+    {
+        var view = (await GetAsync(game.Url())).Json.DeepClone().AsObject();
+        view.Remove("activePrivate");
+
+        return view.ToJsonString() + (await GetAsync(game.Url("/events"))).Body + (await GetAsync("/api/games?status=all")).Body;
+    }
+
+    /// <summary>A country of <paramref name="hero"/> that borders <paramref name="target"/> and has armies to spare for a strike (at least two), or <c>null</c>.</summary>
+    private static string? StrikingPoint(GameState state, int hero, string target) =>
+        Map.Neighbors(target).FirstOrDefault(id => state.FindTerritory(id)!.Owner == hero && state.FindTerritory(id)!.Armies >= 2);
+
+    private static void AssertNothingIsSaid(string whatTheTableReads) =>
+        Assert.All(PrivateWords, word => Assert.DoesNotContain(word, whatTheTableReads, StringComparison.OrdinalIgnoreCase));
+
+    [Fact]
+    public async Task OneHumanAndABot_ABotThatFulfilsItsMission_ClosesTheGameInTheSameAction_AndNobodyIsAsked()
+    {
+        var state = BotOneConquestShort();
+        var bot = state.ActiveSeat;
+        var human = 1 - bot;
+        var game = await HttpGame.SeededAsync(this, state);
+        Assert.True(game.BotIsActive);
+        Assert.False((await game.LegalMovesAsync()).MissionDecision); // a bot is never asked
+
+        var answer = await game.BotStepAsync(); // the one attack the bot has takes the country: its mission is fulfilled
+
+        Assert.Equal("Finished", answer["game"]!["status"]!.GetValue<string>());
+        Assert.Equal(bot, answer["game"]!["winner"]!.GetValue<int>());
+        Assert.Equal("SecretObjective", answer["game"]!["winReason"]!.GetValue<string>());
+        Assert.Equal(bot, answer["game"]!["closedBy"]!.GetValue<int>());
+        Assert.Null(answer["game"]!["turn"]!["pendingConquest"]); // the game is over: the occupation is not asked
+        Assert.Null(answer["game"]!["activePrivate"]);
+        Assert.Equal(["AttackResolved", "TerritoryConquered", "GameWon"], game.Log[^1].EventTypes);
+        var won = answer["events"]!.AsArray().Single(e => e!["type"]!.GetValue<string>() == "GameWon")!;
+        Assert.Equal((bot, bot, false), (won["seat"]!.GetValue<int>(), won["closedBy"]!.GetValue<int>(), won["byScore"]!.GetValue<bool>()));
+
+        // The standings tell it all: the bot fulfilled its mission in round 1, the human has none to show for it.
+        var rows = answer["game"]!["standings"]!["rows"]!.AsArray();
+        Assert.Equal(1, rows.Single(r => r!["seat"]!.GetValue<int>() == bot)!["missionFulfilledRound"]!.GetValue<int>());
+        Assert.Null(rows.Single(r => r!["seat"]!.GetValue<int>() == human)!["missionFulfilledRound"]);
+        Assert.Equal("Winner", rows.Single(r => r!["seat"]!.GetValue<int>() == bot)!["status"]!.GetValue<string>());
+
+        // Nothing more is accepted, for anybody.
+        Assert.False((await game.LegalMovesAsync()).HasMoves);
+        var again = await PostAsync(game.Url("/bot-turn"), null);
+        Assert.Equal((422, "GAME_FINISHED"), (again.Code, again.ProblemCode));
+        var decision = await game.SubmitRawAsync(new DecideAfterMission(bot, KeepPlaying: true));
+        Assert.Equal((422, "GAME_FINISHED"), (decision.Code, decision.ProblemCode));
+        await game.VerifyRecordAsync();
+    }
+
+    [Fact]
+    public async Task TwoHumans_NoPaso_ClosesTheGame_AndTheWinnerIsTheOneWithTheBestScore_NotTheOneWhoClosedIt()
+    {
+        // The other seat fulfilled its mission earlier (and went on, silently) and holds most of the board; the hero fulfils theirs now.
+        var oneShort = MissionOneConquestShort();
+        var hero = oneShort.ActiveSeat;
+        var other = 1 - hero;
+        var state = oneShort with { Participants = oneShort.Participants.Select(p => p.Seat == other ? p with { MissionFulfilledRound = 1 } : p).ToValueArray() };
+        var game = await HttpGame.SeededAsync(this, state);
+
+        var attacks = 0;
+        while (game.Local.Turn.PendingConquest is null)
+        {
+            Assert.True(attacks++ < 20, "The dice never gave the country.");
+            await game.SubmitAsync(new Attack(hero, MissionOrigin, MissionPrey));
+        }
+
+        await game.SubmitAsync(new MoveAfterConquest(hero, 3));
+        Assert.True((await game.LegalMovesAsync()).MissionDecision);
+        var closed = await game.SubmitAsync(new DecideAfterMission(hero, KeepPlaying: false)); // "No, paso"
+
+        var view = closed.Json["game"]!;
+        Assert.Equal("Finished", view["status"]!.GetValue<string>());
+        Assert.Equal(other, view["winner"]!.GetValue<int>()); // the score decides among those who fulfilled their mission...
+        Assert.Equal(hero, view["closedBy"]!.GetValue<int>()); // ... and the one who closed the game does not have to be the winner
+        Assert.Equal("SecretObjective", view["winReason"]!.GetValue<string>());
+        var won = closed.Json["events"]!.AsArray().Single()!;
+        Assert.Equal(("GameWon", other, hero, true), (won["type"]!.GetValue<string>(), won["seat"]!.GetValue<int>(), won["closedBy"]!.GetValue<int>(), won["byScore"]!.GetValue<bool>()));
+
+        var standings = view["standings"]!;
+        Assert.True(standings["byScore"]!.GetValue<bool>());
+        var rows = standings["rows"]!.AsArray();
+        Assert.All(rows, row => Assert.True(row!["candidate"]!.GetValue<bool>()));
+        Assert.Equal("Winner", rows.Single(r => r!["seat"]!.GetValue<int>() == other)!["status"]!.GetValue<string>());
+        Assert.Equal(other, rows[0]!["seat"]!.GetValue<int>()); // here the best score is first, and it won
+        await game.VerifyRecordAsync();
+    }
+
+    [Fact]
+    public async Task ThreeHumans_AMissionThatIsFulfilledAndContinued_IsHiddenFromTheTable_AndTheGameGoesOnToTheLastSurvivor()
+    {
+        // The hero holds everything but the prey (one army of the second seat) and one country of the third seat.
+        var state = MissionTable(participants: 3, heroCountries: 48);
+        var hero = state.ActiveSeat;
+        var second = state.Territories.Single(t => t.Id == MissionPrey).Owner;
+        var third = state.Participants.Select(p => p.Seat).Single(seat => seat != hero && seat != second);
+        var lastCountry = state.Territories.Single(t => t.Owner == third);
+        var game = await HttpGame.SeededAsync(this, state);
+        var tableReads = new List<string>();
+
+        // The hero takes the prey: the second seat is out, the mission is fulfilled, and the occupation comes first.
+        var attacks = 0;
+        while (game.Local.Turn.PendingConquest is null)
+        {
+            Assert.True(attacks++ < 30, "The dice never gave the country.");
+            await game.SubmitAsync(new Attack(hero, MissionOrigin, MissionPrey));
+            tableReads.Add(await WhatTheTableReadsAsync(game));
+        }
+
+        Assert.True(game.Local.Participants[second].Eliminated);
+        Assert.False((await game.LegalMovesAsync()).MissionDecision); // the occupation first
+        await game.SubmitAsync(new MoveAfterConquest(hero, 1));
+        tableReads.Add(await WhatTheTableReadsAsync(game));
+        var moves = await game.LegalMovesAsync();
+        Assert.True(moves.MissionDecision);
+        Assert.True((await game.RefreshAsync())["activePrivate"]!["missionDecisionPending"]!.GetValue<bool>()); // the one who is asked, sees it
+
+        // "Sí, quiero": the table is told nothing, and the game is still on.
+        var answer = await game.SubmitAsync(new DecideAfterMission(hero, KeepPlaying: true));
+        Assert.Empty(answer.Json["events"]!.AsArray());
+        tableReads.Add(await WhatTheTableReadsAsync(game));
+        Assert.Equal("Active", game.View["status"]!.GetValue<string>());
+        Assert.False((await game.LegalMovesAsync()).MissionDecision); // never asked again
+
+        // The hero goes on to the last country of the third seat: the last survivor wins, whatever the mission.
+        var neighbour = StrikingPoint(game.Local, hero, lastCountry.Id)!;
+        while (!game.Finished)
+        {
+            Assert.True(attacks++ < 80, "The game did not finish.");
+            await game.SubmitAsync(game.Local.Turn.PendingConquest is null ? new Attack(hero, neighbour, lastCountry.Id) : new MoveAfterConquest(hero, 1));
+        }
+
+        Assert.All(tableReads, AssertNothingIsSaid);
+        Assert.Equal((hero, "Elimination"), (game.View["winner"]!.GetValue<int>(), game.View["winReason"]!.GetValue<string>()));
+        Assert.Equal(hero, game.View["closedBy"]!.GetValue<int>());
+        var heroRow = game.View["standings"]!["rows"]!.AsArray().Single(r => r!["seat"]!.GetValue<int>() == hero)!;
+        Assert.Equal(1, heroRow["missionFulfilledRound"]!.GetValue<int>()); // now it is told
+        Assert.Equal(2, heroRow["stats"]!["eliminations"]!.GetValue<int>());
+        await game.VerifyRecordAsync();
+    }
+
+    [Fact]
+    public async Task FourHumans_AMissionThatIsFulfilledAndContinued_IsHiddenFromTheTable_AndTheGameEndsByTheCommonObjective()
+    {
+        // 28 countries for the hero: the prey makes 29 (and the mission), the next conquest 30, the common objective of a table of four.
+        var state = MissionTable(participants: 4, heroCountries: 28);
+        var hero = state.ActiveSeat;
+        var game = await HttpGame.SeededAsync(this, state);
+        var tableReads = new List<string>();
+        Assert.Equal(28, state.Territories.Count(t => t.Owner == hero));
+
+        var attacks = 0;
+        while (game.Local.Turn.PendingConquest is null)
+        {
+            Assert.True(attacks++ < 30, "The dice never gave the country.");
+            await game.SubmitAsync(new Attack(hero, MissionOrigin, MissionPrey));
+        }
+
+        await game.SubmitAsync(new MoveAfterConquest(hero, 1));
+        Assert.True((await game.LegalMovesAsync()).MissionDecision);
+        await game.SubmitAsync(new DecideAfterMission(hero, KeepPlaying: true));
+        tableReads.Add(await WhatTheTableReadsAsync(game));
+        Assert.Equal(29, game.Local.Territories.Count(t => t.Owner == hero));
+        Assert.Equal("Active", game.View["status"]!.GetValue<string>());
+
+        // The next country of anybody else that borders the hero's takes them to thirty.
+        var target = game.Local.Territories.First(t => t.Owner != hero && StrikingPoint(game.Local, hero, t.Id) is not null);
+        var origin = StrikingPoint(game.Local, hero, target.Id)!;
+        while (!game.Finished)
+        {
+            Assert.True(attacks++ < 80, "The game did not finish.");
+            await game.SubmitAsync(game.Local.Turn.PendingConquest is null ? new Attack(hero, origin, target.Id) : new MoveAfterConquest(hero, 1));
+        }
+
+        Assert.All(tableReads, AssertNothingIsSaid);
+        Assert.Equal((hero, "CommonObjective", hero), (game.View["winner"]!.GetValue<int>(), game.View["winReason"]!.GetValue<string>(), game.View["closedBy"]!.GetValue<int>()));
+        Assert.False(game.View["standings"]!["byScore"]!.GetValue<bool>()); // the closer is the only one who fulfilled a mission: no competition
+        Assert.Equal(30, game.Local.Territories.Count(t => t.Owner == hero));
+        await game.VerifyRecordAsync();
+    }
 }

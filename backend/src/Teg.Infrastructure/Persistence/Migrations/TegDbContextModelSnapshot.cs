@@ -144,6 +144,10 @@ namespace Teg.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("active_seat");
 
+                    b.Property<int?>("ClosedBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("closed_by");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -214,6 +218,8 @@ namespace Teg.Infrastructure.Persistence.Migrations
 
                     b.ToTable("games", null, t =>
                         {
+                            t.HasCheckConstraint("ck_games_closed_by_with_winner", "(winner_seat IS NULL) = (closed_by IS NULL)");
+
                             t.HasCheckConstraint("ck_games_version_not_negative", "version >= 0");
 
                             t.HasCheckConstraint("ck_games_winner_with_reason", "(winner_seat IS NULL) = (win_reason IS NULL)");
@@ -230,19 +236,47 @@ namespace Teg.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("seat");
 
+                    b.Property<int>("ArmiesPlaced")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("armies_placed");
+
+                    b.Property<int>("CardsEarned")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("cards_earned");
+
                     b.Property<string>("Color")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("color");
 
+                    b.Property<int>("CountriesConquered")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("countries_conquered");
+
                     b.Property<bool>("Eliminated")
                         .HasColumnType("boolean")
                         .HasColumnName("eliminated");
+
+                    b.Property<int>("Eliminations")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("eliminations");
 
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("kind");
+
+                    b.Property<int?>("MissionFulfilledRound")
+                        .HasColumnType("integer")
+                        .HasColumnName("mission_fulfilled_round");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -276,6 +310,8 @@ namespace Teg.Infrastructure.Persistence.Migrations
                     b.ToTable("participants", null, t =>
                         {
                             t.HasCheckConstraint("ck_participants_objective_shape", "(objective_type IN ('None', 'Common') AND objective_number IS NULL AND objective_target_color IS NULL) OR (objective_type = 'Occupation' AND objective_number IS NOT NULL AND objective_target_color IS NULL) OR (objective_type = 'Destruction' AND objective_number IS NOT NULL AND objective_target_color IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_participants_stats_not_negative", "countries_conquered >= 0 AND eliminations >= 0 AND armies_placed >= 0 AND cards_earned >= 0");
                         });
                 });
 

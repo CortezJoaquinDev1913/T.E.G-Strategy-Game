@@ -84,7 +84,13 @@ export const withBruno = (version: number, over: Partial<GameView> = {}): GameVi
   makeGame({
     version,
     activeSeat: 1,
-    activePrivate: { seat: 1, objective: { kind: 'Destruction', number: 14, target: 'Verde' }, cards: [{ territoryId: 'alaska', bonusClaimed: false }] },
+    activePrivate: {
+      seat: 1,
+      objective: { kind: 'Destruction', number: 14, target: 'Verde' },
+      cards: [{ territoryId: 'alaska', bonusClaimed: false }],
+      missionFulfilled: false,
+      missionDecisionPending: false,
+    },
     ...over,
   });
 
@@ -129,7 +135,7 @@ export const ev = {
   conquest: (seat: number, previousOwner = 1): ApiEvent => ({ type: 'TerritoryConquered', seat, from: 'egipto', to: 'alaska', previousOwner }),
   reinforce: (seat: number): ApiEvent => ({ type: 'ReinforcementsPlaced', seat, placements: [{ territoryId: 'egipto', armies: 2 }] }),
   endTurn: (seat: number): ApiEvent => ({ type: 'TurnEnded', seat }),
-  won: (seat: number): ApiEvent => ({ type: 'GameWon', seat, reason: 'Elimination' }),
+  won: (seat: number): ApiEvent => ({ type: 'GameWon', seat, reason: 'Elimination', closedBy: seat, byScore: false }),
 };
 
 // ---- the page --------------------------------------------------------------------------------------------------------------------

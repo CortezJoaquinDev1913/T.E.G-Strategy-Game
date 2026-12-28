@@ -16,7 +16,8 @@ public static class LegalMoves
 {
     /// <summary>
     /// The moves of the active participant of <paramref name="state"/>. A finished game, and the Card phase (which has no
-    /// decision: <c>EndTurn</c> resolves it), offer nothing; while a conquest is pending only its occupation is offered.
+    /// decision: <c>EndTurn</c> resolves it), offer nothing; while a conquest is pending only its occupation is offered, and then,
+    /// while a mission decision is pending, only the two answers.
     /// </summary>
     public static LegalMoveSet For(GameState state, MapDefinition map)
     {
@@ -31,6 +32,11 @@ public static class LegalMoves
         {
             // Nothing else is accepted until the attacker decides, and the occupation itself only belongs to Ataque.
             return state.Phase == GamePhase.Attack ? none with { Occupation = OccupationOf(state, pending) } : none;
+        }
+
+        if (state.Turn.MissionDecisionPending)
+        {
+            return none with { MissionDecision = true }; // the answer comes before anything else, and only a human gets here
         }
 
         return state.Phase switch

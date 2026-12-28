@@ -46,10 +46,10 @@ internal static class ReplayFixtures
     /// Creates the game and plays it with the seeded random policy (picking only legal moves) until somebody wins or
     /// <paramref name="cap"/> commands were played; every command must be accepted.
     /// </summary>
-    public static Recording Record(GameOptions options, long seed, long choiceSeed, int cap, int? conqueror = null)
+    public static Recording Record(GameOptions options, long seed, long choiceSeed, int cap, int? conqueror = null, bool keepPlaying = true)
     {
         var start = Create(options, seed);
-        var steps = Playout.Record(start, choiceSeed, cap, conqueror: conqueror);
+        var steps = Playout.Record(start, choiceSeed, cap, conqueror: conqueror, keepPlaying: keepPlaying);
 
         return new Recording(start, steps.Select(step => step.Command).ToList(), steps.Select(step => step.After).ToList());
     }
@@ -94,6 +94,7 @@ internal static class ReplayFixtures
             {
                 ConquestsThisTurn = saved.Turn.ConquestsThisTurn,
                 PendingConquest = saved.Turn.PendingConquest is { } pending ? pending with { } : null,
+                MissionDecisionPending = saved.Turn.MissionDecisionPending,
                 RegroupQuotas = saved.Turn.RegroupQuotas.Select(quota => quota with { }).ToValueArray(),
             },
         };

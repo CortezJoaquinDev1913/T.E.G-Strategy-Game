@@ -135,9 +135,13 @@ internal static class VictoryFixtures
     /// <summary>
     /// R§8 checked from the outside on ANY accepted command of a game on the real board (the playout tests call it after every
     /// step): only a conquest can end the game; a conquest that leaves the active participant as the last one standing, with the
-    /// countries of the common objective (30 with four participants, all of them otherwise) or with their secret objective met
-    /// ends it, and nothing else does; the winner and the reason are in the state and in the closing <see cref="GameWon"/>, and
-    /// the reason is the first that holds in the order elimination, common objective, secret objective.
+    /// countries of the common objective (30 with four participants, all of them otherwise) ends it, and so does the secret objective
+    /// of a BOT; nothing else does. The secret objective of a human, met for the first time, is latched (<see cref="MissionFulfilled"/>,
+    /// the decision pending) and the game goes on; a latched one is never raised again. The winner and the reason are in the state and
+    /// in the closing <see cref="GameWon"/>, and the reason is the first that holds in the order elimination, common objective,
+    /// secret objective. The only other way to end the game is the answer "No, paso" of a human whose mission was latched: it closes
+    /// the game by the secret objective, with the participant who answered as the closer. In every close the winner is the
+    /// candidate with the best score, who is not always the closer.
     /// </summary>
     public static void AssertVictoryFollowsTheRules(GameState before, Transition transition)
     {
@@ -145,8 +149,18 @@ internal static class VictoryFixtures
         var actor = before.ActiveSeat;
         var won = transition.Events.OfType<GameWon>().SingleOrDefault();
 
+        if (transition.Events.OfType<MissionDecisionMade>().Any(answer => !answer.KeepPlaying))
+        {
+            Assert.True(before.Participants[actor].MissionFulfilled);
+            Assert.DoesNotContain(transition.Events, e => e is TerritoryConquered or MissionFulfilled);
+            AssertTheGameClosedBy(actor, WinReason.SecretObjective, transition);
+
+            return;
+        }
+
         if (!transition.Events.Any(e => e is TerritoryConquered))
         {
+            Assert.DoesNotContain(transition.Events, e => e is MissionFulfilled); // nor can it latch a mission
             Assert.Null(won); // only the conquest of a country can win the game
             Assert.Null(state.Winner);
             Assert.Null(state.WinReason);
@@ -155,6 +169,8 @@ internal static class VictoryFixtures
         }
 
         var owned = Owned(state, actor);
+        var wasLatched = before.Participants[actor].MissionFulfilled;
+        var isBot = state.Participants[actor].Kind == ParticipantKind.Bot;
         var everyoneElseIsOut = state.Participants.All(p => p.Seat == actor || p.Eliminated);
         var commonObjective = owned.Count >= (state.Participants.Count == 4 ? 30 : state.Territories.Count);
         var secretObjective = state.Participants[actor].Objective switch
@@ -167,17 +183,51 @@ internal static class VictoryFixtures
         };
         WinReason? expected = everyoneElseIsOut ? WinReason.Elimination
             : commonObjective ? WinReason.CommonObjective
-            : secretObjective ? WinReason.SecretObjective
-            : null;
+            : secretObjective && !wasLatched && isBot ? WinReason.SecretObjective // a bot's mission closes the game...
+            : null; // ...a human's is latched and asked about (below)
+
+        // The mission: met for the FIRST time and the game not closed by something else, it is latched; a human is then asked.
+        var latches = secretObjective && !wasLatched && expected is null or WinReason.SecretObjective;
+        Assert.Equal(wasLatched || latches, state.Participants[actor].MissionFulfilled);
+        Assert.Equal(latches ? 1 : 0, transition.Events.OfType<MissionFulfilled>().Count());
+        Assert.Equal(latches && expected is null, state.Turn.MissionDecisionPending);
 
         Assert.Equal(expected, state.WinReason);
-        Assert.Equal(expected is null ? (int?)null : actor, state.Winner);
+        Assert.Equal(expected is null, state.Winner is null);
         Assert.Equal(expected is null ? 0 : 1, transition.Events.OfType<GameWon>().Count());
         Assert.Equal(expected is not null, state.Phase == GamePhase.Finished);
-        if (won is not null)
+        if (won is null)
         {
-            Assert.Equal(new GameWon(actor, expected!.Value), transition.Events[^1]);
-            Assert.Null(state.Turn.PendingConquest);
+            Assert.Null(state.ClosedBy);
+
+            return;
         }
+
+        AssertTheGameClosedBy(actor, expected!.Value, transition);
+    }
+
+    /// <summary>
+    /// The game was closed by <paramref name="closer"/> (the active participant) for <paramref name="reason"/>: the winner is the
+    /// candidate with the best score (the living participants who fulfilled their mission, and the closer), the score decided it
+    /// when there was more than one, the last survivor wins outright, and nothing is left pending.
+    /// </summary>
+    private static void AssertTheGameClosedBy(int closer, WinReason reason, Transition transition)
+    {
+        var state = transition.State;
+        var candidates = state.Participants.Where(p => !p.Eliminated && (p.MissionFulfilled || p.Seat == closer)).Select(p => p.Seat).ToArray();
+
+        Assert.Equal(GamePhase.Finished, state.Phase);
+        Assert.Contains(state.Winner!.Value, candidates);
+        Assert.Equal(candidates.Max(seat => Scoring.Score(state, seat).Total), Scoring.Score(state, state.Winner.Value).Total);
+        if (reason == WinReason.Elimination)
+        {
+            Assert.Equal(closer, state.Winner);
+        }
+
+        Assert.Equal((int?)closer, state.ClosedBy);
+        Assert.Equal((WinReason?)reason, state.WinReason);
+        Assert.Equal(new GameWon(state.Winner.Value, reason, closer, candidates.Length > 1), transition.Events[^1]);
+        Assert.Null(state.Turn.PendingConquest);
+        Assert.False(state.Turn.MissionDecisionPending);
     }
 }

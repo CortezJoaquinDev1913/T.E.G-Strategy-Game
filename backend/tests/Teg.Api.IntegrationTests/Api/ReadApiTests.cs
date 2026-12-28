@@ -18,7 +18,7 @@ namespace Teg.Api.IntegrationTests.Api;
 public class ReadApiTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     private static GameState Finished(long seed) =>
-        Deal(seed, H, B) with { Phase = GamePhase.Finished, Winner = 0, WinReason = WinReason.Elimination };
+        Deal(seed, H, B) with { Phase = GamePhase.Finished, Winner = 0, WinReason = WinReason.Elimination, ClosedBy = 0 };
 
     // ---- GET /api/games/{id} ---------------------------------------------------------------------------------------------------
 
@@ -449,6 +449,8 @@ public class ReadApiTests(PostgresFixture postgres) : ApiTest(postgres)
                 .. change.Events,
                 new CardAwarded(0, drawn),
                 new ObjectiveFellBackToCommon(1),
+                new MissionFulfilled(0, 1),
+                new MissionDecisionMade(0, KeepPlaying: true),
                 new ParticipantEliminated(2, 0, new ValueArray<string>([inheritedA, inheritedB])),
                 new GameWon(0, WinReason.Elimination),
             ],
@@ -460,6 +462,8 @@ public class ReadApiTests(PostgresFixture postgres) : ApiTest(postgres)
         var history = reply.Json.AsArray();
         var kinds = history.Select(e => e!["event"]!["type"]!.GetValue<string>()).ToArray();
         Assert.DoesNotContain("ObjectiveFellBackToCommon", kinds);
+        Assert.DoesNotContain("MissionFulfilled", kinds);
+        Assert.DoesNotContain("MissionDecisionMade", kinds);
         Assert.Contains("GameWon", kinds);
         var awarded = history.Single(e => e!["event"]!["type"]!.GetValue<string>() == "CardAwarded")!["event"]!;
         Assert.Equal(string.Empty, awarded["card"]!.GetValue<string>());
@@ -469,10 +473,11 @@ public class ReadApiTests(PostgresFixture postgres) : ApiTest(postgres)
         Assert.DoesNotContain($"\"{inheritedA}\"", reply.Body);
         Assert.DoesNotContain($"\"{inheritedB}\"", reply.Body);
 
-        // The dropped event leaves a hole in the sequence, which the table cannot see through; the store still has it.
+        // The dropped events (the fallback and the two private ones of the missions) leave NO hole in the sequence (a hole would tell the
+        // table that something was dropped); the store still has them.
         var seqs = history.Select(e => e!["seq"]!.GetValue<int>()).ToArray();
-        Assert.Equal(seqs.Length + 1, seqs.Max());
-        Assert.Equal(seqs.Length + 1, await ScalarAsync<long>("SELECT count(*) FROM game_events WHERE game_id = @id", ("id", id)));
+        Assert.Equal(Enumerable.Range(1, seqs.Length), seqs);
+        Assert.Equal(seqs.Length + 3, await ScalarAsync<long>("SELECT count(*) FROM game_events WHERE game_id = @id", ("id", id)));
     }
 
 }

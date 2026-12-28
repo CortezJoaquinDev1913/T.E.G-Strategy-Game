@@ -8,7 +8,7 @@ const ctx = makeEventContext(makeGame(), MAP);
 const attack: ApiEvent = { type: 'AttackResolved', seat: 2, from: 'egipto', to: 'alaska', attackerDice: [6], defenderDice: [2], attackerLosses: 0, defenderLosses: 1 };
 const conquered: ApiEvent = { type: 'TerritoryConquered', seat: 2, from: 'egipto', to: 'alaska', previousOwner: 1 };
 const eliminated: ApiEvent = { type: 'ParticipantEliminated', eliminated: 1, by: 2, inheritedCards: ['', ''] };
-const won: ApiEvent = { type: 'GameWon', seat: 2, reason: 'Elimination' };
+const won: ApiEvent = { type: 'GameWon', seat: 2, reason: 'Elimination', closedBy: 2, byScore: false };
 
 describe('describeStep: the one line shown for a bot action', () => {
   it('the action itself, not the bookkeeping around it', () => {
@@ -42,6 +42,28 @@ describe('announcementsOf: what is worth interrupting a screen reader for', () =
       'Cora eliminó a Bruno y heredó 2 tarjetas.',
       'Cora ganó la partida por eliminación de todos los demás.',
     ]);
+  });
+});
+
+describe('GameWon with the new fields (closedBy, byScore) and private events', () => {
+  const wonByScore: ApiEvent = { type: 'GameWon', seat: 1, reason: 'SecretObjective', closedBy: 2, byScore: true };
+  const privateEvents = [
+    { type: 'MissionFulfilled', seat: 2, round: 3 },
+    { type: 'MissionDecisionMade', seat: 2, keepPlaying: false },
+  ] as unknown as ApiEvent[];
+
+  it('a bot closing the game and somebody else winning by score is announced with both names', () => {
+    expect(announcementsOf([attack, conquered, wonByScore], ctx)).toEqual([
+      'Cora conquistó Alaska a Bruno.',
+      'Ganó Bruno por puntaje: Cora cerró la partida con su objetivo secreto.',
+    ]);
+    expect(describeStep([wonByScore], ctx)).toBe('Ganó Bruno por puntaje: Cora cerró la partida con su objetivo secreto.');
+  });
+
+  it('a private event is never the line of a step nor announced: it is skipped, whatever its place', () => {
+    expect(describeStep([...privateEvents, attack], ctx)).toBe('Cora atacó Alaska desde Egipto. Dados 6 contra 2. Bajas: atacante 0, defensor 1.');
+    expect(describeStep(privateEvents, ctx)).toBeNull();
+    expect(announcementsOf([...privateEvents, conquered], ctx)).toEqual(['Cora conquistó Alaska a Bruno.']);
   });
 });
 

@@ -233,6 +233,18 @@ export class TurnController {
     }
   }
 
+  // ---- the mission decision --------------------------------------------------------------------------------------------------------
+
+  /**
+   * The answer of the human whose secret mission is fulfilled: "Si, quiero" (keep playing) or "No, paso" (close the game). Sent only
+   * while the engine waits for it. A refusal changes nothing here: the game on screen still says the decision is pending, so the
+   * modal that asks it stays open and the error is shown by the banner.
+   */
+  decideMission(keepPlaying: boolean): Promise<boolean> {
+    const pending = this.deps.game()?.activePrivate?.missionDecisionPending === true;
+    return this.run(pending, { type: 'DecideAfterMission', seat: this.seat(), keepPlaying }, true);
+  }
+
   // ---- commands ------------------------------------------------------------------------------------------------------------------------
 
   private confirmPlacement(): Promise<boolean> {

@@ -43,7 +43,7 @@ public sealed class CardConservationTests
 
     /// <summary>A dealt game with both placement rounds played: round 1, the first player to attack.</summary>
     private static GameState Dealt(int participants, long seed) =>
-        FinishPlacementRound(FinishPlacementRound(Deal(participants, seed)));
+        WithoutObjectives(FinishPlacementRound(FinishPlacementRound(Deal(participants, seed)))); // the loops below do not answer a mission decision
 
     /// <summary>
     /// <see cref="Dealt"/> with only <paramref name="drawLeft"/> cards in the draw pile and the rest already in the

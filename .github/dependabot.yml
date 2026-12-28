@@ -9,6 +9,14 @@ updates:
       nuget-minor-patch:
         patterns: ['*']
         update-types: [minor, patch]
+    ignore:
+      # These follow the target framework: a new major is a migration of the project, not a routine update.
+      - dependency-name: dotnet-ef
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.EntityFrameworkCore*'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: /frontend

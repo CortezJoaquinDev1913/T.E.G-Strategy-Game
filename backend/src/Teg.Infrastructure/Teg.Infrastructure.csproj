@@ -5,9 +5,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Referenced directly so that the API and the tests get this version too: Npgsql only asks for an older one, and
+         what Design (below) brings does not flow to them. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <!-- Design-time only (dotnet ef migrations): it must not flow to the projects that reference Infrastructure. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

@@ -1,0 +1,49 @@
+# Rendered when the container starts (envsubst): API_UPSTREAM and NGINX_LOCAL_RESOLVERS.
+
+# One Cache-Control for every answer of the web. It is read after try_files, so a fallback counts as /index.html.
+map $uri $teg_cache_control {
+    default                                               "no-cache";
+    # Files with a content hash in their name never change.
+    "~-[A-Za-z0-9_-]{8}\.(?:js|css|woff2|png|svg|webp)$"  "public, max-age=31536000, immutable";
+    # The API decides its own headers (an empty value adds none).
+    "~^/api/"                                             "";
+}
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_min_length 1024;
+    gzip_types text/css text/javascript application/javascript application/json application/problem+json image/svg+xml;
+
+    add_header Cache-Control $teg_cache_control;
+    add_header X-Content-Type-Options nosniff always;
+
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+
+    location ^~ /api/ {
+        set $teg_api "${API_UPSTREAM}";
+        proxy_pass $teg_api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # A missing file is a 404: answering index.html would get it cached as if it were the file.
+    location ~* "\.(?:js|css|woff2|png|svg|webp|ico|map|txt)$" {
+        try_files $uri =404;
+    }
+
+    # Client routes (/new, /games/:id) are resolved by Angular.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

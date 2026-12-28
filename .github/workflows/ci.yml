@@ -1,0 +1,186 @@
+name: CI
+
+# Pull requests run it directly. Pushes to main and version tags run it through publish.yml (workflow_call), so that it
+# runs ONCE and nothing is published unless it passes.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: backend/global.json
+          cache: true
+          cache-dependency-path: backend/**/*.csproj
+      # The integration tests start their own PostgreSQL with Testcontainers: the runner already has Docker.
+      - run: dotnet test Teg.slnx --configuration Release
+
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  api-types:
+    name: API types drift
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      # The same database as docker-compose.yml, so that appsettings.Development.json works as it is.
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: teg
+          POSTGRES_PASSWORD: teg
+          POSTGRES_DB: teg
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U teg -d teg"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: backend/global.json
+          cache: true
+          cache-dependency-path: backend/**/*.csproj
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: dotnet build src/Teg.Api --configuration Release
+        working-directory: backend
+      - name: Start the API in Development and compare the generated types
+        run: |
+          (cd backend && exec dotnet run --project src/Teg.Api --configuration Release --no-build --launch-profile http) > "$RUNNER_TEMP/api.log" 2>&1 &
+          api=$!
+          trap 'kill "$api" 2>/dev/null || true' EXIT
+          if ! curl --silent --fail --output /dev/null --retry 60 --retry-delay 2 --retry-all-errors http://localhost:5080/openapi/v1.json; then
+            echo "The API did not start:"
+            cat "$RUNNER_TEMP/api.log"
+            exit 1
+          fi
+          cd frontend && npm run check:api
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TEG_API_IMAGE: teg-api:ci
+      TEG_MIGRATOR_IMAGE: teg-migrator:ci
+      TEG_WEB_IMAGE: teg-web:ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint the Dockerfiles (Hadolint)
+        run: |
+          docker build --quiet --target hadolint --tag teg-hadolint .github/tools
+          docker run --rm --volume "$PWD:/repo:ro" --workdir /repo teg-hadolint \
+            hadolint backend/Dockerfile frontend/Dockerfile .github/tools/Dockerfile
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # no-cache-filters: the runtime stages are never taken from the cache, so that their "apk upgrade" really runs.
+      # publish.yml then takes from the cache exactly what was tested and scanned here.
+      - name: Build the API image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: api
+          load: true
+          tags: ${{ env.TEG_API_IMAGE }}
+          no-cache-filters: api
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Build the migrations image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: migrator
+          load: true
+          tags: ${{ env.TEG_MIGRATOR_IMAGE }}
+          no-cache-filters: migrator
+          cache-from: type=gha,scope=migrator
+          cache-to: type=gha,scope=migrator,mode=max
+      - name: Build the web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: frontend/Dockerfile
+          target: web
+          load: true
+          tags: ${{ env.TEG_WEB_IMAGE }}
+          no-cache-filters: web
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - name: Smoke test the whole stack
+        run: SMOKE_BUILD=0 bash scripts/smoke.sh
+
+      # Fails on a CRITICAL or HIGH vulnerability that has a fix (and on a secret left inside an image). The images are
+      # handed over as files: the scanner never gets the Docker socket.
+      - name: Scan the images (Trivy)
+        run: |
+          docker build --quiet --target trivy --tag teg-trivy .github/tools
+          mkdir -p "$RUNNER_TEMP/scan" "$RUNNER_TEMP/trivy-cache"
+          failed=0
+          for image in "$TEG_API_IMAGE" "$TEG_MIGRATOR_IMAGE" "$TEG_WEB_IMAGE"; do
+            echo "::group::$image"
+            docker save "$image" --output "$RUNNER_TEMP/scan/${image%%:*}.tar"
+            docker run --rm \
+              --volume "$RUNNER_TEMP/scan:/scan:ro" \
+              --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              teg-trivy image --input "/scan/${image%%:*}.tar" \
+              --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --no-progress || failed=1
+            echo "::endgroup::"
+          done
+          exit "$failed"

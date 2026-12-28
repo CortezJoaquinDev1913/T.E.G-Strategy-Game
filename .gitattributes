@@ -1,0 +1,3 @@
+# Files that run inside Linux keep LF even when git on Windows converts the rest (core.autocrlf).
+*.sh text eol=lf
+frontend/nginx/* text eol=lf

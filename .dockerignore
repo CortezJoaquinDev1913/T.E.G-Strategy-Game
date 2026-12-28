@@ -1,0 +1,35 @@
+# Allowlist: nothing enters the build context unless it is listed here (context = repository root).
+**
+!.config/dotnet-tools.json
+!backend/
+!docs/mapa.json
+!frontend/
+
+# Not needed to build the images.
+backend/tests/
+
+# Build output and dependencies (rebuilt inside the image).
+**/bin/
+**/obj/
+**/TestResults/
+**/node_modules/
+**/dist/
+**/.angular/
+
+# Editors.
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.suo
+**/*.log
+
+# Local configuration and secrets.
+**/.env
+**/.env.*
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/secrets.json
+**/*.pfx
+**/*.pem
+**/*.key

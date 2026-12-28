@@ -130,11 +130,74 @@ dotnet ef migrations add NombreDeLaMigracion --project backend/src/Teg.Infrastru
 
 El motor se escribió con TDD estricto: primero el test que falla, después el mínimo código para que pase, después refactor. Hay al menos un test por regla de `docs/reglas.md`, y el nombre del test cita la sección (por ejemplo `R§6`). Los tests de propiedades (FsCheck) juegan partidas enteras y comprueban los invariantes: 50 países ocupados, ejércitos mayores o iguales a 1, 50 tarjetas conservadas y versión creciente. Al agregar una regla o cambiar un contrato, empezá por el test.
 
+## CI/CD e imágenes Docker
+
+### La aplicación completa con Docker
+
+No hace falta tener .NET ni Node: solo Docker. Desde la raíz del repo:
+
+```
+docker compose -f compose.app.yml up -d --build
+```
+
+Abre http://localhost:8080. Levanta PostgreSQL, corre las migraciones (un contenedor que aplica y termina), la API y la web (nginx, que reenvía `/api` a la API).
+
+```
+docker compose -f compose.app.yml logs -f          # ver qué pasa
+docker compose -f compose.app.yml down             # apagar (las partidas quedan en el volumen teg-app-pgdata)
+```
+
+Es **otro proyecto de Compose** (`teg-app`): no toca la base de desarrollo de `docker-compose.yml` ni sus partidas. La clave de la base es `teg-local` y el puerto de la web solo escucha en esta máquina; se cambian con `TEG_DB_PASSWORD` (antes de crear el volumen), `TEG_WEB_PORT` y `TEG_WEB_BIND` (`0.0.0.0` la abre a tu red; el juego no tiene usuarios ni login).
+
+Para probar que todo funciona de punta a punta (construye, levanta un proyecto aparte en el puerto 18080, crea una partida a través de la web, la relee y lo borra). En Windows, desde Git Bash:
+
+```
+bash scripts/smoke.sh
+```
+
+### Usar las imágenes publicadas
+
+Cada push a `main` y cada tag `v*` publica tres imágenes en GitHub Container Registry, si el CI pasa:
+
+| Imagen | Qué es |
+|---|---|
+| `ghcr.io/cortezjoaquindev1913/teg-api` | La API |
+| `ghcr.io/cortezjoaquindev1913/teg-migrator` | Las migraciones (`dotnet ef migrations bundle`); usa `ConnectionStrings__Teg` y termina |
+| `ghcr.io/cortezjoaquindev1913/teg-web` | nginx con el frontend; `API_UPSTREAM` dice a dónde reenviar `/api` |
+
+Etiquetas: `latest` (solo `main`), `main`, `sha-<commit>` y, para un tag `v1.2.3`, `1.2.3` y `1.2`. Para levantarlas sin construir nada (PowerShell; en bash usá `export`):
+
+```
+$env:TEG_API_IMAGE="ghcr.io/cortezjoaquindev1913/teg-api:latest"
+$env:TEG_MIGRATOR_IMAGE="ghcr.io/cortezjoaquindev1913/teg-migrator:latest"
+$env:TEG_WEB_IMAGE="ghcr.io/cortezjoaquindev1913/teg-web:latest"
+docker compose -f compose.app.yml pull
+docker compose -f compose.app.yml up -d --no-build
+```
+
+Fuera de Development la API **nunca migra sola**: al actualizar, el migrador corre antes que la API (así lo ordena `compose.app.yml`).
+
+### Qué hace cada workflow
+
+| Archivo | Cuándo | Qué hace |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | Pull requests (y desde `publish.yml`) | Tests del backend; tests y build del frontend; que `schema.d.ts` coincida con la API; Hadolint, build de las imágenes, smoke test y escaneo con Trivy (falla con vulnerabilidades CRITICAL/HIGH que tengan arreglo) |
+| [`publish.yml`](.github/workflows/publish.yml) | Push a `main`, tags `v*` o a mano | Corre `ci.yml` entero y, solo si pasa, publica las imágenes. No despliega en ningún servidor |
+| [`codeql.yml`](.github/workflows/codeql.yml) | Pull requests, `main` y los lunes | Análisis de seguridad del código C# y TypeScript |
+
+[`dependabot.yml`](.github/dependabot.yml) abre PRs semanales para NuGet, npm, las actions y las imágenes base. Las actions están fijadas por SHA de commit y las herramientas (Hadolint, Trivy) por digest, en `.github/tools/Dockerfile`. Todo es gratuito en un repositorio público y el único secreto es el `GITHUB_TOKEN` que da GitHub.
+
+### Pasos manuales en GitHub (una sola vez)
+
+1. **Hacer públicos los paquetes.** Después del primer `publish.yml` exitoso: tu perfil → *Packages* → cada una de las tres → *Package settings* → *Change visibility* → *Public*. Nacen privados, y una vez públicos no se pueden volver a privados.
+2. **Proteger `main`.** *Settings* → *Rules* → *Rulesets* → *New branch ruleset* sobre la rama por defecto: exigir pull request y marcar como checks obligatorios `Backend tests`, `Frontend tests and build`, `API types drift` y `Docker images` (opcionalmente `Analyze (csharp)` y `Analyze (javascript-typescript)`). Los nombres aparecen para elegir recién cuando corrieron al menos una vez, en un pull request.
+3. **Seguridad.** En *Settings* → *Advanced Security*, activar *Dependabot alerts*, y dejar CodeQL en configuración avanzada (no activar el *default setup*, que choca con `codeql.yml`).
+
 ## Estructura del repo
 
 ```
 backend/
-  Teg.slnx, global.json, Directory.Build.props
+  Teg.slnx, global.json, Directory.Build.props, Dockerfile
   src/
     Teg.Domain/          motor de reglas puro: mapa, RNG, estado, comandos, eventos, objetivos, jugadas legales
     Teg.Application/     casos de uso, puertos (IGameRepository) y bot
@@ -153,6 +216,9 @@ frontend/
 docs/                     reglas.md, mapa.md/.json, tablero/ (generado)
 tools/board/              generador del tablero
 docker-compose.yml        PostgreSQL para desarrollo
+compose.app.yml           la aplicación completa en contenedores
+scripts/smoke.sh          prueba de punta a punta de las imágenes
+.github/                  workflows, Dependabot y herramientas de CI
 .config/dotnet-tools.json dotnet-ef
 ```
 
@@ -182,4 +248,4 @@ docker-compose.yml        PostgreSQL para desarrollo
 ## Lo que no se verificó
 
 - El aspecto y el uso en pantallas reales (320 y 375 px, tacto, lectores de pantalla) se cubrieron con tests automáticos, pero no con una revisión manual en dispositivos.
-- Fuera de Development no hay despliegue definido: es un proyecto local.
+- No hay despliegue en ningún servidor: el CD solo publica las imágenes.

@@ -1,0 +1,52 @@
+version: 2
+updates:
+  # Projects of the solution, and the dotnet-ef tool of .config/dotnet-tools.json.
+  - package-ecosystem: nuget
+    directories: ['/', '/backend']
+    schedule:
+      interval: weekly
+    groups:
+      nuget-minor-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      # Angular moves as one, majors included.
+      angular:
+        patterns: ['@angular/*']
+      npm-minor-patch:
+        patterns: ['*']
+        exclude-patterns: ['@angular/*']
+        update-types: [minor, patch]
+    ignore:
+      # The types follow the Node major that runs the project, and TypeScript follows what Angular accepts.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directories: ['/backend', '/frontend', '/.github/tools']
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ['*']
+    ignore:
+      # A new major of .NET or Node is a migration of the project, not a routine update.
+      - dependency-name: 'dotnet/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: node
+        update-types: ['version-update:semver-major']

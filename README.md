@@ -157,7 +157,7 @@ bash scripts/smoke.sh
 
 ### Usar las imágenes publicadas
 
-Cada push a `main` y cada tag `v*` publica tres imágenes en GitHub Container Registry, si el CI pasa:
+Cada push a `main` y cada tag `v*` publica tres imágenes en GitHub Container Registry, si el CI pasa. Son públicas: se descargan sin iniciar sesión.
 
 | Imagen | Qué es |
 |---|---|
@@ -189,9 +189,8 @@ Fuera de Development la API **nunca migra sola**: al actualizar, el migrador cor
 
 ### Pasos manuales en GitHub (una sola vez)
 
-1. **Hacer públicos los paquetes.** Después del primer `publish.yml` exitoso: tu perfil → *Packages* → cada una de las tres → *Package settings* → *Change visibility* → *Public*. Nacen privados, y una vez públicos no se pueden volver a privados.
-2. **Proteger `main`.** *Settings* → *Rules* → *Rulesets* → *New branch ruleset* sobre la rama por defecto: exigir pull request y marcar como checks obligatorios `Backend tests`, `Frontend tests and build`, `API types drift` y `Docker images` (opcionalmente `Analyze (csharp)` y `Analyze (javascript-typescript)`). Los nombres aparecen para elegir recién cuando corrieron al menos una vez, en un pull request.
-3. **Seguridad.** En *Settings* → *Advanced Security*, activar *Dependabot alerts*, y dejar CodeQL en configuración avanzada (no activar el *default setup*, que choca con `codeql.yml`).
+1. **Proteger `main`.** *Settings* → *Rules* → *Rulesets* → *New branch ruleset* sobre la rama por defecto: exigir pull request y marcar como checks obligatorios `Backend tests`, `Frontend tests and build`, `API types drift` y `Docker images` (opcionalmente `Analyze (csharp)` y `Analyze (javascript-typescript)`). Los nombres aparecen para elegir recién cuando corrieron al menos una vez, en un pull request.
+2. **Seguridad.** En *Settings* → *Advanced Security*, activar *Dependabot alerts*, y dejar CodeQL en configuración avanzada (no activar el *default setup*, que choca con `codeql.yml`).
 
 ## Estructura del repo
 
